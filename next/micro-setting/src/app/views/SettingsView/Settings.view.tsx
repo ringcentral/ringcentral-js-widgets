@@ -22,10 +22,6 @@ import { slideInViewTransition } from '@ringcentral-integration/micro-core/src/a
 import type { SmsConsent } from '@ringcentral-integration/micro-message/src/app/services';
 import type { CallingSettings } from '@ringcentral-integration/micro-phone/src/app/services';
 import {
-  CallQueueManagementView,
-  CPRClientView,
-} from '@ringcentral-integration/micro-setting/src/app/views';
-import {
   action,
   computed,
   delegate,
@@ -41,9 +37,11 @@ import {
   userStorage,
 } from '@ringcentral-integration/next-core';
 import { SettingsPanel } from '@ringcentral-integration/widgets/components/SettingsPanel';
-import React, { useRef } from 'react';
+import React, { type FunctionComponent, useRef } from 'react';
 
 import { type IntegrationConfig, QuickAccess, UserGuide } from '../../services';
+import { CallQueueManagementView } from '../CallQueueManagementView';
+import { CPRClientView } from '../CPRClientView';
 import type { WelcomeView } from '../WelcomeView';
 
 import type { AutoCallLoggingSwitchView } from './AutoCallLoggingSwitchView';
@@ -63,6 +61,15 @@ const DEFAULT_AUTO_LOG_SETTINGS_URL = '/settings/autoCallLogSettings';
 const DEFAULT_CALL_QUEUE_MANAGEMENT_URL = '/settings/callQueueManagement';
 const DEFAULT_CONSENT_MANAGEMENT_URL = '/settings/consentManagement';
 
+/**
+ * Optional AI settings section, registered as `AISettingsView` by the host
+ * app.
+ */
+interface AISettingsView {
+  readonly show: boolean;
+  component: FunctionComponent;
+}
+
 @injectable({
   name: 'SettingsView',
 })
@@ -78,6 +85,9 @@ export class SettingsView extends RcViewModule {
 
   @dynamic('SmsConsent')
   private _smsConsent?: SmsConsent;
+
+  @dynamic('AISettingsView')
+  private _aISettingsView?: AISettingsView;
 
   @state
   private autoLogTextUpdating: boolean = false;
@@ -127,20 +137,6 @@ export class SettingsView extends RcViewModule {
     );
   }
 
-  @userStorage
-  @state
-  popUpAppForInboundCall = true;
-
-  @action
-  private _togglePopUpAppForInboundCall() {
-    this.popUpAppForInboundCall = !this.popUpAppForInboundCall;
-  }
-
-  @delegate('server')
-  async togglePopUpAppForInboundCall() {
-    this._togglePopUpAppForInboundCall();
-  }
-
   @track(trackEvents.clickFeedback)
   trackOnFeedbackClick() {}
 
@@ -149,6 +145,7 @@ export class SettingsView extends RcViewModule {
     showAudio = true,
     showFeedback = this._settingsViewOptions?.showFeedback ?? true,
     // in spring-ui by default not show that
+    // eslint-disable-next-line no-nested-ternary
     showUserGuide = process.env.THEME_SYSTEM === 'spring-ui'
       ? // TODO: welcome page not include in this stage, but in test env we already have that test to check all exist case of welcome page can be passed to reduce wrong update in the future
         process.env.NODE_ENV === 'test'
@@ -214,11 +211,6 @@ export class SettingsView extends RcViewModule {
       showRemoveMeetingWarning:
         !!this._settingsViewOptions?.showRemoveMeetingWarning,
       showTrackingIssue: true,
-      showMatchesToggle: this._settingsViewOptions?.showMatchesToggle,
-      showPopUpForInboundCall:
-        this._appFeatures.isCallingEnabled &&
-        this._settingsViewOptions?.showPopUpForInboundCall,
-      showMatches: !!this._settingsViewOptions?.showMatches,
       autoLogSMSEnabled: !!this._settingsViewOptions?.autoLogSMSEnabled,
       showThemeSwitch:
         this._theme.supportedThemeTypes &&
@@ -232,10 +224,6 @@ export class SettingsView extends RcViewModule {
       ...(process.env.THEME_SYSTEM === 'spring-ui'
         ? {
             crmService: this._integrationConfig?.name,
-            popUpAppForInboundCall:
-              this._settingsViewOptions?.popUpAppForInboundCall ??
-              this.popUpAppForInboundCall,
-            customRenderInfo: this._settingsViewOptions?.customRenderInfo,
             showAutoLogSMS: !!this._settingsViewOptions?.showAutoLogSMS,
           }
         : undefined),
@@ -307,12 +295,6 @@ export class SettingsView extends RcViewModule {
       setInvisible: () => this._presence?.setInvisible(),
       toggleAcceptCallQueueCalls: () =>
         this._presence?.toggleAcceptCallQueueCalls(),
-      onToggleShowMatches: () =>
-        this._settingsViewOptions?.onToggleShowMatches?.(),
-      onTogglePopUpAppForInboundCall: (checked?: boolean) => {
-        this._settingsViewOptions?.onTogglePopUpAppForInboundCall?.(checked);
-        this.togglePopUpAppForInboundCall();
-      },
       onAutoLogSMSChange: this.onAutoLogSMSChange.bind(this),
       onThemeSwitchClick: () => {
         this._navigateTo(DEFAULT_THEME_SWITCH_URL);
@@ -346,6 +328,7 @@ export class SettingsView extends RcViewModule {
       // use connector to ensure the update functions are updated
       const connectorUpdateFunctions = useConnector(() => ({
         onRefreshLog: this._settingsViewOptions?.onRefreshLog,
+        showAISection: this._aISettingsView?.show,
       }));
 
       const Component =
@@ -354,6 +337,7 @@ export class SettingsView extends RcViewModule {
         <Component
           {..._props}
           additional={this._settingsViewOptions?.additional}
+          additionalPhoneItems={this._settingsViewOptions?.additionalPhoneItems}
           additionalLogItems={
             <>
               {
@@ -363,6 +347,12 @@ export class SettingsView extends RcViewModule {
                 ) : null
               }
               {this._settingsViewOptions?.additionalLogItems}
+            </>
+          }
+          additionalAIItems={
+            <>
+              {this._aISettingsView ? <this._aISettingsView.component /> : null}
+              {this._settingsViewOptions?.additionalAIItems}
             </>
           }
           additionalAnalytics={this._settingsViewOptions?.additionalAnalytics}

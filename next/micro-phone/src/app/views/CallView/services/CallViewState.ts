@@ -16,7 +16,7 @@ import {
 import { tap } from 'rxjs';
 
 import type { Recipient } from '../../../services/Call';
-import type { SmartNotes } from '../../../services/CallAction/SmartNotes.interface';
+import type { SmartNotesSdkState } from '../../../services/CallAction/SmartNotes.interface';
 import { CallHistory, HistoryCall } from '../../../services/CallHistory';
 import { CallLogTasks } from '../../../services/CallLogTasks';
 import { CallMonitor } from '../../../services/CallMonitor';
@@ -27,6 +27,7 @@ interface CallViewStateData {
   // Transfer view state
   transferToNumber: string;
   transferRecipients: Recipient[];
+  hasEditedTransferDraft: boolean;
   // Reply with message state
   replayMessage: string;
   // Forward view state
@@ -38,6 +39,7 @@ const DEFAULT_STATE = {
   keypadToNumber: '',
   transferToNumber: '',
   transferRecipients: [],
+  hasEditedTransferDraft: false,
   replayMessage: '',
   forwardToNumber: '',
   forwardRecipients: [],
@@ -59,8 +61,8 @@ function extractIdFromHistoryRoute(route: string): string | null {
   name: 'CallViewState',
 })
 export class CallViewState extends RcModule {
-  @dynamic('SmartNotes')
-  protected readonly _smartNotes?: SmartNotes;
+  @dynamic('SmartNotesSdkState')
+  protected readonly _smartNotesSdkState?: SmartNotesSdkState;
 
   @state
   view: CallViewType = 'hidden';
@@ -94,7 +96,29 @@ export class CallViewState extends RcModule {
     telephonySessionId: string,
     state: Partial<CallViewStateData>,
   ) {
-    this._setCallViewState(telephonySessionId, state);
+    this._setCallViewState(
+      telephonySessionId,
+      state.transferToNumber !== undefined ||
+        state.transferRecipients !== undefined
+        ? { ...state, hasEditedTransferDraft: true }
+        : state,
+    );
+  }
+
+  /** Suggest a forwarding number only while the transfer draft is untouched. */
+  @delegate('server')
+  async prefillTransferNumber(telephonySessionId: string, phoneNumber: string) {
+    const draft = this.getCallViewState(telephonySessionId);
+    if (
+      draft.hasEditedTransferDraft ||
+      draft.transferToNumber ||
+      draft.transferRecipients.length
+    ) {
+      return;
+    }
+    this._setCallViewState(telephonySessionId, {
+      transferToNumber: phoneNumber,
+    });
   }
 
   @action
@@ -128,8 +152,19 @@ export class CallViewState extends RcModule {
     this._setPostCallView(telephonySessionId);
   }
 
+  @state
+  private callDetailRouteTelephonySessionId: string | null = null;
+
+  @action
+  setCallDetailRouteTelephonySessionId(telephonySessionId: string | null) {
+    this.callDetailRouteTelephonySessionId = telephonySessionId;
+  }
+
   inCallDetailRouteTelephonySessionId() {
-    return extractIdFromHistoryRoute(this._router.currentPath);
+    return (
+      this.callDetailRouteTelephonySessionId ||
+      extractIdFromHistoryRoute(this._router.currentPath)
+    );
   }
 
   /**
@@ -187,14 +222,14 @@ export class CallViewState extends RcModule {
 
   getExtraLogData(sessionId: string, telephonySessionId: string) {
     const callLogTasks = this._callLogTasks;
-    const smartNotes = this._smartNotes;
+    const aiNotedCallMapping = this._smartNotesSdkState?.aiNotedCallMapping;
 
     const extraLogData =
-      callLogTasks || smartNotes
+      callLogTasks || aiNotedCallMapping
         ? {
             isLogged: callLogTasks?.loggedMap[sessionId],
             callSelectionInfo: callLogTasks?.callSelectionMap[sessionId],
-            hasSmartNote: smartNotes?.aiNotedCallMapping[telephonySessionId],
+            hasSmartNote: aiNotedCallMapping?.[telephonySessionId],
           }
         : undefined;
 

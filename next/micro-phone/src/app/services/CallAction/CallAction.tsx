@@ -47,16 +47,17 @@ import {
 } from '../ActiveCallControl';
 import { CallMonitor, MAX_EXIST_CALLS_COUNT } from '../CallMonitor';
 import { PreinsertCall, PreinsertCallStatus } from '../PreinsertCall';
-import { Webphone } from '../Webphone';
+import type { WebphoneLike } from '../Webphone';
+import { sessionStatus } from '../Webphone/sessionStatus';
 
 import type {
   CallActionOptions,
   CallActionTypeDataMap,
   CallMetaInfo,
 } from './CallAction.interface';
-import type { SmartNoteClient, SmartNotes } from './SmartNotes.interface';
 import { ConferenceCallAction } from './ConferenceCallAction';
 import { t } from './i18n';
+import type { SmartNotesSdkService } from './SmartNotes.interface';
 import { SwitchCallConfirm } from './SwitchCallConfirm';
 import { lastAvailableValue, mapActionTypeToCallActions } from './utils';
 
@@ -140,6 +141,10 @@ export class CallAction extends RcModule {
   getCallMetaInfo(telephonySessionId: string) {
     const metaInfo = this.callMetaInfoMap[telephonySessionId];
     return metaInfo;
+  }
+
+  isTransferPending(telephonySessionId: string) {
+    return this._activeCallControl.isTransferPending(telephonySessionId);
   }
 
   /**
@@ -562,32 +567,32 @@ export class CallAction extends RcModule {
     return this.createActionsHandler(this._activeCallControl.activeSessionId);
   }
 
-  get enableSmartNotes() {
-    return (
-      // if project not provide the brandAllowsSmartNotes, default to true
-      (this._callActionOptions?.brandAllowsSmartNotes ?? true) &&
-      !!this._smartNotes &&
-      this._smartNotes.hasPermission
+  get isCurrentAiNotesLoading() {
+    const callId = this._activeCallControl.activeSessionId;
+    if (!callId || !this._smartNotesSdkService) return false;
+    return ['starting', 'resuming', 'pausing'].includes(
+      this._smartNotesSdkService.getNoteStatus(callId),
     );
   }
 
-  get isCurrentAiNotesLoading() {
-    return !!this._smartNoteClient && this._smartNoteClient.isAiNotesLoading;
+  get isCurrentAiNoteTranslating() {
+    const callId = this._activeCallControl.activeSessionId;
+    return Boolean(
+      callId &&
+      this._smartNotesSdkService?.getNoteStatus(callId) === 'inProgress',
+    );
   }
 
-  get isCurrentAiNotesPauseable() {
-    return !!this._smartNoteClient && this._smartNoteClient.isAiNotesPauseable;
+  get hasAiNotesLoadError() {
+    return Boolean(this._smartNotesSdkService?.hasLoadError);
   }
 
   get expandedAbility() {
     return this._callActionOptions?.expandedAbility ?? true;
   }
 
-  @dynamic('SmartNotes')
-  protected readonly _smartNotes?: SmartNotes;
-
-  @dynamic('SmartNoteClient')
-  protected readonly _smartNoteClient?: SmartNoteClient;
+  @dynamic('SmartNotesSdkService')
+  protected readonly _smartNotesSdkService?: SmartNotesSdkService;
 
   constructor(
     private _root: Root,
@@ -601,7 +606,7 @@ export class CallAction extends RcModule {
     private _toast: Toast,
     private _router: RouterPlugin,
     private _portManager: PortManager,
-    @optional() protected _webphone?: Webphone,
+    @optional('Webphone') protected _webphone?: WebphoneLike,
     @optional('CallActionOptions')
     protected _callActionOptions?: CallActionOptions,
   ) {
@@ -787,14 +792,10 @@ export class CallAction extends RcModule {
       startRecord: this.processing(control.startRecord.bind(control)),
       stopRecord: this.processing(control.stopRecord.bind(control)),
       switch: this.switchProcess.bind(this),
-      transfer: this.processing(
-        (telephonySessionId: string, transferNumber: string) =>
-          control.transfer(transferNumber, telephonySessionId),
-      ),
-      transferToVoicemail: this.processing(
-        (telephonySessionId: string, voicemailId: string) =>
-          control.toVoicemail(voicemailId, telephonySessionId),
-      ),
+      transfer: (telephonySessionId: string, transferNumber: string) =>
+        control.transfer(transferNumber, telephonySessionId),
+      transferToVoicemail: (telephonySessionId: string, voicemailId: string) =>
+        control.toVoicemail(voicemailId, telephonySessionId),
       flip: this.processing((telephonySessionId: string, flipValue: string) =>
         control.flip(flipValue, telephonySessionId),
       ),
@@ -858,6 +859,83 @@ export class CallAction extends RcModule {
       }
     : undefined;
 
+  private async _runActionWithoutSession(
+    actions: CallAction['actions'],
+    actionType: CallActionType,
+    value: unknown,
+  ) {
+    switch (actionType) {
+      case 'callList':
+        await actions.navigateToCallList();
+        break;
+      case 'activeCall':
+        await actions.navigateToActive(value as string);
+        break;
+      default:
+        this.logger.warn(
+          `no telephonySessionId, can't handle "${actionType}" action`,
+          { value },
+        );
+    }
+  }
+
+  private async _transferAndReturnToControls(
+    actions: CallAction['actions'],
+    telephonySessionId: string,
+    number?: string,
+  ) {
+    if (!number) {
+      this.logger.warn('[startTransfer] must have value, but got empty');
+      return;
+    }
+    const transferred = await actions.transfer(telephonySessionId, number);
+    if (
+      transferred &&
+      this.getCallMetaInfo(telephonySessionId)?.currentPath === 'transfer'
+    ) {
+      await this.updateCallMetaInfo(telephonySessionId, {
+        currentPath: 'controls',
+      });
+    }
+  }
+
+  private async _forwardOrPrefillTransfer(
+    actions: CallAction['actions'],
+    telephonySessionId: string,
+    number: string,
+  ) {
+    const result = await actions.forward(telephonySessionId, number);
+    const call =
+      this._activeCallControl._findWebphoneSession(telephonySessionId);
+    if (
+      result === false &&
+      call?.callStatus === sessionStatus.connected &&
+      call.isOnMute
+    ) {
+      await this._callViewState.prefillTransferNumber(
+        telephonySessionId,
+        number,
+      );
+    }
+  }
+
+  private async _chooseMergeTarget(
+    actions: CallAction['actions'],
+    telephonySessionId: string,
+  ) {
+    const mergeCalls = this.mergeCalls;
+    if (mergeCalls.length > 1) {
+      this.mergeMenuOpened$.next(true);
+      return;
+    }
+    if (mergeCalls.length === 1) {
+      await actions.mergeCalls(
+        telephonySessionId,
+        mergeCalls[0].telephonySessionId!,
+      );
+    }
+  }
+
   /**
    * create all actions handler during the call by `telephonySessionId`
    *
@@ -876,221 +954,190 @@ export class CallAction extends RcModule {
         value,
       });
 
-      if (telephonySessionId) {
-        this.pushCallActionHistory(telephonySessionId, actionType);
+      if (!telephonySessionId)
+        return this._runActionWithoutSession(actions, actionType, value);
 
-        switch (actionType) {
-          case 'mute':
-            await actions.mute(telephonySessionId);
-            break;
-          case 'unmute':
-            await actions.unmute(telephonySessionId);
-            break;
-          case 'answer':
-            await actions.answer(telephonySessionId);
-            break;
-          case 'voicemail':
-            await actions.reject((value as string) || telephonySessionId);
-            break;
-          case 'hangUp':
-          case 'hangUpWarmTransfer':
-            await actions.hangUp((value as string) || telephonySessionId);
-            break;
-          case 'ignore':
-            await actions.ignore(telephonySessionId);
-            break;
-          case 'ignoreQueue':
-            await actions.ignoreQueue(telephonySessionId);
-            break;
-          case 'hold':
-            await actions.hold(telephonySessionId);
-            break;
-          case 'unHold':
-            await actions.unhold((value as string) || telephonySessionId);
-            break;
-          case 'endAndAnswer':
-            await actions.endAndAnswer(telephonySessionId);
-            break;
-          case 'holdAndAnswer':
-            await actions.holdAndAnswer(telephonySessionId);
-            break;
-          case 'forward':
-            await actions.navigateToForward(telephonySessionId);
-            break;
-          case 'reply':
-            await actions.navigateToReply(telephonySessionId);
-            break;
-          case 'keypad':
-            await actions.navigateToKeypad(telephonySessionId);
-            break;
-          case 'transfer':
-            await actions.navigateToTransfer(telephonySessionId);
-            break;
-          case 'add': {
-            const hasReachedMaxCalls = await this.checkReachToMaxExistCalls();
-            if (!hasReachedMaxCalls) {
-              await actions.navigateToAddCall();
-            }
-            break;
+      this.pushCallActionHistory(telephonySessionId, actionType);
+      const targetSession = (value as string) || telephonySessionId;
+      switch (actionType) {
+        case 'mute':
+          await actions.mute(telephonySessionId);
+          break;
+        case 'unmute':
+          await actions.unmute(telephonySessionId);
+          break;
+        case 'answer':
+          await actions.answer(telephonySessionId);
+          break;
+        case 'voicemail':
+          await actions.reject(targetSession);
+          break;
+        case 'hangUp':
+        case 'hangUpWarmTransfer':
+          await actions.hangUp(targetSession);
+          break;
+        case 'ignore':
+          await actions.ignore(telephonySessionId);
+          break;
+        case 'ignoreQueue':
+          await actions.ignoreQueue(telephonySessionId);
+          break;
+        case 'hold':
+          await actions.hold(telephonySessionId);
+          break;
+        case 'unHold':
+          await actions.unhold(targetSession);
+          break;
+        case 'endAndAnswer':
+          await actions.endAndAnswer(telephonySessionId);
+          break;
+        case 'holdAndAnswer':
+          await actions.holdAndAnswer(telephonySessionId);
+          break;
+        case 'forward':
+          await actions.navigateToForward(telephonySessionId);
+          break;
+        case 'reply':
+          await actions.navigateToReply(telephonySessionId);
+          break;
+        case 'keypad':
+          await actions.navigateToKeypad(telephonySessionId);
+          break;
+        case 'transfer':
+          await actions.navigateToTransfer(telephonySessionId);
+          break;
+        case 'add': {
+          const hasReachedMaxCalls = await this.checkReachToMaxExistCalls();
+          if (!hasReachedMaxCalls) {
+            await actions.navigateToAddCall();
           }
-          case 'record':
-            await actions.startRecord(telephonySessionId);
-            break;
-          case 'stopRecord':
-            await actions.stopRecord(telephonySessionId);
-            break;
-          case 'flip':
-            if (!value) {
-              this.logger.warn('[flip] must have value is empty');
-              return;
-            }
-
-            await actions.flip(telephonySessionId, value as string);
-            break;
-          case 'sendDTMF':
-            if (!value) {
-              this.logger.warn('[sendDTMF] must have value is empty');
-              return;
-            }
-
-            await actions.sendDTMF(value as string, telephonySessionId);
-            break;
-          case 'startSwap':
-            await actions.swap((value as string) || telephonySessionId);
-
-            break;
-          case 'activeCall':
-            await actions.navigateToActive(
-              (value as string) || telephonySessionId,
-            );
-            break;
-          case 'callList':
-            await actions.navigateToCallList();
-            break;
-          case 'back':
-            // implementation of the back logic
-            await actions.close(telephonySessionId);
-            break;
-          case 'startTransfer':
-            if (!value) {
-              this.logger.warn(
-                '[startTransfer] must have value, but got empty',
-              );
-              return;
-            }
-
-            await actions.transfer(telephonySessionId, value as string);
-            await this.updateCallMetaInfo(telephonySessionId, {
-              currentPath: 'controls',
-            });
-            break;
-          case 'startWarmTransfer':
-            if (!value) {
-              this.logger.warn(
-                '[startWarmTransfer] must have value, but got empty',
-              );
-              return;
-            }
-
-            await actions.startWarmTransfer(
-              telephonySessionId,
-              value as string,
-            );
-            await this.updateCallMetaInfo(telephonySessionId, {
-              currentPath: 'controls',
-            });
-            break;
-          case 'startTransferToVoicemail':
-            if (!value) {
-              this.logger.warn(
-                '[startTransferToVoicemail] must have value, but got empty',
-              );
-              return;
-            }
-
-            await actions.transferToVoicemail(
-              telephonySessionId,
-              value as string,
-            );
-            break;
-
-          case 'completeWarmTransfer':
-            await actions.completeWarmTransfer(telephonySessionId);
-            break;
-          case 'startReply':
-            await actions.replyWithMessage(
-              telephonySessionId,
-              value as ReplyWithTextParams,
-            );
-            break;
-          case 'startForward':
-            await actions.forward(telephonySessionId, value as string);
-            break;
-          case 'merge':
-            {
-              if (this.mergeCalls.length > 1) {
-                this.mergeMenuOpened$.next(true);
-                return;
-              }
-
-              if (this.mergeCalls.length === 1) {
-                await actions.mergeCalls(
-                  telephonySessionId,
-                  this.mergeCalls[0].telephonySessionId!,
-                );
-              }
-            }
-            break;
-          case 'startMerge':
-            {
-              const toMergeWithTelephonySessionId = value as string;
-
-              await actions.mergeCalls(
-                telephonySessionId,
-                toMergeWithTelephonySessionId,
-              );
-            }
-            break;
-          case 'viewConferenceList':
-            this._conferenceCallAction.openParticipantsList(telephonySessionId);
-            break;
-          case 'removeParticipant':
-            await this.actions.removeConferenceParticipant(
-              telephonySessionId,
-              value as string,
-            );
-            break;
-          case 'switch':
-            await this.actions.switch(telephonySessionId);
-            break;
-          case 'aiNotes':
-            await this._smartNotes?.verifySessionFromId(telephonySessionId);
-            return await this._smartNoteClient?.startOrResume();
-          case 'stopNotes':
-            return await this._smartNoteClient?.stopNotes();
-            break;
-          default:
-            this.logger.warn(`un handle "${actionType}" action`, {
-              value,
-              telephonySessionId,
-            });
-            break;
+          break;
         }
-      } else {
-        switch (actionType) {
-          case 'callList':
-            await actions.navigateToCallList();
-            break;
-          case 'activeCall':
-            await actions.navigateToActive(value as string);
-            break;
-          default:
+        case 'record':
+          await actions.startRecord(telephonySessionId);
+          break;
+        case 'stopRecord':
+          await actions.stopRecord(telephonySessionId);
+          break;
+        case 'flip':
+          if (!value) {
+            this.logger.warn('[flip] must have value is empty');
+            return;
+          }
+
+          await actions.flip(telephonySessionId, value as string);
+          break;
+        case 'sendDTMF':
+          if (!value) {
+            this.logger.warn('[sendDTMF] must have value is empty');
+            return;
+          }
+
+          await actions.sendDTMF(value as string, telephonySessionId);
+          break;
+        case 'startSwap':
+          await actions.swap(targetSession);
+
+          break;
+        case 'activeCall':
+          await actions.navigateToActive(targetSession);
+          break;
+        case 'callList':
+          await actions.navigateToCallList();
+          break;
+        case 'back':
+          // implementation of the back logic
+          await actions.close(telephonySessionId);
+          break;
+        case 'startTransfer':
+          await this._transferAndReturnToControls(
+            actions,
+            telephonySessionId,
+            value as string | undefined,
+          );
+          break;
+        case 'startWarmTransfer':
+          if (!value) {
             this.logger.warn(
-              `no telephonySessionId, can't handle "${actionType}" action`,
-              { value },
+              '[startWarmTransfer] must have value, but got empty',
             );
-            break;
-        }
+            return;
+          }
+
+          await actions.startWarmTransfer(telephonySessionId, value as string);
+          await this.updateCallMetaInfo(telephonySessionId, {
+            currentPath: 'controls',
+          });
+          break;
+        case 'startTransferToVoicemail':
+          if (!value) {
+            this.logger.warn(
+              '[startTransferToVoicemail] must have value, but got empty',
+            );
+            return;
+          }
+
+          await actions.transferToVoicemail(
+            telephonySessionId,
+            value as string,
+          );
+          break;
+
+        case 'completeWarmTransfer':
+          await actions.completeWarmTransfer(telephonySessionId);
+          break;
+        case 'startReply':
+          await actions.replyWithMessage(
+            telephonySessionId,
+            value as ReplyWithTextParams,
+          );
+          break;
+        case 'startForward':
+          await this._forwardOrPrefillTransfer(
+            actions,
+            telephonySessionId,
+            value as string,
+          );
+          break;
+        case 'merge':
+          await this._chooseMergeTarget(actions, telephonySessionId);
+          break;
+        case 'startMerge':
+          {
+            const toMergeWithTelephonySessionId = value as string;
+
+            await actions.mergeCalls(
+              telephonySessionId,
+              toMergeWithTelephonySessionId,
+            );
+          }
+          break;
+        case 'viewConferenceList':
+          this._conferenceCallAction.openParticipantsList(telephonySessionId);
+          break;
+        case 'removeParticipant':
+          await this.actions.removeConferenceParticipant(
+            telephonySessionId,
+            value as string,
+          );
+          break;
+        case 'switch':
+          await this.actions.switch(telephonySessionId);
+          break;
+        case 'aiNotes':
+          return await this._smartNotesSdkService?.startNotes(
+            telephonySessionId,
+          );
+        case 'stopNotes':
+          return await this._smartNotesSdkService?.pauseNotes(
+            telephonySessionId,
+          );
+        default:
+          this.logger.warn(`un handle "${actionType}" action`, {
+            value,
+            telephonySessionId,
+          });
+          break;
       }
     };
   };
@@ -1274,6 +1321,7 @@ export class CallAction extends RcModule {
         trackEvent('Int_Phone_callEventResult', {
           callDirection: isInbound ? 'Inbound' : 'Outbound',
           callNumberType:
+            // eslint-disable-next-line no-nested-ternary
             !extensionNumber && !phoneNumber
               ? 'Anonymous'
               : extensionNumber

@@ -8,14 +8,14 @@
     "url": "https://github.com/ringcentral/ringcentral-js-widget.git"
   },
   "scripts": {
-    "build:guides": "node ../../libs/guides-template/scripts/build-guides.js --guides settings-rating,experience-feedback --output-dir dist",
+    "ut": "echo \"No configured unit test entrypoint for this workspace.\"",
+    "it": "echo \"No configured integration test entrypoint for this workspace.\"",
     "build": "yarn gulp build",
     "serve": "http-server build/rc --cors -S -p 8081",
     "gulp": "gulp --require @ringcentral-integration/babel-settings/lib/register.js",
-    "lint": "yarn eslint . --quiet",
+    "lint": "yarn oxlint . --quiet",
     "tsc-check": "yarn tsc --project tsconfig.lint.json --noEmit",
     "pretest": "yarn tsc-check",
-    "test": "echo \"test view at app-demo-test project\"",
     "start": "yarn gulp devServer",
     "start:ext": "rm -rf ./browser-extension/build && yarn gulp devExtensionServer"
   },
@@ -32,12 +32,7 @@
   },
   "nx": {
     "tags": [
-      "scope:coverage-ignore",
-      "scope:ci-group-1",
-      "scope:ci-test"
+      "scope:coverage-ignore"
     ]
-  },
-  "ci": {
-    "@ringcentral-integration/app-demo": "**"
   }
 }

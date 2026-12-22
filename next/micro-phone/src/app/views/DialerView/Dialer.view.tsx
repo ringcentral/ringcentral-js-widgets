@@ -44,8 +44,9 @@ import {
   CallingSettings,
   getTrackCallingSetup,
   type Recipient,
-  Webphone,
 } from '../../services';
+import type { DialerSmartNotesView } from '../../services/CallAction/SmartNotes.interface';
+import type { WebphoneLike } from '../../services/Webphone';
 import { ConnectingView } from '../ConnectingView';
 
 import type {
@@ -71,6 +72,9 @@ export type DialerViewCallParams<T = Recipient> = {
   name: 'DialerView',
 })
 export class DialerView extends RcViewModule {
+  @dynamic('DialerSmartNotesView')
+  protected readonly _dialerSmartNotesView?: DialerSmartNotesView;
+
   @dynamic('ConnectingView')
   protected _connectingView?: ConnectingView;
 
@@ -118,7 +122,7 @@ export class DialerView extends RcViewModule {
     protected _extensionFeatures: ExtensionFeatures,
     protected _accountInfo: AccountInfo,
     protected _portManager: PortManager,
-    @optional() protected _webphone?: Webphone,
+    @optional('Webphone') protected _webphone?: WebphoneLike,
     @optional() protected _audioSettings?: AudioSettings,
     @optional() protected _contactSearch?: ContactSearch,
     @optional('DialerViewOptions')
@@ -654,8 +658,6 @@ export class DialerView extends RcViewModule {
       disableFromField: this.disableFromField,
       useV2: !!this._dialerViewOptions?.useV2,
       showAnonymous: this.isShowAnonymous,
-      // do not enable this feature for now
-      isSmartNoteEnabled: false,
     };
   }
 
@@ -718,6 +720,7 @@ export class DialerView extends RcViewModule {
           <Component
             {..._props}
             {...uiFunctions}
+            DialerSmartNotes={this._dialerSmartNotesView?.component}
             ContactSearch={this._contactSearchView?.component}
           />
           {this._connectingView && <this._connectingView.component />}

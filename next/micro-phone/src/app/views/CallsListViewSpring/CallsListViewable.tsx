@@ -1,19 +1,17 @@
 import { ViewableManager } from '@ringcentral-integration/micro-core/src/app/services';
 import {
+  fromWatchValue,
   inject,
   injectable,
   PortManager,
 } from '@ringcentral-integration/next-core';
-import { concatAll, defer, map, Observable, of } from 'rxjs';
+import { concatAll, defer, map, of } from 'rxjs';
 
-import { HistoryCall } from '../../services';
-
-interface CallsListItemViewableManagerOptions {
-  onViewable: (
-    groupKey: string,
-    ids: string[],
-  ) => Observable<void> | Promise<void>;
-}
+import type { HistoryCall } from '../../services';
+import type {
+  SmartNotesSdkService,
+  SmartNotesSdkState,
+} from '../../services/CallAction/SmartNotes.interface';
 
 @injectable({
   name: 'CallsListItemViewableManager',
@@ -21,22 +19,29 @@ interface CallsListItemViewableManagerOptions {
 export class CallsListItemViewableManager extends ViewableManager<HistoryCall> {
   constructor(
     protected override _portManager: PortManager,
-    @inject('CallsListItemViewableManagerOptions')
-    private _callsListItemViewableManagerOptions: CallsListItemViewableManagerOptions,
+    // Provided by the host app together with this manager
+    // (see CallsList.view `@dynamic`).
+    @inject('SmartNotesSdkState')
+    private _smartNotesSdkState: SmartNotesSdkState,
+    @inject('SmartNotesSdkService')
+    private _smartNotesSdkService: SmartNotesSdkService,
   ) {
     super(_portManager, {
+      enable: fromWatchValue(
+        _smartNotesSdkService,
+        () => _smartNotesSdkService.hasPermission,
+      ),
       viewableManagerOptions: {
         ttl: 'never',
         groupKey: 'type',
-        itemKey: 'sessionId',
+        itemKey: 'telephonySessionId',
         maxBatchRequestCount: 10,
       },
       onViewable: (distinctMap) => {
-        const obs$ = distinctMap.map(([groupKey, callHistoryIds]) =>
+        const obs$ = distinctMap.map(([, telephonySessionIds]) =>
           defer(() =>
-            this._callsListItemViewableManagerOptions.onViewable(
-              groupKey,
-              callHistoryIds,
+            this._smartNotesSdkState.fetchAiNotesForTelephonySessionIds(
+              telephonySessionIds,
             ),
           ),
         );

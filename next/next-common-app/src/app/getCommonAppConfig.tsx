@@ -5,6 +5,7 @@ import {
   AvailabilityMonitor,
   type AvailabilityMonitorOptions,
   ConnectivityMonitor,
+  DataFetcher,
   Environment,
   ExtensionInfo,
   ExtensionNumberAreaCode,
@@ -45,6 +46,7 @@ import type { createAppWithCoworker } from '@ringcentral-integration/micro-cowor
 import {
   ComposeText,
   FaxSender,
+  MessageThread,
 } from '@ringcentral-integration/micro-message/src/app/services';
 import type { WebphoneOptions } from '@ringcentral-integration/micro-phone/src/app/services';
 import {
@@ -61,6 +63,8 @@ import {
 } from '@ringcentral-integration/micro-phone/src/app/services';
 import { DialerView } from '@ringcentral-integration/micro-phone/src/app/views';
 import {
+  ClientSettings,
+  CustomPreferences,
   QuickAccess,
   UserGuide,
 } from '@ringcentral-integration/micro-setting/src/app/services';
@@ -68,10 +72,12 @@ import type {
   InitiatorOptions,
   IRouterOptions,
   ISharedAppOptions,
+  ReactantModuleOptions,
 } from '@ringcentral-integration/next-core';
 import {
   createMemoryHistory,
   createSharedApp,
+  nameKey,
   render,
   RouterOptions,
   RouterPlugin,
@@ -124,129 +130,156 @@ export const getCommonAppConfig = <
     enableDiscovery: sdkConfig.enableDiscovery ?? true,
   };
 
+  const getModuleKey = (module: ReactantModuleOptions) => {
+    const provider = typeof module === 'function' ? module : module.provide;
+    if (typeof provider !== 'function') return String(provider);
+    return provider.prototype?.[nameKey] ?? provider.name;
+  };
+
+  const defaultModules: ReactantModuleOptions[] = [
+    // plugin
+    SpringThemePlugin,
+    {
+      provide: 'SpringThemePluginOptions',
+      useValue: {
+        mode: 'compact',
+      } satisfies SpringThemePluginOptions,
+    },
+    StoragePlugin,
+    RouterPlugin,
+    ThemePlugin,
+    BlockPlugin,
+    // services
+    Analytics,
+    DataFetcher,
+    CallerId,
+    AvailabilityMonitor,
+    { provide: 'Webphone', useClass: Webphone },
+    CallingSettings,
+    Presence,
+    QuickAccess,
+    UserGuide,
+    Contacts,
+    CompanyContacts,
+    AccountContacts,
+    AddressBook,
+    AccountInfo,
+    ExtensionInfo,
+    ExtensionNumberAreaCode,
+    ConnectivityMonitor,
+    Brand,
+    Locale,
+    Softphone,
+    CallMonitor,
+    Call,
+    SleepDetector,
+    AudioSettings,
+    RingtoneConfiguration,
+    VolumeInspector,
+    ContactSearch,
+    RateLimiter,
+    ActiveCallControl,
+    ComposeText,
+    FaxSender,
+    ...(modules.some(
+      (module) =>
+        module === MessageThread ||
+        (typeof module === 'object' &&
+          module !== null &&
+          'provide' in module &&
+          (module.provide === MessageThread ||
+            module.provide === 'MessageThread')),
+    )
+      ? []
+      : [MessageThread]),
+    Environment,
+    ContactInitiator,
+    ClientSettings,
+    CustomPreferences,
+    // views
+    ContactDetailsView,
+    DialerView,
+    ModalView,
+    // options
+    {
+      provide: 'Version',
+      useValue: appVersion,
+    },
+    {
+      provide: 'WebphoneOptions',
+      useFactory: (brandConfig_2: BrandConfig, sdkConfig_1: SDKConfig) =>
+        ({
+          appKey: sdkConfig_1.clientId!,
+          appName: brandConfig_2.appName as string,
+          appVersion,
+        }) satisfies WebphoneOptions,
+      deps: ['BrandConfig', 'SdkConfig'],
+    },
+    { provide: 'Subscription', useClass: WebSocketSubscription },
+    {
+      provide: RouterOptions,
+      useValue: {
+        createHistory: () => createMemoryHistory(),
+      } satisfies IRouterOptions,
+    },
+    {
+      provide: 'LocaleOptions',
+      useValue: {
+        defaultLocale,
+      } satisfies LocaleOptions,
+    },
+    {
+      provide: 'Prefix',
+      useValue: prefix,
+    },
+    {
+      provide: 'SdkConfig',
+      useValue: {
+        ...sdkParameter,
+      } satisfies SDKConfig,
+    },
+    {
+      provide: 'AvailabilityMonitorOptions',
+      useValue: {
+        enabled: true,
+      } satisfies AvailabilityMonitorOptions,
+    },
+    {
+      provide: 'BrandConfig',
+      useValue: { ...brandConfig },
+    },
+    {
+      provide: 'BrowserLoggerOptions',
+      useValue: {
+        worker: share.worker,
+      } satisfies BrowserLoggerOptions,
+    },
+    {
+      provide: 'InitiatorOptions',
+      useFactory: (locale: Locale) =>
+        ({
+          enableNewHostDetection: true,
+          getCurrentLocale: () => locale.currentLocale,
+        }) satisfies InitiatorOptions,
+      deps: [Locale],
+    },
+    {
+      provide: 'ModalViewOptions',
+      useValue: {
+        isCompact: true,
+      } satisfies ModalViewOptions,
+    },
+  ];
+
+  const mergedModules = new Map(
+    defaultModules.map((module) => [getModuleKey(module), module]),
+  );
+  modules.forEach((module) => {
+    mergedModules.set(getModuleKey(module), module);
+  });
+
   return {
-    modules: [
-      // plugin
-      SpringThemePlugin,
-      {
-        provide: 'SpringThemePluginOptions',
-        useValue: {
-          mode: 'compact',
-        } satisfies SpringThemePluginOptions,
-      },
-      StoragePlugin,
-      RouterPlugin,
-      ThemePlugin,
-      BlockPlugin,
-      // services
-      Analytics,
-      CallerId,
-      AvailabilityMonitor,
-      Webphone,
-      CallingSettings,
-      Presence,
-      QuickAccess,
-      UserGuide,
-      Contacts,
-      CompanyContacts,
-      AccountContacts,
-      AddressBook,
-      AccountInfo,
-      ExtensionInfo,
-      ExtensionNumberAreaCode,
-      ConnectivityMonitor,
-      Brand,
-      Locale,
-      Softphone,
-      CallMonitor,
-      Call,
-      SleepDetector,
-      AudioSettings,
-      RingtoneConfiguration,
-      VolumeInspector,
-      ContactSearch,
-      RateLimiter,
-      ActiveCallControl,
-      ComposeText,
-      FaxSender,
-      Environment,
-      ContactInitiator,
-      // views
-      ContactDetailsView,
-      DialerView,
-      ModalView,
-      // options
-      {
-        provide: 'Version',
-        useValue: appVersion,
-      },
-      {
-        provide: 'WebphoneOptions',
-        useFactory: (brandConfig_2: BrandConfig, sdkConfig_1: SDKConfig) =>
-          ({
-            // enableContactMatchWhenNewCall: true,
-            appKey: sdkConfig_1.clientId!,
-            appName: brandConfig_2.appName as string,
-            appVersion,
-          } satisfies WebphoneOptions),
-        deps: ['BrandConfig', 'SdkConfig'],
-      },
-      { provide: 'Subscription', useClass: WebSocketSubscription },
-      {
-        provide: RouterOptions,
-        useValue: {
-          createHistory: () => createMemoryHistory(),
-        } satisfies IRouterOptions,
-      },
-      {
-        provide: 'LocaleOptions',
-        useValue: {
-          defaultLocale,
-        } satisfies LocaleOptions,
-      },
-      {
-        provide: 'Prefix',
-        useValue: prefix,
-      },
-      {
-        provide: 'SdkConfig',
-        useValue: {
-          ...sdkParameter,
-        } satisfies SDKConfig,
-      },
-      {
-        provide: 'AvailabilityMonitorOptions',
-        useValue: {
-          enabled: true,
-        } satisfies AvailabilityMonitorOptions,
-      },
-      {
-        provide: 'BrandConfig',
-        useValue: { ...brandConfig },
-      },
-      {
-        provide: 'BrowserLoggerOptions',
-        useValue: {
-          worker: share.worker,
-        } satisfies BrowserLoggerOptions,
-      },
-      {
-        provide: 'InitiatorOptions',
-        useFactory: (locale: Locale) =>
-          ({
-            enableNewHostDetection: true,
-            getCurrentLocale: () => locale.currentLocale,
-          } satisfies InitiatorOptions),
-        deps: [Locale],
-      },
-      {
-        provide: 'ModalViewOptions',
-        useValue: {
-          isCompact: true,
-        } satisfies ModalViewOptions,
-      },
-      ...modules,
-    ],
+    modules: [...mergedModules.values()],
     main: AppView,
     render,
     share,
