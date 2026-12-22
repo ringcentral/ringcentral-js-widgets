@@ -50,7 +50,7 @@
       "liveReports": "https://do-not-use-deprecated.net",
       "mobileWebQosReports": "https://dev.internal.rcdevops.com/qos",
       "mobileAppDownload": "https://www.ringcentral.com/apps/?apps=ringcentral-glip,ringcentral-phone",
-      "meetings": "https://rcm.rcdev.ringcentral.com",
+      "meetings": "https://meetings.ringcentral.com",
       "webinar": "https://webinar.ringcentral.com",
       "meetingsRecordings": "https://service-labs_domain",
       "analyticsPortal": "https://analytics-xmrupxmn.ponylab.ringcentral.com/login?code={authCode}",
