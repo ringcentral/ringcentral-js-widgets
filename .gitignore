@@ -70,3 +70,10 @@ html-report
 */**/jest_html_reporters.html
 */**/junit-report
 */**/jest-result.json
+
+# Vitest CI reports and retry coverage (run-test.js)
+.vitest
+*/**/coverage-1
+*/**/coverage-2
+*/**/coverage-3
+legacy-jest-result.json

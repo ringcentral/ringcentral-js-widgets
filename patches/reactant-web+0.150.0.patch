@@ -1,0 +1,83 @@
+diff --git a/node_modules/reactant-web/src/dom.ts b/node_modules/reactant-web/src/dom.ts
+index fbb22c0..51f5e9a 100644
+--- a/node_modules/reactant-web/src/dom.ts
++++ b/node_modules/reactant-web/src/dom.ts
+@@ -89,9 +89,12 @@ export const render: LegacyRender = ((
+     return ReactDom.render(element, container, callback);
+   }
+   const rootContainer = container as RootContainer;
+-  const root =
+-    roots.get(rootContainer) ??
+-    createConcurrentRoot(container as Element | DocumentFragment);
++  let root = roots.get(rootContainer);
++  if (!root) {
++    root = invokeClientEntryPoint(() =>
++      createConcurrentRoot(container as Element | DocumentFragment)
++    );
++  }
+   roots.set(rootContainer, root);
+   renderWithCallback(() => {
+     root.render(element as ReactNode);
+diff --git a/node_modules/reactant-web/dist/index.cjs.js b/node_modules/reactant-web/dist/index.cjs.js
+index 3304b5d..7c48b91 100644
+--- a/node_modules/reactant-web/dist/index.cjs.js
++++ b/node_modules/reactant-web/dist/index.cjs.js
+@@ -74,12 +74,14 @@ var hydrateRoot = function (container, children) {
+     return root;
+ };
+ var render = (function (element, container, callback) {
+-    var _a;
+     if (!createConcurrentRoot || !container) {
+         return ReactDom__namespace.render(element, container, callback);
+     }
+     var rootContainer = container;
+-    var root = (_a = roots.get(rootContainer)) !== null && _a !== void 0 ? _a : createConcurrentRoot(container);
++    var root = roots.get(rootContainer);
++    if (!root) {
++        root = invokeClientEntryPoint(function () { return createConcurrentRoot(container); });
++    }
+     roots.set(rootContainer, root);
+     renderWithCallback(function () {
+         root.render(element);
+diff --git a/node_modules/reactant-web/dist/index.esm.js b/node_modules/reactant-web/dist/index.esm.js
+index 1d8028a..aab9fdc 100644
+--- a/node_modules/reactant-web/dist/index.esm.js
++++ b/node_modules/reactant-web/dist/index.esm.js
+@@ -53,12 +53,14 @@ var hydrateRoot = function (container, children) {
+     return root;
+ };
+ var render = (function (element, container, callback) {
+-    var _a;
+     if (!createConcurrentRoot || !container) {
+         return ReactDom.render(element, container, callback);
+     }
+     var rootContainer = container;
+-    var root = (_a = roots.get(rootContainer)) !== null && _a !== void 0 ? _a : createConcurrentRoot(container);
++    var root = roots.get(rootContainer);
++    if (!root) {
++        root = invokeClientEntryPoint(function () { return createConcurrentRoot(container); });
++    }
+     roots.set(rootContainer, root);
+     renderWithCallback(function () {
+         root.render(element);
+diff --git a/node_modules/reactant-web/dist/esm/dom.js b/node_modules/reactant-web/dist/esm/dom.js
+index 1d1f31b..21f7c79 100644
+--- a/node_modules/reactant-web/dist/esm/dom.js
++++ b/node_modules/reactant-web/dist/esm/dom.js
+@@ -52,12 +52,14 @@ var hydrateRoot = function (container, children) {
+     return root;
+ };
+ var render = (function (element, container, callback) {
+-    var _a;
+     if (!createConcurrentRoot || !container) {
+         return ReactDom.render(element, container, callback);
+     }
+     var rootContainer = container;
+-    var root = (_a = roots.get(rootContainer)) !== null && _a !== void 0 ? _a : createConcurrentRoot(container);
++    var root = roots.get(rootContainer);
++    if (!root) {
++        root = invokeClientEntryPoint(function () { return createConcurrentRoot(container); });
++    }
+     roots.set(rootContainer, root);
+     renderWithCallback(function () {
+         root.render(element);
