@@ -9,9 +9,11 @@
   "main": "index.js",
   "scripts": {
     "test": "node scripts/run-react18-test.js",
+    "ut": "yarn test --test-scope=ut",
+    "it": "yarn test --test-scope=it",
     "test:react18-segmented": "node scripts/run-react18-segmented-tests.js",
     "test:exploratory": "PREVIEW=true TESTING_MCP=true MOCK_MCP=true RTL_SKIP_AUTO_CLEANUP=true yarn test test/features/Exploratory.test.tsx",
-    "update-snapshot": "yarn test --testMatch='**/*.snapshot.*.(ts|tsx|js)' -u"
+    "update-snapshot": "yarn test .snapshot. -u"
   },
   "devDependencies": {
     "@ringcentral-integration/babel-settings": "*",

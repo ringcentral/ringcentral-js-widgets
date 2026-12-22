@@ -1,3 +1,4 @@
+import I18n, { RUNTIME } from '@ringcentral-integration/i18n';
 import {
   Analytics,
   Client,
@@ -14,10 +15,12 @@ import {
   StoragePlugin,
   testBed,
 } from '@ringcentral-integration/next-core';
+import { vi } from 'vitest';
 
 import { VideoConfiguration } from '../VideoConfiguration';
 
 import { Meeting } from './Meeting';
+import i18n from './i18n';
 import {
   isMeetingOperationError,
   meetingOperationMessageKey,
@@ -25,10 +28,12 @@ import {
   meetingOperationErrorReason,
 } from './meetingOperationResult';
 
+const originalGetTranslateLocale = RUNTIME.getTranslateLocale;
+
 const createDeletedMeetingError = () => ({
   response: {
     clone: () => ({
-      json: jest.fn().mockResolvedValue({
+      json: vi.fn().mockResolvedValue({
         errorCode: 'CMN-102',
         message: 'Resource for parameter [meetingId] is not found',
       }),
@@ -39,7 +44,7 @@ const createDeletedMeetingError = () => ({
 const createInsufficientPermissionsError = () => ({
   response: {
     clone: () => ({
-      json: jest.fn().mockResolvedValue({
+      json: vi.fn().mockResolvedValue({
         errorCode: 'InsufficientPermissions',
         permissionName: 'Meetings',
       }),
@@ -50,19 +55,19 @@ const createInsufficientPermissionsError = () => ({
 const createUnreadableResponseError = () => ({
   response: {
     clone: () => ({
-      json: jest.fn().mockRejectedValue(new Error('invalid json')),
+      json: vi.fn().mockRejectedValue(new Error('invalid json')),
     }),
   },
 });
 
 const createMeeting = () => {
   const toast = {
-    danger: jest.fn(),
-    success: jest.fn(),
-    warning: jest.fn(),
+    danger: vi.fn(),
+    success: vi.fn(),
+    warning: vi.fn(),
   };
-  const get = jest.fn();
-  const deleteMeeting = jest.fn();
+  const get = vi.fn();
+  const deleteMeeting = vi.fn();
   const client = {
     account: () => ({
       extension: () => ({
@@ -88,8 +93,8 @@ const createMeeting = () => {
       {
         provide: Analytics,
         useValue: {
-          getTrackTarget: jest.fn(),
-          track: jest.fn(),
+          getTrackTarget: vi.fn(),
+          track: vi.fn(),
         },
       },
       {
@@ -98,7 +103,7 @@ const createMeeting = () => {
       },
       {
         provide: StoragePlugin,
-        useValue: { enable: jest.fn() },
+        useValue: { enable: vi.fn() },
       },
       {
         provide: VideoConfiguration,
@@ -118,7 +123,7 @@ const createMeeting = () => {
       {
         provide: Initiator,
         useValue: {
-          beforeInitialize: jest.fn(),
+          beforeInitialize: vi.fn(),
         },
       },
     ],
@@ -131,7 +136,7 @@ const mockUpdateMeetingFailure = (
   meeting: Meeting,
   error: unknown = createDeletedMeetingError(),
 ) =>
-  jest
+  vi
     .spyOn(
       meeting as unknown as {
         _updateMeeting: (...args: unknown[]) => Promise<unknown>;
@@ -141,7 +146,7 @@ const mockUpdateMeetingFailure = (
     .mockRejectedValue(error);
 
 const mockScheduleMeetingFailure = (meeting: Meeting) =>
-  jest
+  vi
     .spyOn(
       meeting as unknown as {
         _scheduleDirectly: (...args: unknown[]) => Promise<unknown>;
@@ -151,18 +156,27 @@ const mockScheduleMeetingFailure = (meeting: Meeting) =>
     .mockRejectedValue(createDeletedMeetingError());
 
 describe('Meeting caller-owned operation errors', () => {
+  beforeAll(async () => {
+    await i18n._load('en-US');
+    I18n.setGetTranslateLocale(() => 'en-US');
+  });
+
   beforeEach(() => {
-    jest.spyOn(console, 'log').mockImplementation();
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
+  });
+
+  afterAll(() => {
+    I18n.setGetTranslateLocale(originalGetTranslateLocale);
   });
 
   it('forwards the operation locale with legacy and service fallbacks', async () => {
     const { meeting } = createMeeting();
     const meetingSettings = {} as never;
-    const scheduleDirectly = jest
+    const scheduleDirectly = vi
       .spyOn(
         meeting as unknown as {
           _scheduleDirectly: (
@@ -173,7 +187,7 @@ describe('Meeting caller-owned operation errors', () => {
         '_scheduleDirectly',
       )
       .mockResolvedValue({});
-    const updateMeeting = jest
+    const updateMeeting = vi
       .spyOn(
         meeting as unknown as {
           _updateMeeting: (
@@ -399,35 +413,38 @@ describe('Meeting caller-owned operation errors', () => {
     const { meeting } = createMeeting();
     const inFlight = Promise.resolve({ id: 'meeting-id' });
 
-    jest
-      .spyOn(
-        meeting as unknown as {
-          _isUpdating: (meetingId: string) => boolean;
-        },
-        '_isUpdating',
-      )
-      .mockReturnValue(true);
-    (meeting.updateMeeting as unknown as { _promise?: Promise<unknown> })._promise =
-      inFlight;
+    vi.spyOn(
+      meeting as unknown as {
+        _isUpdating: (meetingId: string) => boolean;
+      },
+      '_isUpdating',
+    ).mockReturnValue(true);
+    (
+      meeting.updateMeeting as unknown as { _promise?: Promise<unknown> }
+    )._promise = inFlight;
 
-    await expect(meeting.updateMeeting('meeting-id', {} as never)).resolves.toEqual({
+    await expect(
+      meeting.updateMeeting('meeting-id', {} as never),
+    ).resolves.toEqual({
       id: 'meeting-id',
     });
   });
 
   it('handles availability failures after a response parsing fallback', async () => {
     const { meeting, toast } = createMeeting();
-    const checkIfHAError = jest.fn().mockResolvedValue(true);
+    const checkIfHAError = vi.fn().mockResolvedValue(true);
 
     (
       meeting as unknown as {
-        _availabilityMonitor?: { checkIfHAError: (errors: unknown) => Promise<boolean> };
+        _availabilityMonitor?: {
+          checkIfHAError: (errors: unknown) => Promise<boolean>;
+        };
       }
     )._availabilityMonitor = { checkIfHAError };
 
-    await (meeting as unknown as { _errorHandle: (errors: unknown) => Promise<void> })._errorHandle(
-      createUnreadableResponseError(),
-    );
+    await (
+      meeting as unknown as { _errorHandle: (errors: unknown) => Promise<void> }
+    )._errorHandle(createUnreadableResponseError());
 
     expect(checkIfHAError).toHaveBeenCalled();
     expect(toast.danger).not.toHaveBeenCalled();

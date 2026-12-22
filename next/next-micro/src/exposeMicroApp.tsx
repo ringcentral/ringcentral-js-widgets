@@ -18,8 +18,11 @@ type Options<T, S extends any[], R extends RendererType<S>> = PartialKeys<
   'render'
 >;
 
-interface ExposeMicroAppOptions<T, S extends any[], R extends RendererType<S>>
-  extends Pick<Options<T, S, R>, Exclude<keyof Options<T, S, R>, 'render'>> {
+interface ExposeMicroAppOptions<
+  T,
+  S extends any[],
+  R extends RendererType<S>,
+> extends Pick<Options<T, S, R>, Exclude<keyof Options<T, S, R>, 'render'>> {
   /**
    * As a app shell, it will render in the root element.
    */

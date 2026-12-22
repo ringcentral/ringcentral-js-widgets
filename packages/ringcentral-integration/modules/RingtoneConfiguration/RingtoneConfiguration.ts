@@ -12,17 +12,17 @@ import { Module } from '../../lib/di';
 import { proxify } from '../../lib/proxy/proxify';
 import { audioSettingsErrors } from '../AudioSettings';
 
-import type {
-  AudioInfo,
-  Deps,
-  RingtoneItem,
-} from './RingtoneConfiguration.interface';
 import {
   DEFAULT_RINGTONE_LIST,
   MAX_CUSTOM_RINGTONE_COUNT,
   RINGS_TYPE,
 } from './const';
 import { getFileNameWithoutExt } from './helper';
+import type {
+  AudioInfo,
+  Deps,
+  RingtoneItem,
+} from './RingtoneConfiguration.interface';
 
 @Module({
   name: 'RingtoneConfiguration',

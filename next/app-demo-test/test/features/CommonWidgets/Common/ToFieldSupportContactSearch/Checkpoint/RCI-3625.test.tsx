@@ -1,5 +1,4 @@
 import { extensionStatusTypes } from '@ringcentral-integration/commons/enums/extensionStatusTypes';
-
 /**
  * RCI-3625: To field contact search UX
  * https://test_it_domain/test-cases/RCI-3625

@@ -1,16 +1,15 @@
-import path from 'path';
+import consolidateLocale from '@ringcentral-integration/locale-loader/lib/consolidateLocale';
+import exportLocale from '@ringcentral-integration/locale-loader/lib/exportLocale';
+import importLocale from '@ringcentral-integration/locale-loader/lib/importLocale';
+import transformLoader from '@ringcentral-integration/locale-loader/lib/transformLoader';
+import localeSettings from '@ringcentral-integration/locale-settings';
 import dedent from 'dedent';
 import execa from 'execa';
 import fs from 'fs-extra';
 import gulp from 'gulp';
 import babel from 'gulp-babel';
 import sourcemaps from 'gulp-sourcemaps';
-
-import consolidateLocale from '@ringcentral-integration/locale-loader/lib/consolidateLocale';
-import exportLocale from '@ringcentral-integration/locale-loader/lib/exportLocale';
-import importLocale from '@ringcentral-integration/locale-loader/lib/importLocale';
-import transformLoader from '@ringcentral-integration/locale-loader/lib/transformLoader';
-import localeSettings from '@ringcentral-integration/locale-settings';
+import path from 'path';
 
 const BUILD_PATH = path.resolve(__dirname, '../../build/ringcentral-widgets');
 const RELEASE_PATH = path.resolve(

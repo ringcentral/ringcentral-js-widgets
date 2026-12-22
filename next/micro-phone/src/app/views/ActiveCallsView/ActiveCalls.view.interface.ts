@@ -17,8 +17,8 @@ import type {
   Party,
   PartyState,
   SwitchCallActiveCallParams,
-  Webphone,
 } from '../../services';
+import type { WebphoneLike } from '../../services/Webphone';
 import type { OnCreateContactOptions } from '../CallsListView';
 
 export interface ActiveCallsViewProps {
@@ -100,7 +100,7 @@ export interface ActiveCallsPanelProps {
   ) => Promise<void>;
   webphoneSwitchCall: (
     activeCall: SwitchCallActiveCallParams | ActiveSession,
-  ) => Promise<WebphoneSession | void> | undefined;
+  ) => Promise<string | WebphoneSession | void> | undefined;
   webphoneIgnore: (telephonySessionId: string) => Promise<void> | void;
   modalConfirm?: (options: ConfirmModalOptions) => string;
   modalClose?: (id: string) => boolean;
@@ -123,7 +123,7 @@ export interface ActiveCallsPanelProps {
     telephonySessionId: string,
   ) => Promise<any> | void;
   useV2: boolean;
-  updateSessionMatchedContact: Webphone['updateSessionMatchedContact'];
+  updateSessionMatchedContact: WebphoneLike['updateSessionMatchedContact'];
   isOnHold: (Session: NormalizedSession) => boolean;
   // CallLog related
   currentLog?: { call: Call; logName: string };

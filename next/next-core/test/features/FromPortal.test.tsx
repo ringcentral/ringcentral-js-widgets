@@ -9,6 +9,7 @@ import {
   waitForRenderReady,
 } from '@ringcentral-integration/test-utils';
 import { finalize, firstValueFrom, of, Subject, tap } from 'rxjs';
+import { vi } from 'vitest';
 
 import { answer, fromPortal } from '../../';
 
@@ -137,13 +138,13 @@ class FromPortal extends Step {
 
   private init() {
     const closed$ = new Subject<boolean | null>();
-    const close = jest.fn();
-    const confirmFn = jest.fn();
-    const confirmThenFn = jest.fn();
-    const cancelFn = jest.fn();
-    const cancelThenFn = jest.fn();
-    const thenFn = jest.fn();
-    const allDoneFn = jest.fn();
+    const close = vi.fn();
+    const confirmFn = vi.fn();
+    const confirmThenFn = vi.fn();
+    const cancelFn = vi.fn();
+    const cancelThenFn = vi.fn();
+    const thenFn = vi.fn();
+    const allDoneFn = vi.fn();
 
     const obs$ = fromPortal(() => ({
       id: '10',

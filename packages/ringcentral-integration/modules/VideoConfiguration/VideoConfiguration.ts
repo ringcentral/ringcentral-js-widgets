@@ -11,8 +11,8 @@ import { debounce } from '../../lib/debounce-throttle';
 import { Module } from '../../lib/di';
 import { DataFetcherV2Consumer, DataSource } from '../DataFetcherV2';
 
-import type { Deps } from './VideoConfiguration.interface';
 import type { UserLicenseType } from './userLicenseType';
+import type { Deps } from './VideoConfiguration.interface';
 import { videoProviders } from './videoProviders';
 
 const DEFAULT_FETCH_DELAY = 5 * 1000;

@@ -1,4 +1,4 @@
-import { Webphone } from '@ringcentral-integration/micro-phone/src/app/services';
+import { getWebphoneRuntime } from '@ringcentral-integration/micro-phone/test/utils/getWebphoneRuntime';
 import type { StepFunction } from '@ringcentral-integration/test-utils';
 import { screen } from '@testing-library/react';
 
@@ -14,7 +14,7 @@ export const CheckAnswerAndHoldBehavior: StepFunction<
   { firstCallPNumber, secondCallPNumber, firstCallFinder },
   { app },
 ) => {
-  const webphone = app.container.got(Webphone)!;
+  const webphone = app.container.got('Webphone')!;
   const firstCall =
     firstCallFinder?.(webphone.sessions) ||
     webphone.sessions.find((item) => item.to === firstCallPNumber);
@@ -23,7 +23,9 @@ export const CheckAnswerAndHoldBehavior: StepFunction<
   );
   // The secondCall was answered
   expect(webphone.answer).toHaveBeenCalledWith(secondCall!.id);
-  expect(webphone._onAccepted).toHaveBeenCalledWith(
+  expect(
+    (getWebphoneRuntime(app, 'v1') as any)._onAccepted,
+  ).toHaveBeenCalledWith(
     expect.objectContaining({
       id: secondCall?.id,
     }),

@@ -30,13 +30,13 @@ import { CallMd, CompanyMd, VideoMd } from '@ringcentral/spring-icon';
 import writeText from 'copy-to-clipboard';
 import React, { useLayoutEffect } from 'react';
 
+import { t } from './i18n';
 import type {
   WelcomePanelInfo,
   WelcomePanelProp,
   WelcomeViewOptions,
 } from './Welcome.view.interface';
 import { WelcomePanel } from './WelcomePanel';
-import { t } from './i18n';
 
 @injectable({
   name: 'WelcomeView',

@@ -29,7 +29,7 @@ export const Login: StepFunction<LoginProps> = async (
     expect(auth.loggedIn).toBeTruthy();
   });
 
-  const webphone = app.container.got(Webphone)!;
+  const webphone = app.container.got('Webphone')!;
   webphone?._webphone?.userAgent.trigger('registered');
 
   await waitForRenderReady();

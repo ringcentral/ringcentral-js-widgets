@@ -1,48 +1,59 @@
+import type { Mock } from 'vitest';
+import { vi } from 'vitest';
 const PERSON_NAME_MARKER_REGEX =
   /^fromName=\[PII:v2;person-name;A\. S\.;[A-Z2-7]{13}\]$/;
 
 describe('logger', () => {
   const LOG_CONFIG_KEY = Symbol.for('__RC_MFE_LOGGER_CONFIG__');
 
-  let MockUseLogger: jest.Mock;
-  let MockConsoleTransport: jest.Mock;
-  let MockStorageTransport: jest.Mock;
-  let MockScriptErrorIntegration: jest.Mock;
-  let MockConsoleIntegration: jest.Mock;
+  let MockUseLogger: Mock;
+  let MockConsoleTransport: Mock;
+  let MockStorageTransport: Mock;
+  let MockScriptErrorIntegration: Mock;
+  let MockConsoleIntegration: Mock;
 
   beforeEach(() => {
     delete (globalThis as any)[LOG_CONFIG_KEY];
 
-    MockUseLogger = jest.fn().mockImplementation(() => ({
-      tag: jest.fn(),
+    MockUseLogger = vi.fn().mockImplementation(() => ({
+      tag: vi.fn(),
     }));
-    MockConsoleTransport = jest.fn();
-    MockStorageTransport = jest.fn();
-    MockScriptErrorIntegration = jest.fn();
-    MockConsoleIntegration = jest.fn();
+    MockConsoleTransport = vi.fn();
+    MockStorageTransport = vi.fn();
+    MockScriptErrorIntegration = vi.fn();
+    MockConsoleIntegration = vi.fn();
 
-    jest.mock('@ringcentral/mfe-logger', () => ({
+    vi.doMock('@ringcentral/mfe-logger', () => ({
       ConsoleTransport: MockConsoleTransport,
       StorageTransport: MockStorageTransport,
       useLogger: MockUseLogger,
       ScriptErrorIntegration: MockScriptErrorIntegration,
+    }));
+    vi.doMock('../../lib/logger/ConsoleIntegration', () => ({
       ConsoleIntegration: MockConsoleIntegration,
     }));
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
-    jest.resetModules();
+    vi.clearAllMocks();
+    vi.resetModules();
+    vi.unstubAllEnvs();
     delete (globalThis as any)[LOG_CONFIG_KEY];
   });
 
   it('should create a logger with the correct configuration when on sharedWorker mode', async () => {
     process.env.NODE_ENV = 'development';
+    vi.stubEnv('BUILD_ENVIRONMENT', 'local');
     global.SharedWorkerGlobalScope = true as any;
 
     await import('../../lib/logger/logger');
-    const { MemoryStorage } = await import('../../lib/logger/logger');
+    const { MemoryStorage, PiiLoggerMiddlewares, setLogConfig } =
+      await import('../../lib/logger/logger');
     const { SharedWorkerTransport } = await import('../../lib/logger/logger');
+    const handlePiiParams = vi.spyOn(
+      PiiLoggerMiddlewares.prototype,
+      'handleParams',
+    );
 
     // Assertions
     const { name, transports, integrations, enabled, middlewares } =
@@ -53,6 +64,30 @@ describe('logger', () => {
     expect(
       JSON.parse(middlewares[0].handleParams(['fromName=Alice Smith']))[0],
     ).toMatch(PERSON_NAME_MARKER_REGEX);
+    expect(handlePiiParams).toHaveBeenCalledTimes(1);
+    let enablePiiSanitization = false;
+    setLogConfig({ isPiiSanitizationEnabled: () => enablePiiSanitization });
+    const error = new Error('timeout for alice@example.com');
+    const serializedError = {
+      name: error.name,
+      message: error.message,
+      stack: error.stack,
+    };
+    expect(
+      JSON.parse(
+        middlewares[0].handleParams(['fromName=Alice Smith', error, { error }]),
+      ),
+    ).toEqual([
+      'fromName=Alice Smith',
+      serializedError,
+      { error: serializedError },
+    ]);
+    expect(handlePiiParams).toHaveBeenCalledTimes(1);
+    enablePiiSanitization = true;
+    expect(
+      JSON.parse(middlewares[0].handleParams(['fromName=Alice Smith']))[0],
+    ).toMatch(PERSON_NAME_MARKER_REGEX);
+    expect(handlePiiParams).toHaveBeenCalledTimes(2);
     const mockTransport = [
       new MockConsoleTransport({
         enabled: true,
@@ -78,19 +113,24 @@ describe('logger', () => {
 
   it('should create a logger with the correct configuration when not on sharedWorker mode', async () => {
     process.env.NODE_ENV = 'production';
+    vi.stubEnv('BUILD_ENVIRONMENT', 'prod');
     global.SharedWorkerGlobalScope = false as any;
 
     await import('../../lib/logger/logger');
-    const { MemoryStorage } = await import('../../lib/logger/logger');
+    const { MemoryStorage, setLogConfig } =
+      await import('../../lib/logger/logger');
 
     const { name, transports, integrations, enabled, middlewares } =
       MockUseLogger.mock.calls[0][0];
 
     expect(/^root-/.test(name)).toBe(true);
     expect(enabled).toBe(false);
+    const isPiiSanitizationEnabled = vi.fn(() => false);
+    setLogConfig({ isPiiSanitizationEnabled });
     expect(
       JSON.parse(middlewares[0].handleParams(['fromName=Alice Smith']))[0],
     ).toMatch(PERSON_NAME_MARKER_REGEX);
+    expect(isPiiSanitizationEnabled).not.toHaveBeenCalled();
     expect(transports).toEqual([
       new MockConsoleTransport({
         enabled: true,
@@ -137,12 +177,50 @@ describe('logger', () => {
 
     expect(storageTransportOptions.maxLogsSize).toBe(maxLogsSize);
   });
+
+  it('preserves the log context and masks params when reading the PII setting fails', async () => {
+    vi.stubEnv('BUILD_ENVIRONMENT', 'local');
+    vi.stubEnv('NODE_ENV', 'test');
+    global.SharedWorkerGlobalScope = false as any;
+    const { setLogConfig } = await import('../../lib/logger/logger');
+    setLogConfig({
+      isPiiSanitizationEnabled: () => {
+        throw new Error('Setting unavailable');
+      },
+    });
+    const [middleware] = MockUseLogger.mock.calls[0][0].middlewares;
+    const context = { namespace: ['diagnostics'] };
+
+    expect(middleware.handleContext(context)).toBe(context);
+    expect(
+      JSON.parse(middleware.handleParams(['fromName=Alice Smith'])),
+    ).toEqual([expect.stringMatching(PERSON_NAME_MARKER_REGEX)]);
+  });
+
+  it.each([
+    ['development', 'fromName=Alice Smith'],
+    ['test', expect.stringMatching(PERSON_NAME_MARKER_REGEX)],
+  ])(
+    'applies the PII toggle for NODE_ENV=%s without a build environment',
+    async (nodeEnv, expected) => {
+      vi.stubEnv('BUILD_ENVIRONMENT', undefined);
+      vi.stubEnv('NODE_ENV', nodeEnv);
+      global.SharedWorkerGlobalScope = false as any;
+      const { setLogConfig } = await import('../../lib/logger/logger');
+      setLogConfig({ isPiiSanitizationEnabled: () => false });
+      const [middleware] = MockUseLogger.mock.calls[0][0].middlewares;
+
+      expect(
+        JSON.parse(middleware.handleParams(['fromName=Alice Smith'])),
+      ).toEqual([expected]);
+    },
+  );
 });
 
 describe('MemoryStorage', () => {
   afterEach(() => {
-    jest.clearAllMocks();
-    jest.resetModules();
+    vi.clearAllMocks();
+    vi.resetModules();
   });
 
   it('check MemoryStorage module get/set/remove functionality', async () => {
@@ -161,23 +239,25 @@ describe('MemoryStorage', () => {
 
 describe('SharedWorkerTransport', () => {
   afterEach(() => {
-    jest.clearAllMocks();
-    jest.resetModules();
+    vi.clearAllMocks();
+    vi.resetModules();
   });
 
   it('check SharedWorkerTransport module functionality', async () => {
     const mockTransport = {
-      emit: jest.fn(),
-      listen: jest.fn(),
+      emit: vi.fn(),
+      listen: vi.fn(),
     };
     const payload = { version: '1.0.0' };
-    const mockCreateTransport = jest.fn().mockReturnValue(mockTransport);
+    const mockCreateTransport = vi.fn().mockReturnValue(mockTransport);
 
     global.SharedWorkerGlobalScope = true as any;
 
-    jest.mock('data-transport', () => ({
+    vi.doMock('data-transport', async () => ({
       __esModule: true,
-      ...jest.requireActual('data-transport'),
+      ...(await vi.importActual<typeof import('data-transport')>(
+        'data-transport',
+      )),
       createTransport: mockCreateTransport,
     }));
 
@@ -210,24 +290,24 @@ describe('SharedWorker singleton behavior', () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
-    jest.resetModules();
+    vi.clearAllMocks();
+    vi.resetModules();
     // Clean up the singleton after each test
     delete (globalThis as any)[SHARED_WORKER_LOGGER_KEY];
     delete (global as any).SharedWorkerGlobalScope;
   });
 
   it('should reuse existing logger instance in SharedWorker mode', async () => {
-    const MockUseLogger = jest.fn().mockImplementation(() => ({
-      tag: jest.fn(),
+    const MockUseLogger = vi.fn().mockImplementation(() => ({
+      tag: vi.fn(),
     }));
 
-    jest.mock('@ringcentral/mfe-logger', () => ({
-      ConsoleTransport: jest.fn(),
-      StorageTransport: jest.fn(),
+    vi.doMock('@ringcentral/mfe-logger', () => ({
+      ConsoleTransport: vi.fn(),
+      StorageTransport: vi.fn(),
       useLogger: MockUseLogger,
-      ScriptErrorIntegration: jest.fn(),
-      ConsoleIntegration: jest.fn(),
+      ScriptErrorIntegration: vi.fn(),
+      ConsoleIntegration: vi.fn(),
     }));
 
     global.SharedWorkerGlobalScope = true as any;
@@ -237,15 +317,15 @@ describe('SharedWorker singleton behavior', () => {
     expect(MockUseLogger).toHaveBeenCalledTimes(1);
 
     // Reset modules but keep the global singleton
-    jest.resetModules();
+    vi.resetModules();
 
     // Re-mock after reset
-    jest.mock('@ringcentral/mfe-logger', () => ({
-      ConsoleTransport: jest.fn(),
-      StorageTransport: jest.fn(),
+    vi.doMock('@ringcentral/mfe-logger', () => ({
+      ConsoleTransport: vi.fn(),
+      StorageTransport: vi.fn(),
       useLogger: MockUseLogger,
-      ScriptErrorIntegration: jest.fn(),
-      ConsoleIntegration: jest.fn(),
+      ScriptErrorIntegration: vi.fn(),
+      ConsoleIntegration: vi.fn(),
     }));
 
     // Second import - should reuse the existing logger (singleton)
@@ -260,16 +340,16 @@ describe('SharedWorker singleton behavior', () => {
   });
 
   it('should create new logger instances in non-SharedWorker mode', async () => {
-    const MockUseLogger = jest.fn().mockImplementation(() => ({
-      tag: jest.fn(),
+    const MockUseLogger = vi.fn().mockImplementation(() => ({
+      tag: vi.fn(),
     }));
 
-    jest.mock('@ringcentral/mfe-logger', () => ({
-      ConsoleTransport: jest.fn(),
-      StorageTransport: jest.fn(),
+    vi.doMock('@ringcentral/mfe-logger', () => ({
+      ConsoleTransport: vi.fn(),
+      StorageTransport: vi.fn(),
       useLogger: MockUseLogger,
-      ScriptErrorIntegration: jest.fn(),
-      ConsoleIntegration: jest.fn(),
+      ScriptErrorIntegration: vi.fn(),
+      ConsoleIntegration: vi.fn(),
     }));
 
     // Not in SharedWorker mode
@@ -280,15 +360,15 @@ describe('SharedWorker singleton behavior', () => {
     expect(MockUseLogger).toHaveBeenCalledTimes(1);
 
     // Reset modules
-    jest.resetModules();
+    vi.resetModules();
 
     // Re-mock after reset
-    jest.mock('@ringcentral/mfe-logger', () => ({
-      ConsoleTransport: jest.fn(),
-      StorageTransport: jest.fn(),
+    vi.doMock('@ringcentral/mfe-logger', () => ({
+      ConsoleTransport: vi.fn(),
+      StorageTransport: vi.fn(),
       useLogger: MockUseLogger,
-      ScriptErrorIntegration: jest.fn(),
-      ConsoleIntegration: jest.fn(),
+      ScriptErrorIntegration: vi.fn(),
+      ConsoleIntegration: vi.fn(),
     }));
 
     // Second import - should create a new logger in non-SharedWorker mode

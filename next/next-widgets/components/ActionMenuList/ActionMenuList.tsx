@@ -161,11 +161,9 @@ export type ActionMenuListProps = {
 /**
  * a wrapper component to ignore rest props pass into fragment
  */
-const FragmentWrap: FunctionComponent<PropsWithChildren<{ open?: boolean }>> = ({
-  children,
-}) => (
-  <React.Fragment>{children}</React.Fragment>
-);
+const FragmentWrap: FunctionComponent<
+  PropsWithChildren<{ open?: boolean }>
+> = ({ children }) => <React.Fragment>{children}</React.Fragment>;
 
 const MORE_ACTION_TYPE = 'more';
 
@@ -381,11 +379,14 @@ export const ActionMenuList: React.FC<ActionMenuListProps> = ({
                     {...(propsMap?.['all'] as any)}
                     {...(propsMap?.[actionType] as any)}
                   >
-                    {action.customIcon ? (
-                      action.customIcon
-                    ) : action.symbol ? (
-                      <Icon size="small" symbol={action.symbol} />
-                    ) : null}
+                    {
+                      // oxlint-disable-next-line no-nested-ternary
+                      action.customIcon ? (
+                        action.customIcon
+                      ) : action.symbol ? (
+                        <Icon size="small" symbol={action.symbol} />
+                      ) : null
+                    }
                     <MenuItemText>{action.label}</MenuItemText>
                   </MenuItem>
                 ))}
@@ -530,11 +531,14 @@ export const ActionMenuList: React.FC<ActionMenuListProps> = ({
           disabled={action.disabled}
           data-sign={action.actionType}
         >
-          {action.customIcon ? (
-            action.customIcon
-          ) : action.symbol ? (
-            <Icon size="small" symbol={action.symbol} />
-          ) : null}
+          {
+            // oxlint-disable-next-line no-nested-ternary
+            action.customIcon ? (
+              action.customIcon
+            ) : action.symbol ? (
+              <Icon size="small" symbol={action.symbol} />
+            ) : null
+          }
           <MenuItemText>{action.label}</MenuItemText>
         </MenuItem>
       ))}

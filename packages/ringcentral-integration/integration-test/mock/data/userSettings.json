@@ -19,10 +19,7 @@
     "pmiPassword": "621415",
     "startHostVideo": false,
     "startParticipantsVideo": false,
-    "audioOptions": [
-      "Phone",
-      "ComputerAudio"
-    ],
+    "audioOptions": ["Phone", "ComputerAudio"],
     "allowJoinBeforeHost": false,
     "usePmiForScheduledMeetings": false,
     "usePmiForInstantMeetings": false

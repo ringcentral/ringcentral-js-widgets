@@ -46,7 +46,7 @@ export class ShowAdjustMicLevel extends Step {
       Preconditions:
         "The browser doesn't support autoGainControl(value is false)",
       mockGetSupportedConstraints: () => {
-        navigator.mediaDevices.getSupportedConstraints = jest
+        navigator.mediaDevices.getSupportedConstraints = vi
           .fn()
           .mockReturnValue({
             autoGainControl: false,
@@ -57,7 +57,7 @@ export class ShowAdjustMicLevel extends Step {
     {
       Preconditions: "The browser doesn't support autoGainControl(api error)",
       mockGetSupportedConstraints: () => {
-        navigator.mediaDevices.getSupportedConstraints = jest
+        navigator.mediaDevices.getSupportedConstraints = vi
           .fn()
           .mockReturnValue(null);
       },
@@ -66,7 +66,7 @@ export class ShowAdjustMicLevel extends Step {
     {
       Preconditions: 'The browser supports autoGainControl',
       mockGetSupportedConstraints: () => {
-        navigator.mediaDevices.getSupportedConstraints = jest
+        navigator.mediaDevices.getSupportedConstraints = vi
           .fn()
           .mockReturnValue({
             autoGainControl: true,

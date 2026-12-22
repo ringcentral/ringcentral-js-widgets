@@ -1,5 +1,5 @@
-import type { RingCentralClient } from '../../lib/RingCentralClient';
 import type { SDKConfig } from '../../lib/createSdkConfig';
+import type { RingCentralClient } from '../../lib/RingCentralClient';
 import type { GlobalStorage } from '../GlobalStorage';
 
 export interface EnvironmentOptions {

@@ -92,8 +92,8 @@ export const formatDurationWithLocale = (
     typeof duration === 'number'
       ? duration
       : duration
-      ? parseInt(duration, 10)
-      : 0;
+        ? parseInt(duration, 10)
+        : 0;
 
   const totalDays = Math.floor(totalSeconds / 86400);
   const hours = Math.floor((totalSeconds % 86400) / 3600);

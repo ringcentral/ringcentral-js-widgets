@@ -3,8 +3,10 @@ import type {
   ServiceIdentifier,
 } from '@ringcentral-integration/next-core';
 
-export interface ProxyExecutorOptions
-  extends Pick<ICoworkerOptions, 'ignoreSyncStateKeys'> {
+export interface ProxyExecutorOptions extends Pick<
+  ICoworkerOptions,
+  'ignoreSyncStateKeys'
+> {
   /**
    * enabled proxy executor modules
    */

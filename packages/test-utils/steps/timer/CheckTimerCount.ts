@@ -1,5 +1,7 @@
 import type { StepFunction } from '@ringcentral-integration/crius';
 
+import { getTestRunnerMock } from '../../lib/testRunnerMock';
+
 interface CheckTimerCountProps {
   /**
    * number of expect timer count
@@ -10,5 +12,5 @@ interface CheckTimerCountProps {
 export const CheckTimerCounts: StepFunction<CheckTimerCountProps> = async ({
   count,
 }) => {
-  expect(jest.getTimerCount()).toBe(count);
+  expect(getTestRunnerMock().getTimerCount()).toBe(count);
 };

@@ -225,7 +225,8 @@ export class CompanyContacts extends DataFetcherV2Consumer<
   get showDisabled() {
     return (
       (this.allowSettings
-        ? this._showDisabled ?? this._deps.companyContactsOptions?.showDisabled
+        ? (this._showDisabled ??
+          this._deps.companyContactsOptions?.showDisabled)
         : this._deps.companyContactsOptions?.showDisabled) ??
       DEFAULT_SHOW_DISABLED
     );
@@ -234,8 +235,8 @@ export class CompanyContacts extends DataFetcherV2Consumer<
   get showNotActivated() {
     return (
       (this.allowSettings
-        ? this._showNotActivated ??
-          this._deps.companyContactsOptions?.showNotActivated
+        ? (this._showNotActivated ??
+          this._deps.companyContactsOptions?.showNotActivated)
         : this._deps.companyContactsOptions?.showNotActivated) ??
       DEFAULT_SHOW_NOT_ACTIVATED
     );
@@ -244,8 +245,8 @@ export class CompanyContacts extends DataFetcherV2Consumer<
   get selectedTypes() {
     return (
       (this.allowSettings
-        ? this._selectedTypes ??
-          this._deps.companyContactsOptions?.selectedTypes
+        ? (this._selectedTypes ??
+          this._deps.companyContactsOptions?.selectedTypes)
         : this._deps.companyContactsOptions?.selectedTypes) ??
       DEFAULT_SELECTED_TYPES
     );

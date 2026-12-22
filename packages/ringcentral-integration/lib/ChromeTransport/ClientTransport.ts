@@ -10,8 +10,10 @@ import { CONNECT_PORT_NAME, TRANSPORT_NAME } from './constants';
 
 /* global chrome */
 
-export interface ClientTransportProps
-  extends Omit<TransportBaseProps, 'name'> {}
+export interface ClientTransportProps extends Omit<
+  TransportBaseProps,
+  'name'
+> {}
 
 type PromiseCallback = {
   resolve: (result: any) => void;

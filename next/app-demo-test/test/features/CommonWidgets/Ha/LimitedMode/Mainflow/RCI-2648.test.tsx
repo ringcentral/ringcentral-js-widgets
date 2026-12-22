@@ -6,7 +6,7 @@
  * 2. Let the test env in Survival Mode
  * Note:
  * Before the test, make a notification in the company group
- * Login tohttps://toolset.lab.nordigy.ru/qatools/ReadOnly-> Go to 'QATools' -> Go to 'Read Only' -> Choose the XMNUP env
+ * Login tohttps://labs_domain/qatools/ReadOnly-> Go to 'QATools' -> Go to 'Read Only' -> Choose the XMNUP env
  * Before the test, make a notification in the company group
  * 3.Go to Admin web and update the 'SMS/MMS Feature Availability' to Off
  * Entry point(/s):

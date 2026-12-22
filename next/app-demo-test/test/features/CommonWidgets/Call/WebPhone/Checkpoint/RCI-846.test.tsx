@@ -1,12 +1,6 @@
-/**
- * RCI-846: Multiple calls incoming_answer and hold
- * https://test_it_domain/test-cases/RCI-846
- * Preconditions:
- * 2. User has logged into RC CTI App
- * Entry point(/s):
- * Make a call and keep in call control page
- */
-import { Webphone } from '@ringcentral-integration/micro-phone/src/app/services';
+import { sessionStatus } from '@ringcentral-integration/micro-phone/src/app/services';
+import { getWebphoneRuntime } from '@ringcentral-integration/micro-phone/test/utils/getWebphoneRuntime';
+import { spyOnWebphone } from '@ringcentral-integration/micro-phone/test/utils/spyOnWebphone';
 import {
   autorun,
   common,
@@ -20,6 +14,15 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+/**
+ * RCI-846: Multiple calls incoming_answer and hold
+ * https://test_it_domain/test-cases/RCI-846
+ * Preconditions:
+ * 2. User has logged into RC CTI App
+ * Entry point(/s):
+ * Make a call and keep in call control page
+ */
+import { vi } from 'vitest';
 
 import {
   CallItemButtonBehavior,
@@ -52,10 +55,10 @@ export class RCI846 extends Step {
           <MockActiveCall repeat={0} />,
           Login,
           ((_, { app }) => {
-            const webphone = app.container.got(Webphone)!;
-            jest.spyOn(webphone, 'answer');
-            jest.spyOn(webphone, '_onAccepted');
-            jest.spyOn(webphone, '_holdOtherSession');
+            const webphone = app.container.got('Webphone')!;
+            spyOnWebphone(app, 'answer');
+            vi.spyOn(getWebphoneRuntime(app, 'v1') as any, '_onAccepted');
+            vi.spyOn(getWebphoneRuntime(app, 'v1') as any, '_holdOtherSession');
           }) as StepFunction,
         ]}
       >
@@ -92,25 +95,27 @@ export class RCI846 extends Step {
 										The other new calls status will not be changed"
           action={[
             ((_, { app }) => {
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
               const firstIncomingCall = webphone.sessions.find(
                 (item) =>
                   item.direction === 'Inbound' &&
-                  item.callStatus === 'webphone-session-connecting',
+                  item.callStatus === sessionStatus.connecting,
               )!;
               // The new call is answered
               expect(webphone.answer).toHaveBeenCalledWith(
                 firstIncomingCall.id,
               );
-              expect(webphone._onAccepted).toHaveBeenCalledWith(
+              expect(
+                (getWebphoneRuntime(app, 'v1') as any)._onAccepted,
+              ).toHaveBeenCalledWith(
                 expect.objectContaining({
                   id: firstIncomingCall.id,
                 }),
               );
               // other call would be held
-              expect(webphone._holdOtherSession).toHaveBeenCalledWith(
-                firstIncomingCall.id,
-              );
+              expect(
+                (getWebphoneRuntime(app, 'v1') as any)._holdOtherSession,
+              ).toHaveBeenCalledWith(firstIncomingCall.id);
             }) as StepFunction,
           ]}
         />

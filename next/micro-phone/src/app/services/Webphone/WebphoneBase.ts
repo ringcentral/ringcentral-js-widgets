@@ -29,7 +29,6 @@ import type {
 } from '@ringcentral-integration/next-core';
 import {
   action,
-  computed,
   delegate,
   dynamic,
   fromWatchValue,
@@ -37,7 +36,7 @@ import {
   RcModule,
   state,
   storage,
-  watch,
+  takeUntilAppDestroy,
 } from '@ringcentral-integration/next-core';
 import { sleep } from '@ringcentral-integration/utils';
 import { EventEmitter } from 'events';
@@ -49,10 +48,15 @@ import {
   firstValueFrom,
   filter,
   map,
+  merge,
   race,
+  switchMap,
+  takeUntil,
+  tap,
   throwError,
   timeout,
   timer,
+  EMPTY,
 } from 'rxjs';
 
 import type { AudioSettings } from '../AudioSettings';
@@ -160,6 +164,14 @@ export class WebphoneBase extends RcModule {
     super();
     this._storage.enable(this);
 
+    if (globalThis.document) {
+      patchSafariSetSinkId();
+      this.handleListeners();
+      this._sipInstanceManager = new SipInstanceManager(
+        `${this._prefix}-webphone-inactive-sip-instance`,
+      );
+    }
+
     if (this._portManager.shared) {
       this._portManager.onMainTab(() => {
         this.initialize();
@@ -174,14 +186,6 @@ export class WebphoneBase extends RcModule {
     } else {
       this.initialize();
       this.handleLogout();
-    }
-
-    if (globalThis.document) {
-      patchSafariSetSinkId();
-      this.handleListeners();
-      this._sipInstanceManager = new SipInstanceManager(
-        `${this._prefix}-webphone-inactive-sip-instance`,
-      );
     }
   }
 
@@ -477,6 +481,9 @@ export class WebphoneBase extends RcModule {
     document.body.appendChild(this._remoteVideo);
     document.body.appendChild(this._localVideo);
 
+    this.logger.log('Video elements prepared', {
+      callVolume: this._audioSettings.callVolume,
+    });
     this._remoteVideo.volume = this._audioSettings.callVolume;
     this._setRemoteVideoSinkId();
   }
@@ -496,89 +503,100 @@ export class WebphoneBase extends RcModule {
     if (!this.disconnected) {
       this.setStateOnUnregistered();
     }
-    watch(
-      this,
-      () => this.shouldUpdateRingtoneVolume,
-      () => {
-        if (this.ready && this._webphone && this._webphone.userAgent) {
-          this._webphone.userAgent.audioHelper.setVolume(
-            this._audioSettings.ringtoneVolume,
+
+    // Only subscribe after this module is ready. ready$ completes on reset,
+    // which unsubscribes the inner watches until the next ready emission.
+    this.ready$
+      .pipe(
+        switchMap(() => {
+          this.logger.log('listen audio settings listener');
+
+          const listenDeviceChange$ = this._audioSettings.supportDevices
+            ? merge(
+                fromWatchValue(
+                  this._audioSettings,
+                  () => this._audioSettings.outputDeviceId,
+                ).pipe(
+                  tap(() => {
+                    if (this._remoteVideo) {
+                      this._setRemoteVideoSinkId();
+                    } else {
+                      this.logger.warn(
+                        'Remote video element not found while updating sink ID',
+                      );
+                    }
+                  }),
+                ),
+                fromWatchValue(
+                  this._audioSettings,
+                  () => this._audioSettings.ringtoneDeviceId,
+                ).pipe(
+                  tap(() => {
+                    if (
+                      this._webphone?.userAgent?.audioHelper &&
+                      // @ts-expect-error
+                      this._webphone.userAgent.audioHelper.setDeviceId
+                    ) {
+                      // @ts-expect-error
+                      this._webphone.userAgent.audioHelper.setDeviceId(
+                        this._audioSettings.ringtoneDeviceId,
+                      );
+                    }
+                  }),
+                ),
+              )
+            : EMPTY;
+
+          const listenVolumeChange$ = merge(
+            fromWatchValue(
+              this._audioSettings,
+              () => this._audioSettings.ringtoneVolume,
+            ).pipe(
+              tap(() => {
+                const userAgent = this._webphone?.userAgent;
+                if (userAgent) {
+                  userAgent.audioHelper.setVolume(
+                    this._audioSettings.ringtoneVolume,
+                  );
+                }
+              }),
+            ),
+            fromWatchValue(
+              this._audioSettings,
+              () => this._audioSettings.callVolume,
+            ).pipe(
+              tap((callVolume) => {
+                this.logger.log('Updating remote video volume', {
+                  audioExist: !!this._remoteVideo,
+                  callVolume,
+                  ready: this.ready,
+                });
+                if (this._remoteVideo) {
+                  this._remoteVideo.volume = callVolume;
+                } else {
+                  this.logger.warn(
+                    'Remote video element not found while updating volume',
+                  );
+                }
+              }),
+            ),
           );
-        }
-      },
-    );
-    watch(
-      this,
-      () => this._audioSettings.callVolume,
-      () => {
-        if (this.ready && this._remoteVideo) {
-          this._remoteVideo.volume = this._audioSettings.callVolume;
-        }
-      },
-    );
-    watch(
-      this,
-      () => this.shouldSetSinkId,
-      () => {
-        if (
-          this.ready &&
-          this._audioSettings.supportDevices &&
-          this._remoteVideo
-        ) {
-          this._setRemoteVideoSinkId();
-        }
-      },
-    );
-    watch(
-      this,
-      () => this.shouldSetRingtoneSinkId,
-      () => {
-        if (
-          this.ready &&
-          this._audioSettings.supportDevices &&
-          this._webphone &&
-          this._webphone.userAgent &&
-          this._webphone.userAgent.audioHelper &&
-          // @ts-expect-error
-          this._webphone.userAgent.audioHelper.setDeviceId
-        ) {
-          // @ts-expect-error
-          this._webphone.userAgent.audioHelper.setDeviceId(
-            this._audioSettings.ringtoneDeviceId,
+
+          return merge(listenVolumeChange$, listenDeviceChange$).pipe(
+            takeUntil(this.resetting$),
           );
-        }
-      },
-    );
+        }),
+        takeUntilAppDestroy,
+      )
+      .subscribe();
   }
 
   protected handleListeners() {
     if (globalThis.document) {
-      if (document.readyState === 'loading') {
-        window.addEventListener('load', () => {
-          this._prepareVideoElement();
-        });
-      } else {
-        this._prepareVideoElement();
-      }
-      window.addEventListener('beforeunload', () => {
-        if (!this._webphone) {
-          return;
-        }
-        if (Object.keys(this.originalSessions).length > 0) {
-          return;
-        }
-        this._removedWebphoneAtBeforeUnload = true;
-        // disconnect webphone at beforeunload if there are not active sessions
-        this._disconnect();
-        // set timeout to reconnect web phone is before unload cancel
-        setTimeout(() => {
-          this._removedWebphoneAtBeforeUnload = false;
-          this.connect({
-            force: true,
-            skipConnectDelay: true,
-            skipDLCheck: true,
-          });
-        }, 4000);
+      this._prepareVideoElement();
+
+      window.addEventListener('beforeunload', (event) => {
+        this._handleBeforeUnload(event);
       });
       window.addEventListener('pagehide', () => {
         // mark current instance id as inactive, so app can reuse it after refresh
@@ -602,38 +620,27 @@ export class WebphoneBase extends RcModule {
     }
   }
 
-  @computed((that: WebphoneBase) => [
-    that.ready,
-    that._audioSettings.ringtoneVolume,
-  ])
-  get shouldUpdateRingtoneVolume(): any[] {
-    return [this.ready, this._audioSettings.ringtoneVolume];
-  }
-
-  @computed((that: WebphoneBase) => [
-    that.ready,
-    that._audioSettings.supportDevices,
-    that._audioSettings.ringtoneDeviceId,
-  ])
-  get shouldSetRingtoneSinkId(): any[] {
-    return [
-      this.ready,
-      this._audioSettings.supportDevices,
-      this._audioSettings.ringtoneDeviceId,
-    ];
-  }
-
-  @computed((that: WebphoneBase) => [
-    that.ready,
-    that._audioSettings.supportDevices,
-    that._audioSettings.outputDeviceId,
-  ])
-  get shouldSetSinkId(): any[] {
-    return [
-      this.ready,
-      this._audioSettings.supportDevices,
-      this._audioSettings.outputDeviceId,
-    ];
+  private _handleBeforeUnload(event: BeforeUnloadEvent) {
+    if (!this._webphone) return;
+    if (Object.keys(this.originalSessions).length > 0) {
+      if (!this._portManager.shared || this._portManager.isMainTab) {
+        event.preventDefault();
+        event.returnValue = true;
+      }
+      return;
+    }
+    this._removedWebphoneAtBeforeUnload = true;
+    // disconnect webphone at beforeunload if there are not active sessions
+    this._disconnect();
+    // set timeout to reconnect web phone is before unload cancel
+    setTimeout(() => {
+      this._removedWebphoneAtBeforeUnload = false;
+      this.connect({
+        force: true,
+        skipConnectDelay: true,
+        skipDLCheck: true,
+      });
+    }, 4000);
   }
 
   override _shouldInit() {

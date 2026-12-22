@@ -1,4 +1,5 @@
 import { CriusElement, Step } from 'crius';
+import { vi } from 'vitest';
 
 import { run } from '../src';
 import { handleContext } from '../src/context';
@@ -145,8 +146,8 @@ test('handleContext fix beforeEach context', () => {
 });
 
 test('handleContext fix beforeEach &  afterEach context', () => {
-  const beforeEach = jest.fn((props, context, step) => {});
-  const afterEach = jest.fn((props, context, step) => {});
+  const beforeEach = vi.fn((props, context, step) => {});
+  const afterEach = vi.fn((props, context, step) => {});
   const context = handleContext({
     beforeEach,
     afterEach,

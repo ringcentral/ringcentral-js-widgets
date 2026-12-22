@@ -6,8 +6,8 @@ import { noop } from 'rxjs';
 import LogBasicInfo from '../LogBasicInfo';
 import { SpinnerOverlay } from '../SpinnerOverlay';
 
-import { SaveButton } from './SaveButton';
 import i18n from './i18n';
+import { SaveButton } from './SaveButton';
 import styles from './styles.scss';
 
 type LogSectionProps = {

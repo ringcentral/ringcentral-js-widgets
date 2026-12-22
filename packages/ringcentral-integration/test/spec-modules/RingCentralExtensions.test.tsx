@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-empty-function */
 import { Events } from '@rc-ex/ws';
 import {
   autorun,
@@ -12,6 +11,8 @@ import {
 } from '@ringcentral-integration/test-utils';
 import { EventEmitter } from 'events';
 import WebSocket from 'isomorphic-ws';
+/* eslint-disable @typescript-eslint/no-empty-function */
+import { vi } from 'vitest';
 
 import {
   webSocketReadyStates,
@@ -45,11 +46,11 @@ export class RingCentralExtensionsTest extends Step {
               _setupInfra() {},
               _bindEvents() {},
             });
-            context._setupInfraSpy = jest.spyOn(
+            context._setupInfraSpy = vi.spyOn(
               context.mockModule,
               '_setupInfra',
             );
-            context._bindEventsSpy = jest.spyOn(
+            context._bindEventsSpy = vi.spyOn(
               context.mockModule,
               '_bindEvents',
             );
@@ -70,7 +71,7 @@ export class RingCentralExtensionsTest extends Step {
               recoverWebSocketConnection() {},
             });
             // normal path
-            context.recoverWebSocketConnectionSpy = jest.spyOn(
+            context.recoverWebSocketConnectionSpy = vi.spyOn(
               context.mockModule,
               'recoverWebSocketConnection',
             );
@@ -106,26 +107,23 @@ export class RingCentralExtensionsTest extends Step {
               _saveTokens() {},
               _useTokens: (RingCentralExtensions.prototype as any)._useTokens,
             });
-            context._exposeConnectionEventsSpy = jest.spyOn(
+            context._exposeConnectionEventsSpy = vi.spyOn(
               context.mockModule,
               '_exposeConnectionEvents',
             );
-            context._syncWsReadyStateSpy = jest.spyOn(
+            context._syncWsReadyStateSpy = vi.spyOn(
               context.mockModule,
               '_syncWsReadyState',
             );
-            context._installWebSocketExtensionSpy = jest.spyOn(
+            context._installWebSocketExtensionSpy = vi.spyOn(
               context.mockModule,
               '_installWebSocketExtension',
             );
-            context._saveTokensSpy = jest.spyOn(
+            context._saveTokensSpy = vi.spyOn(
               context.mockModule,
               '_saveTokens',
             );
-            context._useTokensSpy = jest.spyOn(
-              context.mockModule,
-              '_useTokens',
-            );
+            context._useTokensSpy = vi.spyOn(context.mockModule, '_useTokens');
             await context.instance._setupInfra.call(context.mockModule);
           }}
         />
@@ -208,23 +206,23 @@ export class RingCentralExtensionsTest extends Step {
               recoverWebSocketConnection() {},
               revokeWebSocketConnection() {},
             });
-            context._setSharedStateSpy = jest.spyOn(
+            context._setSharedStateSpy = vi.spyOn(
               context.mockModule,
               '_setSharedState',
             );
-            context._exposeConnectionEventsSpy = jest.spyOn(
+            context._exposeConnectionEventsSpy = vi.spyOn(
               context.mockModule,
               '_exposeConnectionEvents',
             );
-            context._inactiveOtherTabsSpy = jest.spyOn(
+            context._inactiveOtherTabsSpy = vi.spyOn(
               context.mockModule,
               '_inactiveOtherTabs',
             );
-            context.recoverWebSocketConnectionSpy = jest.spyOn(
+            context.recoverWebSocketConnectionSpy = vi.spyOn(
               context.mockModule,
               'recoverWebSocketConnection',
             );
-            context.revokeWebSocketConnectionSpy = jest.spyOn(
+            context.revokeWebSocketConnectionSpy = vi.spyOn(
               context.mockModule,
               'revokeWebSocketConnection',
             );
@@ -289,7 +287,7 @@ export class RingCentralExtensionsTest extends Step {
                 },
               },
             });
-            context.setSharedStateSpy = jest.spyOn(
+            context.setSharedStateSpy = vi.spyOn(
               context.mockModule._deps.availabilityMonitor,
               'setSharedState',
             );
@@ -321,7 +319,7 @@ export class RingCentralExtensionsTest extends Step {
             );
             context.mockModule.allowSwitchConnection = true;
             // normal path
-            context.installExtensionSpy = jest.spyOn(
+            context.installExtensionSpy = vi.spyOn(
               context.mockModule._core,
               'installExtension',
             );
@@ -353,11 +351,11 @@ export class RingCentralExtensionsTest extends Step {
               _inactiveOtherTabs() {},
               recoverWebSocketConnection() {},
             });
-            context._inactiveOtherTabsSpy = jest.spyOn(
+            context._inactiveOtherTabsSpy = vi.spyOn(
               context.mockModule,
               '_inactiveOtherTabs',
             );
-            context.recoverWebSocketConnectionSpy = jest.spyOn(
+            context.recoverWebSocketConnectionSpy = vi.spyOn(
               context.mockModule,
               'recoverWebSocketConnection',
             );
@@ -396,14 +394,8 @@ export class RingCentralExtensionsTest extends Step {
               _setTokens() {},
               _useTokens() {},
             });
-            context._setTokensSpy = jest.spyOn(
-              context.mockModule,
-              '_setTokens',
-            );
-            context._useTokensSpy = jest.spyOn(
-              context.mockModule,
-              '_useTokens',
-            );
+            context._setTokensSpy = vi.spyOn(context.mockModule, '_setTokens');
+            context._useTokensSpy = vi.spyOn(context.mockModule, '_useTokens');
             context.instance._tabMessageHandler.call(context.mockModule);
             context.instance._tabMessageHandler.call(context.mockModule, {
               name: InactiveTabEventName,
@@ -445,7 +437,7 @@ export class RingCentralExtensionsTest extends Step {
               },
               allowSwitchConnection: true,
             });
-            context.sendSpy = jest.spyOn(
+            context.sendSpy = vi.spyOn(
               context.mockModule._deps.tabManager,
               'send',
             );
@@ -483,11 +475,8 @@ export class RingCentralExtensionsTest extends Step {
               _setTokens: context.instance._setTokens,
               _syncTokensToOtherTabs() {},
             });
-            context._setTokensSpy = jest.spyOn(
-              context.mockModule,
-              '_setTokens',
-            );
-            context._syncTokensToOtherTabsSpy = jest.spyOn(
+            context._setTokensSpy = vi.spyOn(context.mockModule, '_setTokens');
+            context._syncTokensToOtherTabsSpy = vi.spyOn(
               context.mockModule,
               '_syncTokensToOtherTabs',
             );
@@ -521,15 +510,15 @@ export class RingCentralExtensionsTest extends Step {
               _installWebSocketExtension() {},
               _exposeConnectionEvents() {},
             });
-            context.recoverSpy = jest.spyOn(
+            context.recoverSpy = vi.spyOn(
               context.mockModule._webSocketExtension,
               'recover',
             );
-            context._installWebSocketExtensionSpy = jest.spyOn(
+            context._installWebSocketExtensionSpy = vi.spyOn(
               context.mockModule,
               '_installWebSocketExtension',
             );
-            context._exposeConnectionEventsSpy = jest.spyOn(
+            context._exposeConnectionEventsSpy = vi.spyOn(
               context.mockModule,
               '_exposeConnectionEvents',
             );
@@ -592,15 +581,15 @@ export class RingCentralExtensionsTest extends Step {
               _clearTokens() {},
               _exposeConnectionEvents() {},
             });
-            context.revokeSpy = jest.spyOn(
+            context.revokeSpy = vi.spyOn(
               context.mockModule._webSocketExtension,
               'revoke',
             );
-            context._clearTokensSpy = jest.spyOn(
+            context._clearTokensSpy = vi.spyOn(
               context.mockModule,
               '_clearTokens',
             );
-            context._exposeConnectionEventsSpy = jest.spyOn(
+            context._exposeConnectionEventsSpy = vi.spyOn(
               context.mockModule,
               '_exposeConnectionEvents',
             );
@@ -643,7 +632,7 @@ export class RingCentralExtensionsTest extends Step {
               _removeWsListener: null,
               _syncWsReadyState() {},
             });
-            context._syncWsReadyStateSpy = jest.spyOn(
+            context._syncWsReadyStateSpy = vi.spyOn(
               context.mockModule,
               '_syncWsReadyState',
             );

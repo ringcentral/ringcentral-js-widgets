@@ -32,13 +32,8 @@ import {
 import CallsListPanel from '@ringcentral-integration/widgets/components/CallsListPanel';
 import React, { useRef } from 'react';
 
-import {
-  Call,
-  CallHistory,
-  CallLogger,
-  CallMonitor,
-  Webphone,
-} from '../../services';
+import { Call, CallHistory, CallLogger, CallMonitor } from '../../services';
+import type { WebphoneLike } from '../../services/Webphone';
 import { DialerView } from '../DialerView';
 
 import type {
@@ -70,7 +65,7 @@ export class CallsListView extends RcViewModule {
     protected _accountInfo: AccountInfo,
     @optional() protected _dialerView?: DialerView,
     @optional() protected _callLogger?: CallLogger,
-    @optional() protected _webphone?: Webphone,
+    @optional('Webphone') protected _webphone?: WebphoneLike,
     @optional() protected _composeText?: ComposeText,
     @optional() protected _contactDetailsView?: ContactDetailsView,
     @optional('CallsListViewOptions')

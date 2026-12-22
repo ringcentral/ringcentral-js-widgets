@@ -8,6 +8,7 @@ import {
   When,
 } from '@ringcentral-integration/test-utils';
 import { sleep } from '@ringcentral-integration/utils';
+import { vi } from 'vitest';
 
 import {
   action,
@@ -17,8 +18,8 @@ import {
   subscribe,
 } from '../../lib/RcModule';
 
-const onStateChangeFn = jest.fn();
-const subscribeFn = jest.fn();
+const onStateChangeFn = vi.fn();
+const subscribeFn = vi.fn();
 
 class Counter extends RcModuleV2 {
   constructor() {

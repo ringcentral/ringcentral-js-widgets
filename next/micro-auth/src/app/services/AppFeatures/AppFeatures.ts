@@ -6,13 +6,12 @@ import {
   RcModule,
 } from '@ringcentral-integration/next-core';
 
+import { AccountInfo } from '../AccountInfo';
 import { Auth } from '../Auth';
+import { Environment } from '../Environment';
 import { ExtensionFeatures } from '../ExtensionFeatures';
 
-import type {
-  AppFeaturesOptions,
-  FeatureConfiguration,
-} from './AppFeatures.interface';
+import type { FeatureConfiguration } from './AppFeatures.interface';
 
 // Required<FeatureConfiguration> helps to make sure that the default config aligns with the interface
 export const defaultConfiguration: Required<FeatureConfiguration> = {
@@ -21,6 +20,7 @@ export const defaultConfiguration: Required<FeatureConfiguration> = {
   Conferencing: true,
 
   // Messages
+  CompanySmsTemplates: true,
   ConsentManagement: true,
   Fax: true,
   Voicemail: true,
@@ -51,9 +51,14 @@ export const defaultConfiguration: Required<FeatureConfiguration> = {
 
   // Enterprise dial plan
   EDP: process.env.THEME_SYSTEM === 'spring-ui',
+};
 
-  // does enable smart note
-  SmartNote: false,
+const EXCLUDED_SMART_NOTES_BRAND_IDS = ['2210', '3460', '3420']; //Verizon, AT&T, AT&T Legacy
+
+const shouldEnableSmartNotes = (brandId: string | undefined) => {
+  if (!brandId) return false;
+
+  return !EXCLUDED_SMART_NOTES_BRAND_IDS.includes(brandId);
 };
 
 @injectable({
@@ -63,27 +68,24 @@ export class AppFeatures<
   T extends FeatureConfiguration = FeatureConfiguration,
 > extends RcModule {
   constructor(
-    protected _auth: Auth,
-    protected _extensionFeatures: ExtensionFeatures,
-    protected _brand: Brand,
+    private _auth: Auth,
+    private _accountInfo: AccountInfo,
+    private _extensionFeatures: ExtensionFeatures,
+    private _brand: Brand,
     @optional('FeatureConfiguration')
-    protected _featureConfiguration?: FeatureConfiguration,
-    @optional('AppFeaturesOptions')
-    protected _appFeaturesOptions?: AppFeaturesOptions,
+    private _featureConfiguration?: FeatureConfiguration,
+    @optional()
+    private _environment?: Environment,
   ) {
     super();
   }
 
-  @computed((that: AppFeatures) => [that._featureConfiguration])
-  get config(): T {
+  @computed
+ get config(): T {
     return {
       ...defaultConfiguration,
       ...this._featureConfiguration!,
     } as T;
-  }
-
-  get isSmartNoteEnabled() {
-    return !!this.config.SmartNote;
   }
 
   // TODO: investigate on how or whether to include softphone and ringcentral app settings
@@ -177,12 +179,28 @@ export class AppFeatures<
     return param?.value === 'true';
   }
 
-  get hasCallRecordingPermission() {
-    // On-demand recording, or ACR mute/pause (AutoCallRecordingMute).
+  hasCallRecordingPermission(direction: string | undefined) {
     return !!(
       this._extensionFeatures.features?.OnDemandCallRecording?.available ||
-      this._extensionFeatures.features?.AutoCallRecordingMute?.available
+      this.isAutoCallRecording(direction)
     );
+  }
+
+  get hasAutoCallRecordingMute() {
+    return this._extensionFeatures.features?.AutoCallRecordingMute?.available;
+  }
+
+  isAutoCallRecording(direction: string | undefined) {
+    if (direction?.toLowerCase() === 'inbound') {
+      return this._extensionFeatures.features?.AutoInboundCallRecording
+        ?.available;
+    }
+    if (direction?.toLowerCase() === 'outbound') {
+      return this._extensionFeatures.features?.AutoOutboundCallRecording
+        ?.available;
+    }
+
+    return false;
   }
 
   get hasReadPagesPermission() {
@@ -392,13 +410,19 @@ export class AppFeatures<
       (this._extensionFeatures.features?.RingSenseMVP?.available ?? false) &&
       this.hasAIGeneratedNotes &&
       this.hasVoiceCallsLiveTranscriptions &&
-      this.hasVoiceCallsCloseCaptioning
+      this.hasVoiceCallsCloseCaptioning &&
+      shouldEnableSmartNotes(this._accountInfo.serviceInfo?.brand?.id)
     );
   }
 
   get enabledAIInternal() {
+    if (this._environment && !this._environment.enableAiNotes) {
+      return false;
+    }
+
     return (
-      this.config.SmartNote &&
+      // only spring-ui project enable SmartNote
+      process.env.THEME_SYSTEM === 'spring-ui' &&
       this.appScopes.indexOf('AIInternal') > -1 &&
       this.appScopes.indexOf('TelephonySessions') > -1
     );

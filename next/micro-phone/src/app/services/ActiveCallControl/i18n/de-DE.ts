@@ -22,6 +22,8 @@ export default {
   transferError:
     'Der Anruf kann nicht weitergeleitet werden. Versuchen Sie es später noch einmal.',
   forwardSuccess: 'Anruf weitergeleitet',
+  forwardUnconfirmed:
+    'Die Weiterleitung konnte nicht bestätigt werden. Überprüfen Sie den Anruf, bevor Sie es erneut versuchen.',
   somethingWentWrong: 'Ein Fehler ist aufgetreten. Versuchen Sie es erneut.',
   noOutboundCallWithoutDL:
     'Ihre Nebenstelle ist aktuell nicht dazu berechtigt, ausgehende Anrufe über den Browser zu tätigen. Wenden Sie sich bitte an Ihren Kontoadministrator, um ein Upgrade zu erhalten.',
@@ -45,6 +47,7 @@ export default {
 // @key: @#@"toVoiceMailError"@#@ @source: @#@"Cannot send call to voicemail due to internal error"@#@
 // @key: @#@"transferError"@#@ @source: @#@"Cannot transfer the call. Please try again later."@#@
 // @key: @#@"forwardSuccess"@#@ @source: @#@"Call forwarded"@#@
+// @key: @#@"forwardUnconfirmed"@#@ @source: @#@"Could not confirm forwarding. Check the call before trying again."@#@
 // @key: @#@"somethingWentWrong"@#@ @source: @#@"Something went wrong. Please try again."@#@
 // @key: @#@"noOutboundCallWithoutDL"@#@ @source: @#@"Your extension is not allowed to make outbound calls with browser currently, please contact your account representative for an upgrade."@#@
 // @key: @#@"tooManyParticipants"@#@ @source: @#@"Maximum number of participants is reached."@#@

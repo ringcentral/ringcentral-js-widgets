@@ -1,29 +1,31 @@
+import { vi } from 'vitest';
+
 import { getImagePositionColor } from '../../src/utils/getImagePositionColor';
 import { loadImage } from '../../src/utils/loadImage';
 
-jest.mock('../../src/utils/loadImage', () => ({
-  loadImage: jest.fn().mockResolvedValue({ remove: jest.fn() }),
+vi.mock('../../src/utils/loadImage', () => ({
+  loadImage: vi.fn().mockResolvedValue({ remove: vi.fn() }),
 }));
 
 describe('getImagePositionColor', () => {
   it('should return the color at the specified position', async () => {
     // Mock the necessary functions and objects
     const ctx = {
-      getImageData: jest.fn().mockReturnValue({
+      getImageData: vi.fn().mockReturnValue({
         // red
         data: [255, 0, 0],
       }),
-      drawImage: jest.fn(),
+      drawImage: vi.fn(),
     };
 
     const canvas = {
       width: 300,
       height: 300,
-      remove: jest.fn(),
-      getContext: jest.fn().mockReturnValue(ctx),
+      remove: vi.fn(),
+      getContext: vi.fn().mockReturnValue(ctx),
     };
 
-    jest.spyOn(document, 'createElement').mockReturnValue(canvas as any);
+    vi.spyOn(document, 'createElement').mockReturnValue(canvas as any);
 
     // Call the function with a mock URL and position
     const color = await getImagePositionColor('mock-url', { x: 10, y: 20 });
@@ -49,7 +51,7 @@ describe('getImagePositionColor', () => {
   });
 
   it('should return "#FFF" when an error occurs', async () => {
-    jest.spyOn(document, 'createElement').mockImplementation(() => {
+    vi.spyOn(document, 'createElement').mockImplementation(() => {
       throw new Error('mock error');
     });
     // Call the function with a mock URL and position

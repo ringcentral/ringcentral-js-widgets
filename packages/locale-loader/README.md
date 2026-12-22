@@ -26,16 +26,16 @@ Simple locale loader for webpack.
 import constants from './constants';
 
 export default {
-    title: 'Hello World',
-    [constants.fetchError]: 'Fetch Error',
-    icuCompliant: 'Greetings, {name}!',
-    handleEscapedBraces: "Escape braces with single quote: '{foo}'",
-    'complex-keys': 'Support using quoted property names',
-    concat: 'support' + 'string' + 'concatenation',
-    template: `support
+  title: 'Hello World',
+  [constants.fetchError]: 'Fetch Error',
+  icuCompliant: 'Greetings, {name}!',
+  handleEscapedBraces: "Escape braces with single quote: '{foo}'",
+  'complex-keys': 'Support using quoted property names',
+  concat: 'support' + 'string' + 'concatenation',
+  template: `support
     templateStrings`,
-    123: 'numeric key supported',
-    templateVariable: `this is ${not} supported`,
+  123: 'numeric key supported',
+  templateVariable: `this is ${not} supported`,
 };
 ```
 
@@ -94,10 +94,11 @@ For building libraries and releasing, often we only compile the source to es2015
 gulpfile.js
 
 ```javascript
-gulp.src('./src')
-    .pipe(transformLocaleLoader({ supportedLocales: ['en-US', 'en-GB'] }))
-    .pipe(babel(...babelConfig))
-    .pipe(gulp.dest('./build'));
+gulp
+  .src('./src')
+  .pipe(transformLocaleLoader({ supportedLocales: ['en-US', 'en-GB'] }))
+  .pipe(babel(...babelConfig))
+  .pipe(gulp.dest('./build'));
 ```
 
 ## supportedLocales order
@@ -110,15 +111,15 @@ The exportLocale function can be used to generate xlf files.
 
 ```javascript
 import exportLocale from '@ringcentral-integration/locale-loader/lib/exportLocale';
-// or import { exportLocale } from '@ringcentral-integration/locale-laoder';
+// or import { exportLocale } from '@ringcentral-integration/locale-loader';
 
 const config = {
-    sourceLocale: 'en-US', // the default locale with original strings
-    supportedLocales: ['en-US', 'fr-FR', 'ja-JP'], // the array of locales to support
-    sourceFolder: 'src', // export locale will use 'src/**/*.js' glob to search for loaders
-    localizationFolder: 'localization', // exported files will be saved to here
-    exportType: 'diff', // determines what is exported
-    fillEmptyWithSource: true, // default to fill in translated field with source string
+  sourceLocale: 'en-US', // the default locale with original strings
+  supportedLocales: ['en-US', 'fr-FR', 'ja-JP'], // the array of locales to support
+  sourceFolder: 'src', // export locale will use 'src/**/*.js' glob to search for loaders
+  localizationFolder: 'localization', // exported files will be saved to here
+  exportType: 'diff', // determines what is exported
+  fillEmptyWithSource: true, // default to fill in translated field with source string
 };
 
 exportLocale(config);
@@ -137,19 +138,19 @@ Place the translated Xlf files in to localization folder.
 
 ```javascript
 import importLocale from '@ringcentral-integration/locale-loader/lib/importLocale';
-// or import { importLocale } from '@ringcentral-integration/locale-laoder';
+// or import { importLocale } from '@ringcentral-integration/locale-loader';
 
 const config = {
-    sourceLocale: 'en-US', // the default locale with original strings
-    supportedLocales: ['en-US', 'fr-FR', 'ja-JP'], // the array of locales to support
-    sourceFolder: 'src', // export locale will use 'src/**/*.js' glob to search for loaders
-    localizationFolder: 'localization', // exported files will be saved to here,
-    interactive: true, // will prompt for confirmation on deleting/skipping changed keys
-    silent: false, // will not output deletion/skip to console
+  sourceLocale: 'en-US', // the default locale with original strings
+  supportedLocales: ['en-US', 'fr-FR', 'ja-JP'], // the array of locales to support
+  sourceFolder: 'src', // export locale will use 'src/**/*.js' glob to search for loaders
+  localizationFolder: 'localization', // exported files will be saved to here,
+  interactive: true, // will prompt for confirmation on deleting/skipping changed keys
+  silent: false, // will not output deletion/skip to console
 };
 
 importLocale(config).then(() => {
-    console.log('.xlf imported');
+  console.log('.xlf imported');
 });
 ```
 
@@ -159,9 +160,9 @@ The package also supports exporting, importing, and checking one locale file at 
 
 ```javascript
 import {
-    exportLocaleFile,
-    importLocaleFile,
-    isLocaleFile,
+  exportLocaleFile,
+  importLocaleFile,
+  isLocaleFile,
 } from '@ringcentral-integration/locale-loader';
 
 const sourceRelativePath = 'src/components/Foo/i18n/en-US.ts';
@@ -171,19 +172,19 @@ isLocaleFile(sourceRelativePath, 'en-US'); // true
 isLocaleFile(sourceRelativePath, 'fr-FR'); // false
 
 const sourceData = exportLocaleFile({
-    sourceFolder: process.cwd(), // optional, default to cwd()
-    sourceRelativePath,
-    sourceLocale: 'en-US',
+  sourceFolder: process.cwd(), // optional, default to cwd()
+  sourceRelativePath,
+  sourceLocale: 'en-US',
 });
 
 await importLocaleFile({
-    sourceFolder: process.cwd(), // optional, default to cwd()
-    targetLocale: 'fr-FR',
-    targetRelativePath: sourceRelativePath,
-    rawData: {
-        title: 'Bonjour',
-        '[constants.fetchError]': 'Erreur de chargement',
-    },
+  sourceFolder: process.cwd(), // optional, default to cwd()
+  targetLocale: 'fr-FR',
+  targetRelativePath: sourceRelativePath,
+  rawData: {
+    title: 'Bonjour',
+    '[constants.fetchError]': 'Erreur de chargement',
+  },
 });
 ```
 
@@ -243,18 +244,18 @@ Consolidate locale will do the following:
 
 ```javascript
 import consolidateLocale from '@ringcentral-integration/locale-loader/lib/consolidateLocale';
-// or import { consolidateLocale } from '@ringcentral-integration/locale-laoder';
+// or import { consolidateLocale } from '@ringcentral-integration/locale-loader';
 
 const config = {
-    sourceLocale: 'en-US', // the default locale with original strings
-    supportedLocales: ['en-US', 'fr-FR', 'ja-JP'], // the array of locales to support
-    sourceFolder: 'src', // export locale will use 'src/**/*.js' glob to search for loaders
-    localizationFolder: 'localization', // exported files will be saved to here
-    interactive: true, // will prompt for confirmation on deleting/skipping changed keys
-    silent: false, // will not output deletion/skip to console
+  sourceLocale: 'en-US', // the default locale with original strings
+  supportedLocales: ['en-US', 'fr-FR', 'ja-JP'], // the array of locales to support
+  sourceFolder: 'src', // export locale will use 'src/**/*.js' glob to search for loaders
+  localizationFolder: 'localization', // exported files will be saved to here
+  interactive: true, // will prompt for confirmation on deleting/skipping changed keys
+  silent: false, // will not output deletion/skip to console
 };
 
 consolidateLocale(config).then(() => {
-    console.log('consolidate done');
+  console.log('consolidate done');
 });
 ```

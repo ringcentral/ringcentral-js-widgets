@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   autorun,
   title,
@@ -9,6 +8,8 @@ import {
   Step,
 } from '@ringcentral-integration/test-utils';
 import { sleep } from '@ringcentral-integration/utils';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { vi } from 'vitest';
 
 import {
   injectable,
@@ -26,7 +27,7 @@ import { waitForMockCallCount } from '../lib/waitForMockCallCount';
 @title('RcModule should work with lifecycle state')
 class Base extends Step {
   run() {
-    const getModuleStatus = jest.fn();
+    const getModuleStatus = vi.fn();
 
     @injectable({
       name: 'Foo',
@@ -51,7 +52,10 @@ class Base extends Step {
       name: 'CounterView',
     })
     class CounterView extends RcViewModule {
-      constructor(public counter: Counter, public bar: Bar) {
+      constructor(
+        public counter: Counter,
+        public bar: Bar,
+      ) {
         super();
         subscribe(this, () => {
           getModuleStatus({
@@ -121,7 +125,7 @@ class Base extends Step {
 @title('RcModule should work with Reset action')
 class BaseResetModule extends Step {
   run() {
-    const getModuleStatus = jest.fn();
+    const getModuleStatus = vi.fn();
 
     @injectable({
       name: 'Foo',
@@ -307,7 +311,7 @@ class BaseResetModule extends Step {
 @title('RcModule should work with lifecycle APIs')
 class BaseLifecycle extends Step {
   run() {
-    const getLifecycleStatus = jest.fn();
+    const getLifecycleStatus = vi.fn();
 
     @injectable({
       name: 'Foo',
@@ -557,7 +561,7 @@ class BaseLifecycle extends Step {
 @title('RcModule should work with _ignoreModuleReadiness')
 class BaseIgnoreModuleReadiness extends Step {
   run() {
-    const getModuleStatus = jest.fn();
+    const getModuleStatus = vi.fn();
 
     @injectable({
       name: 'Foo',
@@ -588,7 +592,10 @@ class BaseIgnoreModuleReadiness extends Step {
       name: 'CounterView',
     })
     class CounterView extends RcViewModule {
-      constructor(public counter: Counter, public foo: Foo) {
+      constructor(
+        public counter: Counter,
+        public foo: Foo,
+      ) {
         super();
         subscribe(this, () => {
           getModuleStatus({

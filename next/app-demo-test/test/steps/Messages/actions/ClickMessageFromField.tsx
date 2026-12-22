@@ -5,18 +5,19 @@ import {
   waitForRenderReady,
 } from '@ringcentral-integration/test-utils';
 import { fireEvent, screen, within } from '@testing-library/react';
+import { vi } from 'vitest';
 
 export const ClickMessageFromField: StepFunction = async (_, { app }) => {
   let dropdownInput = screen.queryByTestId('dropdownSelect');
   // old ui
   if (dropdownInput) {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     try {
       fireEvent.click(screen.getByTestId('selectedItem'));
       await waitForRenderReady();
-      jest.runOnlyPendingTimers();
+      vi.runOnlyPendingTimers();
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
     return;
   }

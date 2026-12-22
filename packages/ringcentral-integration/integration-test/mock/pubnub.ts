@@ -1,11 +1,46 @@
+import { vi } from 'vitest';
+
 import subscriptionBody from './data/subscription.json';
 
-const RealPubnub = jest.requireActual('pubnub');
+interface PubnubConstructor {
+  new (options: { subscribeKey: string }): {
+    encrypt(
+      message: string,
+      key: string,
+      options: Record<string, string | number | boolean>,
+    ): string;
+    decrypt(...args: unknown[]): unknown;
+    destroy(): void;
+  };
+  OPERATIONS: Record<string, string>;
+  CATEGORIES: Record<string, string>;
+}
 
-const pubnubCache = [];
+const { default: RealPubnub } = await vi.importActual<{
+  default: PubnubConstructor;
+}>('pubnub');
+
+type PubnubClient = InstanceType<PubnubConstructor>;
+type PubnubListener = {
+  message: (message: Record<string, unknown>) => void;
+  status: (status: { category: string; operation: string }) => void;
+};
+
+const pubnubCache: MockedPubNub[] = [];
 
 class MockedPubNub {
-  constructor({ subscribeKey }) {
+  static OPERATIONS = RealPubnub.OPERATIONS;
+  static CATEGORIES = RealPubnub.CATEGORIES;
+  static getLastPubnub: () => MockedPubNub | undefined;
+
+  _subscribeKey: string;
+  _realPubnub: PubnubClient | null;
+  encrypt: PubnubClient['encrypt'];
+  decrypt: PubnubClient['decrypt'];
+  _channels: string[];
+  _listeners: PubnubListener[];
+
+  constructor({ subscribeKey }: { subscribeKey: string }) {
     this._subscribeKey = subscribeKey;
     this._realPubnub = new RealPubnub({ subscribeKey });
     this.encrypt = this._realPubnub.encrypt;
@@ -15,11 +50,11 @@ class MockedPubNub {
     pubnubCache.push(this);
   }
 
-  subscribe({ channels }) {
+  subscribe({ channels }: { channels: string[] }) {
     this._channels = channels;
   }
 
-  addListener(listener) {
+  addListener(listener: PubnubListener) {
     this._listeners.push(listener);
     setTimeout(() => this.mockedConnected(), 0);
   }
@@ -44,8 +79,8 @@ class MockedPubNub {
     }
   }
 
-  mockCallMessage(activeCallsBody) {
-    const encrypted = this._realPubnub.encrypt(
+  mockCallMessage(activeCallsBody: unknown[]) {
+    const encrypted = this._realPubnub!.encrypt(
       JSON.stringify({
         uuid: '1088719898803550582-8036702296129764',
         event:
@@ -78,7 +113,7 @@ class MockedPubNub {
     this.mockMessage(encrypted);
   }
 
-  mockMessage(msg) {
+  mockMessage(msg: unknown) {
     const pubnubMsg = {
       channel: this._channels[0],
       subscription: undefined,
@@ -91,7 +126,7 @@ class MockedPubNub {
     this._listeners.forEach((l) => l.message(pubnubMsg));
   }
 
-  mockPresence(msg) {
+  mockPresence(msg: unknown) {
     const pubnubMsg = {
       channel: this._channels[0],
       subscription: undefined,
@@ -105,8 +140,6 @@ class MockedPubNub {
   }
 }
 
-MockedPubNub.OPERATIONS = RealPubnub.OPERATIONS;
-MockedPubNub.CATEGORIES = RealPubnub.CATEGORIES;
 MockedPubNub.getLastPubnub = function getLastPubnub() {
   return pubnubCache[pubnubCache.length - 1];
 };

@@ -239,12 +239,9 @@ const DialerPanel: FunctionComponent<DialerPanelProps> = ({
 const Empty: FunctionComponent = () => null;
 
 DialerPanel.defaultProps = {
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  className: null,
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  dialButtonsClassName: null,
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  fromNumber: null,
+  className: undefined,
+  dialButtonsClassName: undefined,
+  fromNumber: undefined,
   callButtonDisabled: false,
   toNumber: '',
   fromNumbers: [],

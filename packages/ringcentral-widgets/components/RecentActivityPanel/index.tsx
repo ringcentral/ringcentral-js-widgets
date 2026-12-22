@@ -2,10 +2,10 @@ import clsx from 'clsx';
 import PropTypes from 'prop-types';
 import React from 'react';
 
-import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import { Header } from '../Header';
 import RecentActivityView from '../RecentActivityView';
 
+import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import expandable from './expandable';
 import styles from './styles.scss';
 

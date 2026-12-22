@@ -9,8 +9,9 @@ import {
 } from '@ringcentral-integration/test-utils';
 import { applyPatches } from 'immer';
 import { applyMiddleware } from 'redux';
+import { vi } from 'vitest';
 
-import type { Store } from '../../lib/usm-redux/index';
+import type { Store } from '../../lib/usm-redux';
 import {
   createStore,
   action,
@@ -18,7 +19,7 @@ import {
   computed,
   watch,
   subscribe,
-} from '../../lib/usm-redux/index';
+} from '../../lib/usm-redux';
 
 @autorun(test)
 @title('createStore::basic')
@@ -33,7 +34,7 @@ export class CreateStoreBasic extends Step {
         this.count.sum += 1;
       }
     }
-    const fn = jest.fn();
+    const fn = vi.fn();
     let counter: Counter;
     let store: Store;
     let oldState: any;
@@ -167,7 +168,7 @@ export class ActionSingle extends Step {
     let counter: Counter;
     let foo: Foo;
     let store: Store;
-    const fn = jest.fn();
+    const fn = vi.fn();
     return (
       <Scenario desc="">
         <Given
@@ -222,7 +223,7 @@ export class CreateStoreStrict extends Step {
 
     let counter: Counter;
     let store: Store;
-    const fn = jest.fn();
+    const fn = vi.fn();
     return (
       <Scenario desc="">
         <Given
@@ -272,7 +273,7 @@ export class CreateStoreStrict extends Step {
 @title('computed::basic')
 export class ComputedBasic extends Step {
   run() {
-    const computedFn = jest.fn();
+    const computedFn = vi.fn();
     class Counter {
       @state
       count = { sum: 0 };
@@ -291,7 +292,7 @@ export class ComputedBasic extends Step {
 
     let counter: Counter;
     let store: Store;
-    const fn = jest.fn();
+    const fn = vi.fn();
     return (
       <Scenario desc="">
         <Given
@@ -341,7 +342,7 @@ export class ComputedBasic extends Step {
 @title('computed::multi-deps')
 export class ComputedMultiDeps extends Step {
   run() {
-    const computedFn = jest.fn();
+    const computedFn = vi.fn();
     class Counter {
       @state
       count = { sum: 0 };
@@ -380,7 +381,7 @@ export class ComputedMultiDeps extends Step {
     let counter: Counter;
     let foo: Foo;
     let store: Store;
-    const fn = jest.fn();
+    const fn = vi.fn();
     return (
       <Scenario desc="">
         <Given
@@ -476,7 +477,7 @@ export class CreateStoreMultiInstance extends Step {
     let counter: Counter;
     let counter1: Counter;
     let store: Store;
-    const fn = jest.fn();
+    const fn = vi.fn();
     return (
       <Scenario desc="">
         <Given
@@ -583,7 +584,7 @@ export class CreateStorePreloadedState extends Step {
 @title('subscribe::basic')
 export class SubscribeBasic extends Step {
   run() {
-    const fn = jest.fn();
+    const fn = vi.fn();
     class Counter {
       constructor() {
         subscribe(this, () => {
@@ -641,7 +642,7 @@ export class SubscribeBasic extends Step {
 @title('watch::basic')
 export class WatchBasic extends Step {
   run() {
-    const fn = jest.fn();
+    const fn = vi.fn();
     class Counter {
       constructor() {
         watch(
@@ -701,7 +702,7 @@ export class WatchBasic extends Step {
 @title('watch-multiple::basic')
 export class WatchMultiple extends Step {
   run() {
-    const fn = jest.fn();
+    const fn = vi.fn();
     class Counter {
       constructor() {
         watch(
@@ -960,7 +961,7 @@ export class CreateStoreInheritanceSuper extends Step {
     let counter1: Counter1;
     let counter2: Counter2;
     let store: Store;
-    const fn = jest.fn();
+    const fn = vi.fn();
     return (
       <Scenario desc="">
         <Given
@@ -1045,7 +1046,7 @@ export class CreateStoreCross extends Step {
     let counter0: Counter0;
     let counter: Counter;
     let store: Store;
-    const fn = jest.fn();
+    const fn = vi.fn();
     return (
       <Scenario desc="">
         <Given
@@ -1127,7 +1128,7 @@ export class CreateStoreCrossWithPath extends Step {
     let counter0: Counter0;
     let counter: Counter;
     let store: Store;
-    const fn = jest.fn();
+    const fn = vi.fn();
     return (
       <Scenario desc="">
         <Given

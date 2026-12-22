@@ -20,6 +20,8 @@ export default {
     'Puhelun lähettäminen vastaajaan epäonnistui sisäisen virheen vuoksi',
   transferError: 'Soitonsiirto epäonnistui. Yritä myöhemmin uudelleen.',
   forwardSuccess: 'Soitto siirretty',
+  forwardUnconfirmed:
+    'Puhelun siirtoa ei voitu vahvistaa. Tarkista puhelu ennen kuin yrität uudelleen.',
   somethingWentWrong: 'Jokin meni vikaan. Yritä uudelleen.',
   noOutboundCallWithoutDL:
     'Alanumerostasi ei voi tällä hetkellä soittaa puheluita selaimella. Pyydä päivitystä tilisi järjestelmänvalvojalta.',
@@ -43,6 +45,7 @@ export default {
 // @key: @#@"toVoiceMailError"@#@ @source: @#@"Cannot send call to voicemail due to internal error"@#@
 // @key: @#@"transferError"@#@ @source: @#@"Cannot transfer the call. Please try again later."@#@
 // @key: @#@"forwardSuccess"@#@ @source: @#@"Call forwarded"@#@
+// @key: @#@"forwardUnconfirmed"@#@ @source: @#@"Could not confirm forwarding. Check the call before trying again."@#@
 // @key: @#@"somethingWentWrong"@#@ @source: @#@"Something went wrong. Please try again."@#@
 // @key: @#@"noOutboundCallWithoutDL"@#@ @source: @#@"Your extension is not allowed to make outbound calls with browser currently, please contact your account representative for an upgrade."@#@
 // @key: @#@"tooManyParticipants"@#@ @source: @#@"Maximum number of participants is reached."@#@

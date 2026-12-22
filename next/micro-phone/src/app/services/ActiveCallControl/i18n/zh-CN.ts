@@ -17,6 +17,7 @@ export default {
   toVoiceMailError: '由于内部错误，无法将来电转至语音信箱',
   transferError: '无法转移通话。请稍后重试。',
   forwardSuccess: '呼叫已转接',
+  forwardUnconfirmed: '无法确认呼叫是否已转接。请检查通话后重试。',
   somethingWentWrong: '发生错误。请重试。',
   noOutboundCallWithoutDL:
     '当前您的分机不能通过浏览器向外拨打电话。请联系客户代表进行升级。',
@@ -40,6 +41,7 @@ export default {
 // @key: @#@"toVoiceMailError"@#@ @source: @#@"Cannot send call to voicemail due to internal error"@#@
 // @key: @#@"transferError"@#@ @source: @#@"Cannot transfer the call. Please try again later."@#@
 // @key: @#@"forwardSuccess"@#@ @source: @#@"Call forwarded"@#@
+// @key: @#@"forwardUnconfirmed"@#@ @source: @#@"Could not confirm forwarding. Check the call before trying again."@#@
 // @key: @#@"somethingWentWrong"@#@ @source: @#@"Something went wrong. Please try again."@#@
 // @key: @#@"noOutboundCallWithoutDL"@#@ @source: @#@"Your extension is not allowed to make outbound calls with browser currently, please contact your account representative for an upgrade."@#@
 // @key: @#@"tooManyParticipants"@#@ @source: @#@"Maximum number of participants is reached."@#@

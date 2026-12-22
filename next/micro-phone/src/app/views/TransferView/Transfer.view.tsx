@@ -33,8 +33,8 @@ import {
   AudioSettings,
   callingOptions,
   CallingSettings,
-  Webphone,
 } from '../../services';
+import type { WebphoneLike } from '../../services/Webphone';
 
 import { t } from './i18n';
 import type {
@@ -72,7 +72,7 @@ export class TransferView extends RcViewModule {
     protected _portManager: PortManager,
     @optional() protected _audioSettings?: AudioSettings,
     @optional() protected _contactSearch?: ContactSearch,
-    @optional() protected _webphone?: Webphone,
+    @optional('Webphone') protected _webphone?: WebphoneLike,
     @optional() protected _activeCallControl?: ActiveCallControl,
     @optional() protected _companyContacts?: CompanyContacts,
     @optional('TransferViewOptions')
@@ -157,7 +157,10 @@ export class TransferView extends RcViewModule {
       currentLocale: this._locale.currentLocale,
       searchContactList: this._contactSearch?.sortedResult ?? [],
       session: this.session,
-      controlBusy: this._activeCallControl?.busy || false,
+      controlBusy:
+        this._activeCallControl?.isTransferPending(this.sessionId) ||
+        this._activeCallControl?.busy ||
+        false,
       enableWarmTransfer:
         enableWarmTransfer &&
         this._callingSettings.callWith === callingOptions.browser,

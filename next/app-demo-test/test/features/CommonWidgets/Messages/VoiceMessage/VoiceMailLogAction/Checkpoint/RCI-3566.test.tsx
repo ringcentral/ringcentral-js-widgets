@@ -24,6 +24,7 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { mockMessageListData } from '../../../../../../__mock__';
 import { CommonLogin } from '../../../../../../steps/CommonLogin';
@@ -99,7 +100,7 @@ export class DeleteVoiceMessage extends Step {
           action={[
             (() => {
               const messageStore = app.container.got(MessageStore)!;
-              deleteMessageApi = jest.spyOn(messageStore, 'deleteMessageApi');
+              deleteMessageApi = vi.spyOn(messageStore, 'deleteMessageApi');
             }) as StepFunction,
             ClickConfirmOnPopup,
           ]}

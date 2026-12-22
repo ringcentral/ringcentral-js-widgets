@@ -9,9 +9,9 @@ import type {
   CallLogMenu,
   CallsTree,
 } from './CallHistoryPanel.interface';
+import i18n, { type I18nKey } from './i18n';
 import { StickyVirtualizedList } from './StickyVirtualizedList';
 import type { RowRendererProps } from './StickyVirtualizedList/StickyVirtualizedList.interface';
-import i18n, { type I18nKey } from './i18n';
 import styles from './styles.scss';
 
 export type CallHistoryPanelProps = {

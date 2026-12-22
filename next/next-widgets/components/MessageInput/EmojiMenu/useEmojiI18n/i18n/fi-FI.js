@@ -27,7 +27,7 @@ export default {
   skins_4: 'Keskitaso',
   skins_5: 'Keskitumma',
   skins_6: 'Tumma',
-} as const;
+};
 
 // @key: @#@"search"@#@ @source: @#@"Search"@#@
 // @key: @#@"search_no_results_1"@#@ @source: @#@"Oh no!"@#@

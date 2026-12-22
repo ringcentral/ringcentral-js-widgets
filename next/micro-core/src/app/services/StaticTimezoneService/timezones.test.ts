@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
+import { vi } from 'vitest';
 
 import { StaticTimezoneService } from './StaticTimezoneService';
 import {
@@ -187,11 +188,11 @@ describe('StaticTimezoneService timezone matching', () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   test('should match system timezone by utc aliases when guessed timezone is not a primary name', () => {
-    jest.spyOn(dayjs.tz, 'guess').mockReturnValue('America/Toronto');
+    vi.spyOn(dayjs.tz, 'guess').mockReturnValue('America/Toronto');
 
     expect(service.findSystemTimezone()).toEqual(
       expect.objectContaining({
@@ -207,7 +208,7 @@ describe('StaticTimezoneService timezone matching', () => {
   });
 
   test('should return undefined when system timezone cannot be guessed', () => {
-    jest.spyOn(dayjs.tz, 'guess').mockReturnValue('');
+    vi.spyOn(dayjs.tz, 'guess').mockReturnValue('');
 
     expect(service.findSystemTimezone()).toBeUndefined();
   });
@@ -219,9 +220,11 @@ describe('StaticTimezoneService timezone matching', () => {
         logger: { warn: (...args: unknown[]) => void };
       }
     ).logger;
-    const warnSpy = jest.spyOn(serviceLogger, 'warn').mockImplementation();
+    const warnSpy = vi
+      .spyOn(serviceLogger, 'warn')
+      .mockImplementation(() => undefined);
 
-    jest.spyOn(dayjs.tz, 'guess').mockImplementation(() => {
+    vi.spyOn(dayjs.tz, 'guess').mockImplementation(() => {
       throw guessError;
     });
 
@@ -233,7 +236,7 @@ describe('StaticTimezoneService timezone matching', () => {
   });
 
   test('should fallback to UTC when guessed timezone is unsupported', () => {
-    jest.spyOn(dayjs.tz, 'guess').mockReturnValue('Mars/Olympus_Mons');
+    vi.spyOn(dayjs.tz, 'guess').mockReturnValue('Mars/Olympus_Mons');
 
     expect(service.getSystemTimezone()).toEqual(TIMEZONE_UTC);
   });

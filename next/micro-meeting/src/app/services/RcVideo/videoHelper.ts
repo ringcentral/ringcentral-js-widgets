@@ -19,7 +19,6 @@ import type {
 import { format } from '@ringcentral-integration/utils';
 import { filter, map, omit, pick, pipe, toPairs } from 'ramda';
 
-import type { RcvInvitationRequestV2, TopicProps } from './RcVideo.interface';
 import {
   RCV_E2EE_API_KEYS,
   RCV_PASSWORD_REGEX,
@@ -30,6 +29,7 @@ import {
   RCV_WAITING_ROOM_MODE_V2_REVERSE,
 } from './constants';
 import i18n from './i18n';
+import type { RcvInvitationRequestV2, TopicProps } from './RcVideo.interface';
 
 /* TODO: this meetingProviderTypes is only used for calender-addon
  * if you want to use meetingProviderTypes

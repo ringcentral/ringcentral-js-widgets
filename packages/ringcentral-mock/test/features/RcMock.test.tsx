@@ -1,3 +1,5 @@
+import { vi } from 'vitest';
+
 import type { GetTokenRequest, TokenInfo } from '../../src';
 import { PubnubMock, RcMock } from '../../src';
 import { autorun, Given, Scenario, Step, Then, title, When } from '../steps';
@@ -103,7 +105,7 @@ export class BaseMockRequestBodyValidation extends Step {
   run() {
     let rcMock: RcMock;
     let fetchPromise: Promise<any>;
-    const { mockClear } = jest.spyOn(global.console, 'error');
+    const { mockClear } = vi.spyOn(global.console, 'error');
     return (
       <Scenario desc="Check the base mock for fetch mock">
         <Given
@@ -128,7 +130,7 @@ export class BaseMockRequestBodyValidation extends Step {
           desc="Request validator should throw verification result for the logout request"
           action={async () => {
             await fetchPromise;
-            const { mock } = console.error as ReturnType<typeof jest.fn>;
+            const { mock } = console.error as import('vitest').Mock;
             expect(mock.calls[0][0]).toMatch(
               JSON.stringify(
                 {
@@ -164,7 +166,7 @@ export class BaseMockRequestParamsValidation extends Step {
   run() {
     let rcMock: RcMock;
     let fetchPromise: Promise<any>;
-    const { mockClear } = jest.spyOn(global.console, 'error');
+    const { mockClear } = vi.spyOn(global.console, 'error');
     return (
       <Scenario desc="Check the base mock for fetch mock">
         <Given
@@ -191,7 +193,7 @@ export class BaseMockRequestParamsValidation extends Step {
           desc="Request validator should throw verification result for the logout request"
           action={async () => {
             await fetchPromise;
-            const { mock } = console.error as ReturnType<typeof jest.fn>;
+            const { mock } = console.error as import('vitest').Mock;
             expect(mock.calls[0][0]).toMatch(
               JSON.stringify(
                 {
@@ -233,7 +235,7 @@ export class MockMcpResolvedPayload extends Step {
     let response: Response;
     const previousMockMcp = process.env.MOCK_MCP;
     const mockMcpClient = {
-      requestMock: jest.fn().mockResolvedValue({
+      requestMock: vi.fn().mockResolvedValue({
         requestId: 'req-1',
         data: {
           records: [

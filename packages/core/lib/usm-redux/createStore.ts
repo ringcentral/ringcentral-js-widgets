@@ -25,7 +25,7 @@ import type {
   Config,
   Service,
 } from './interface';
-import { getStagedState } from './utils/index';
+import { getStagedState } from './utils';
 
 let enablePatches: boolean;
 

@@ -8,6 +8,7 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { DateTimeFormat } from '../../modules/DateTimeFormat';
 
@@ -112,7 +113,7 @@ export class FormatDateTime1 extends Step {
           desc="Execute 'formatDateTime' method"
           action={(_: any, context: Context) => {
             const name = 'foo';
-            context.formatter = jest.fn();
+            context.formatter = vi.fn();
             context.module.addFormatter({
               name,
               formatter: context.formatter,
@@ -239,7 +240,7 @@ export class FormatDate extends Step {
               name: 'bar',
               utcTimestamp: Date.now(),
             };
-            context.module.formatDateTime = jest.fn();
+            context.module.formatDateTime = vi.fn();
             context.module.formatDate(options);
             expect(
               (context.module.formatDateTime as any).mock.calls[0][0],
@@ -279,7 +280,7 @@ export class FormatTime extends Step {
               name: 'bar',
               utcTimestamp: Date.now(),
             };
-            context.module.formatDateTime = jest.fn();
+            context.module.formatDateTime = vi.fn();
             context.module.formatTime(options);
             expect(
               (context.module.formatDateTime as any).mock.calls[0][0],

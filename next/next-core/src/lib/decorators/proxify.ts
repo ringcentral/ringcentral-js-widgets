@@ -1,10 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import {
-  PortDetector,
-  delegate,
-  proxyExecutorKey,
-} from 'reactant-share';
 import { getRef } from 'reactant';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { PortDetector, delegate, proxyExecutorKey } from 'reactant-share';
 
 import { isSerializable } from './validateArgsToWorker';
 

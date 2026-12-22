@@ -25,9 +25,10 @@ import {
 import { waitForRenderReady } from '@ringcentral-integration/test-utils';
 import { render, screen } from '@testing-library/react';
 import React from 'react';
+import { vi } from 'vitest';
 
-import { CPRClientView } from '../CPRClientView';
 import { CallQueueManagementView } from '../CallQueueManagementView';
+import { CPRClientView } from '../CPRClientView';
 
 import { SettingsView } from './Settings.view';
 import type { SettingsViewPanelProps } from './Settings.view.interface';
@@ -44,11 +45,13 @@ describe('SettingsView', () => {
     const SettingsPanel = ({
       additional,
       additionalLogItems,
+      additionalAIItems,
       additionalAnalytics,
     }: SettingsViewPanelProps) => (
       <div>
         <div data-sign="additional">{additional}</div>
         <div data-sign="additional-log-items">{additionalLogItems}</div>
+        <div data-sign="additional-ai-items">{additionalAIItems}</div>
         <div data-sign="additional-analytics">{additionalAnalytics}</div>
       </div>
     );
@@ -88,7 +91,7 @@ describe('SettingsView', () => {
           useValue: {
             loggedIn: true,
             ready: true,
-            logout: jest.fn(),
+            logout: vi.fn(),
           },
         },
         {
@@ -155,7 +158,7 @@ describe('SettingsView', () => {
           provide: RouterPlugin,
           useValue: {
             currentPath: '/settings',
-            push: jest.fn(),
+            push: vi.fn(),
           },
         },
         {
@@ -165,11 +168,11 @@ describe('SettingsView', () => {
             dndStatus: 'TakeAllCalls',
             userStatus: 'Available',
             presenceStatus: 'Available',
-            setAvailable: jest.fn(),
-            setBusy: jest.fn(),
-            setDoNotDisturb: jest.fn(),
-            setInvisible: jest.fn(),
-            toggleAcceptCallQueueCalls: jest.fn(),
+            setAvailable: vi.fn(),
+            setBusy: vi.fn(),
+            setDoNotDisturb: vi.fn(),
+            setInvisible: vi.fn(),
+            toggleAcceptCallQueueCalls: vi.fn(),
           },
         },
         {
@@ -189,6 +192,7 @@ describe('SettingsView', () => {
             component: SettingsPanel,
             additional: <span>Additional settings</span>,
             additionalLogItems: <span>Additional log item</span>,
+            additionalAIItems: <span>Additional AI item</span>,
             additionalAnalytics: <span>Additional analytics</span>,
           },
         },
@@ -208,6 +212,9 @@ describe('SettingsView', () => {
     );
     expect(screen.getByTestId('additional-log-items')).toContainElement(
       screen.getByTestId('auto-call-logging-switch'),
+    );
+    expect(screen.getByTestId('additional-ai-items')).toHaveTextContent(
+      'Additional AI item',
     );
     expect(screen.getByTestId('additional-analytics')).toHaveTextContent(
       'Additional analytics',

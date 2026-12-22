@@ -12,8 +12,8 @@ import React, { useState } from 'react';
 import MoreIcon from '../../../assets/images/MoreIcon.svg';
 import { CircleButtonWithTitle } from '../../CircleButton';
 import i18n from '../i18n';
-import rootStyles from '../styles.scss';
 
+import rootStyles from '../styles.scss';
 import type { MoreActionWithIncomingCallProps } from './MoreActionWithIncomingCall.interface';
 import {
   StyledArrowIcon,
@@ -97,10 +97,7 @@ const MoreActionWithIncomingCall: FunctionComponent<
         }}
       >
         <StyledMenuList data-sign="moreList">
-          <RcMenuItem
-            onClick={handleForwardListClick}
-            data-sign="forward"
-          >
+          <RcMenuItem onClick={handleForwardListClick} data-sign="forward">
             <StyledActionIcon
               symbol={Forwardcall}
               color="neutral.l04"

@@ -8,7 +8,6 @@ import { includes } from 'ramda';
 import React from 'react';
 
 import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
-
 import i18n from './i18n';
 import styles from './styles.scss';
 

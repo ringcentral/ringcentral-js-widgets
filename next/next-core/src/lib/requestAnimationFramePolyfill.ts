@@ -17,8 +17,8 @@ export const root: any =
   typeof self === 'object' && self.self == self
     ? self
     : typeof global === 'object' && (global as any).global == global
-    ? global
-    : {};
+      ? global
+      : {};
 
 const nowOffset = Date.now();
 

@@ -7,7 +7,6 @@ import JestWebSocketMock from 'jest-websocket-mock';
 
 import { RCV_PREFERENCES_IDS } from '../../modules/RcVideo';
 
-import type { MockForLoginOptions } from './MockForLoginOptions.interface';
 import accountBody from './data/accountInfo.json';
 import accountPhoneNumberBody from './data/accountPhoneNumber.json';
 import activeCallsBody from './data/activeCalls.json';
@@ -16,15 +15,15 @@ import apiInfoBody from './data/apiInfo.json';
 import assistedUsersBody from './data/assistedUsers.json';
 import authzProfileBody from './data/authzProfile.json';
 import blockedNumberBody from './data/blockedNumber.json';
+import callerIdBody from './data/callerId.json';
 import callLogBody from './data/callLog.json';
 import callLogList from './data/callLogList.json';
-import callerIdBody from './data/callerId.json';
 import conferenceCallBody from './data/conferenceCall.json';
 import conferenceCallBringInBody from './data/conferenceCallBringIn.json';
 import conferencingBody from './data/conferencing.json';
 import deviceBody from './data/device.json';
-import dialInNumbersBody from './data/dialInNumbers.json';
 import dialingPlanBody from './data/dialingPlan.json';
+import dialInNumbersBody from './data/dialInNumbers.json';
 import discoveryExternalBody from './data/discoveryExternal.json';
 import discoveryInitialBody from './data/discoveryInitial.json';
 import extensionListBody from './data/extension.json';
@@ -70,6 +69,7 @@ import wsConnectionDetailsBody from './data/ws/connectionDetails.json';
 import wsHeartbeatResponse from './data/ws/heartbeatResponse.json';
 import wsSubscriptionResponse from './data/ws/subscriptionResponse.json';
 import wsTokenBody from './data/ws/wstoken.json';
+import type { MockForLoginOptions } from './MockForLoginOptions.interface';
 
 export * from './types';
 

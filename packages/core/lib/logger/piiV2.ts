@@ -67,7 +67,7 @@ const encodeUtf8 = (value: string): Uint8Array => TEXT_ENCODER.encode(value);
 export function encodePreview(value: string): string {
   let output = '';
 
-  for (let index = 0; index < value.length; ) {
+  for (let index = 0; index < value.length;) {
     const codePoint = value.codePointAt(index)!;
     const char = String.fromCodePoint(codePoint);
     const codeUnits = codePoint > 0xffff ? 2 : 1;
@@ -101,7 +101,7 @@ export function decodePreview(value: string): string | undefined {
   }
 
   const bytes: number[] = [];
-  for (let index = 0; index < value.length; ) {
+  for (let index = 0; index < value.length;) {
     const char = value[index];
     if (char !== '%') {
       const code = char.charCodeAt(0);
@@ -218,7 +218,7 @@ export function ensurePiiDeviceKey(options?: {
   try {
     const storage =
       options?.storage === undefined
-        ? globalThis.localStorage ?? null
+        ? (globalThis.localStorage ?? null)
         : options.storage;
 
     if (storage) {

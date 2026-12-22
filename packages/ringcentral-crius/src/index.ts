@@ -1,4 +1,4 @@
-export * from './decorators/index';
+export * from './decorators';
 export * from './step';
 export * from './combine';
 export * from './getProps';

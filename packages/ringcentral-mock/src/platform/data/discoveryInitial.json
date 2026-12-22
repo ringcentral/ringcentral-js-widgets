@@ -23,5 +23,7 @@
   },
   "edc": { "baseUri": "https://platform.devtest.ringcentral.com" },
   "rcw": { "baseApiUri": "https://platform.devtest.ringcentral.com" },
-  "featureFlagsApi": { "baseUri": "https://ffs-public.platform.devtest.ringcentral.com" }
+  "featureFlagsApi": {
+    "baseUri": "https://ffs-public.platform.devtest.ringcentral.com"
+  }
 }

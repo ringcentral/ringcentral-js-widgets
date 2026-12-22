@@ -146,7 +146,7 @@ const _ConversationsListItem: React.FC<ConversationsListItemProps> = ({
               {creationTime}
             </span>
           </div>
-          {logged}
+          <div className="flex justify-end">{logged}</div>
         </div>
 
         {buttons}

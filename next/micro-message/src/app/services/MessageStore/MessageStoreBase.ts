@@ -244,6 +244,18 @@ export abstract class MessageStoreBase extends DataFetcherConsumer<MessageStoreM
     this._dataFetcher.updateData(this._source, data, timestamp);
   }
 
+  /**
+   * Invalidates the source and optionally fetches it again.
+   *
+   * This is used when permission or the request scope changes. Keeping the
+   * reset in DataFetcher preserves the timestamp `0` contract used to trigger
+   * a fetch when permission becomes available again.
+   */
+  @delegate('server')
+  async _resetData({ refetch = false }: { refetch?: boolean } = {}) {
+    await this._dataFetcher.resetData(this._source, { refetch });
+  }
+
   _processRawConversationList({
     records,
     conversationStore,
@@ -566,7 +578,12 @@ export abstract class MessageStoreBase extends DataFetcherConsumer<MessageStoreM
       } = record || {};
       // Notify when new message incoming
       // fix mix old messages and new messages logic error.
-      if (!this._messageDispatched(record)) {
+
+      if (
+        // when message be hidden, not emit the message to avoid wrong trigger by the not visible message
+        (record as Message).hidden !== true &&
+        !this._messageDispatched(record)
+      ) {
         // Mark last 10 messages that dispatched
         // To present dispatching same record twice
         this._dispatchedMessageIds = [
@@ -575,6 +592,7 @@ export abstract class MessageStoreBase extends DataFetcherConsumer<MessageStoreM
           .concat(this._dispatchedMessageIds)
           .slice(0, 20);
         this._message$.next(record as Message);
+
         // For new inbound message notification
         if (
           direction === 'Inbound' &&
@@ -1015,8 +1033,12 @@ export abstract class MessageStoreBase extends DataFetcherConsumer<MessageStoreM
         const { id } = conversation;
         const messageList = this.conversationStore[id];
         if (messageList) {
+          const firstItem = messageList[0];
+          // when the message be hidden, skip it
+          if (firstItem.hidden) return acc;
+
           const conversationItem = {
-            ...messageList[0],
+            ...firstItem,
             unreadCounts: messageList.filter(this._messageIsUnreadFunc).length,
           };
           const conversationId = conversationItem.conversationId!;

@@ -1,7 +1,8 @@
 import { render, screen } from '@ringcentral-integration/test-utils';
-import '@testing-library/jest-dom';
 import { fireEvent } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
 import React from 'react';
+import { vi } from 'vitest';
 
 import {
   DAYS,
@@ -14,9 +15,9 @@ const getProps = () => ({
   currentLocale: 'en-US',
   timeValue: '5',
   timeUnit: MINS,
-  inputRef: jest.fn(),
-  onTimeValueChange: jest.fn(),
-  onSelectTimeUnit: jest.fn(),
+  inputRef: vi.fn(),
+  onTimeValueChange: vi.fn(),
+  onSelectTimeUnit: vi.fn(),
 });
 
 describe('TimeInput', () => {

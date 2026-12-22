@@ -19,16 +19,16 @@ import { WebPhoneUserAgent } from 'ringcentral-web-phone/lib/userAgent';
 
 import { trackEvents } from '../../enums/trackEvents';
 import type { WebphoneSession } from '../../interfaces/Webphone.interface';
-import { SipInstanceManager } from '../../lib/SipInstanceManager';
 import { Module } from '../../lib/di';
 import { proxify } from '../../lib/proxy/proxify';
+import { SipInstanceManager } from '../../lib/SipInstanceManager';
 
-import { WebphoneAudioHelper } from './AudioHelper';
-import type { Deps } from './Webphone.interface';
 import defaultIncomingAudio from './audio/incoming.mp3';
 import defaultOutgoingAudio from './audio/outgoing.mp3';
+import { WebphoneAudioHelper } from './AudioHelper';
 import { connectionStatus } from './connectionStatus';
 import { EVENTS } from './events';
+import type { Deps } from './Webphone.interface';
 import { webphoneErrors } from './webphoneErrors';
 import {
   isBrowserSupport,

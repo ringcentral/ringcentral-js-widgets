@@ -17,6 +17,7 @@ export default {
   toVoiceMailError: '因為發生內部錯誤，無法將來電轉至語音信箱',
   transferError: '無法轉接通話。請稍後再試。',
   forwardSuccess: '已轉接通話',
+  forwardUnconfirmed: '無法確認通話是否已轉接。請先檢查通話狀態，再重試。',
   somethingWentWrong: '發生錯誤。請再試一次。',
   noOutboundCallWithoutDL:
     '您的分機目前不支援使用瀏覽器向外撥出電話。請聯絡您的客戶代表進行升級。',
@@ -40,6 +41,7 @@ export default {
 // @key: @#@"toVoiceMailError"@#@ @source: @#@"Cannot send call to voicemail due to internal error"@#@
 // @key: @#@"transferError"@#@ @source: @#@"Cannot transfer the call. Please try again later."@#@
 // @key: @#@"forwardSuccess"@#@ @source: @#@"Call forwarded"@#@
+// @key: @#@"forwardUnconfirmed"@#@ @source: @#@"Could not confirm forwarding. Check the call before trying again."@#@
 // @key: @#@"somethingWentWrong"@#@ @source: @#@"Something went wrong. Please try again."@#@
 // @key: @#@"noOutboundCallWithoutDL"@#@ @source: @#@"Your extension is not allowed to make outbound calls with browser currently, please contact your account representative for an upgrade."@#@
 // @key: @#@"tooManyParticipants"@#@ @source: @#@"Maximum number of participants is reached."@#@

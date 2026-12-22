@@ -1,4 +1,5 @@
 import type { SanitizedLogArchive } from '@ringcentral-integration/micro-core/src/app/services';
+import { vi } from 'vitest';
 
 import { CPRClient } from './CPRClient';
 import type { CPRClientOptions, FileMeta } from './CPRClient.interface';
@@ -11,7 +12,7 @@ const createCPRClient = ({
   cPRClientOptions?: CPRClientOptions;
 }) => {
   const client = Object.create(CPRClient.prototype) as CPRClient;
-  const collectSanitizedLogs = jest.fn().mockResolvedValue(archive);
+  const collectSanitizedLogs = vi.fn().mockResolvedValue(archive);
 
   Object.defineProperties(client, {
     _browserLogger: {
@@ -22,8 +23,8 @@ const createCPRClient = ({
     },
     logger: {
       value: {
-        error: jest.fn(),
-        warn: jest.fn(),
+        error: vi.fn(),
+        warn: vi.fn(),
       },
     },
   });

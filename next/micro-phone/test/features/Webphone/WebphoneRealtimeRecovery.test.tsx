@@ -33,6 +33,7 @@ import {
   type Context,
 } from '@ringcentral-integration/test-utils';
 import { BehaviorSubject, of, Subject } from 'rxjs';
+import { vi } from 'vitest';
 
 import { AudioSettings, Webphone } from '../../../src/app/services';
 
@@ -40,7 +41,7 @@ interface MockRingCentralExtensions extends Partial<RingCentralExtensions> {
   isWebSocketReady: boolean;
   ready$: Subject<boolean>;
   ready: boolean;
-  recoverWebSocketConnection: jest.Mock;
+  recoverWebSocketConnection: import('vitest').Mock;
 }
 
 interface MockSubscription extends Partial<Subscription> {
@@ -58,7 +59,7 @@ function createMockRingCentralExtensions(
     isWebSocketReady,
     ready$: new BehaviorSubject<boolean>(true),
     ready: true,
-    recoverWebSocketConnection: jest.fn().mockResolvedValue(undefined),
+    recoverWebSocketConnection: vi.fn().mockResolvedValue(undefined),
   };
 }
 

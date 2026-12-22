@@ -1,5 +1,4 @@
 import { Auth } from '@ringcentral-integration/micro-auth/src/app/services';
-import { Webphone } from '@ringcentral-integration/micro-phone/src/app/services';
 import { UserGuide } from '@ringcentral-integration/micro-setting/src/app/services';
 import { whenStateChange } from '@ringcentral-integration/next-core/test';
 import {
@@ -44,7 +43,7 @@ export const Relogin: StepFunction<ReloginProps> = async (
       }
       {
         (async (_, { app }) => {
-          const webphone = app.container.got(Webphone)!;
+          const webphone = app.container.got('Webphone')!;
           const shouldRegisteredWebphone =
             shouldMockWebphone && webphone.connecting && webphone._webphone;
           if (shouldRegisteredWebphone) {

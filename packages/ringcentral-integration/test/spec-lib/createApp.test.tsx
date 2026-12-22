@@ -9,6 +9,7 @@ import {
   When,
 } from '@ringcentral-integration/test-utils';
 import { sleep } from '@ringcentral-integration/utils';
+import { vi } from 'vitest';
 
 import { createApp } from '../../lib/createApp';
 import { Module, ModuleFactory } from '../../lib/di';
@@ -22,7 +23,7 @@ export class CreateAppBasic extends Step {
         <Given
           desc="Basic create App setup"
           action={(_: any, context: any) => {
-            context.fn = jest.fn();
+            context.fn = vi.fn();
             @Module({
               name: 'Counter',
             })

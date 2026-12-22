@@ -45,5 +45,4 @@ export interface CallLogCallCtrlPanelProps {
   showConferenceCall?: boolean;
   onMergeCall: () => Promise<void>;
   isCallQueueCall?: boolean;
-
 }

@@ -18,6 +18,7 @@ import {
   WaitForRenderReady,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import {
   CheckToastAutoDismiss,
@@ -31,8 +32,8 @@ import { CreateMock as CommonCreateMock } from '../../../../steps/Mock';
 import { MockCPRCall } from '../../../../steps/Mock/MockCPRCall';
 import { NavigateToSettings } from '../../../../steps/Navigate';
 
-jest.mock('use-file-upload', () => {
-  const { selectFileFn } = jest.requireActual(
+vi.mock('use-file-upload', async () => {
+  const { selectFileFn } = await vi.importActual(
     '../../../../steps/Messages/Files/selectFileFn',
   );
 
@@ -65,11 +66,11 @@ export class RCI7779 extends Step {
             (async (_, { app }) => {
               // Mock URL APIs to avoid JSDOM issues
               Object.defineProperty(URL, 'createObjectURL', {
-                value: jest.fn(() => 'blob:mock-url'),
+                value: vi.fn(() => 'blob:mock-url'),
                 configurable: true,
               });
               Object.defineProperty(URL, 'revokeObjectURL', {
-                value: jest.fn(),
+                value: vi.fn(),
                 configurable: true,
               });
             }) as StepFunction,
@@ -119,7 +120,7 @@ export class RCI7779 extends Step {
             async () => {
               const submitBtn = screen.getByTestId('submitBtn');
               const user = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: vi.advanceTimersByTime,
               });
               await user.click(submitBtn);
             },

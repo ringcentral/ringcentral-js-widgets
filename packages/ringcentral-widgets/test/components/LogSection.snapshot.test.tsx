@@ -1,6 +1,7 @@
 import { render, screen } from '@ringcentral-integration/test-utils';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
+import { vi } from 'vitest';
 
 import LogSection from '../../components/LogSection';
 
@@ -29,7 +30,7 @@ describe('LogSection', () => {
   // });
 
   // it('calls onSaveCallLog when SaveButton is clicked', () => {
-  //   const onSaveCallLog = jest.fn();
+  //   const onSaveCallLog = vi.fn();
   //   render(
   //     <LogSection
   //       currentLog={{ call: mockCall, currentLogCall: {} }}

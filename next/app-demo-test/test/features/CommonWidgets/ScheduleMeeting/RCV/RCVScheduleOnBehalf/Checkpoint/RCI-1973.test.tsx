@@ -21,6 +21,7 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { CommonLogin } from '../../../../../../steps/CommonLogin';
 import {
@@ -46,7 +47,7 @@ export class RCI1973 extends Step {
             Login,
             ((_, { app }) => {
               const alert = app.container.got(Alert)!;
-              jest.spyOn(alert, 'danger');
+              vi.spyOn(alert, 'danger');
             }) as StepFunction,
             CheckRCVPageDisplay,
             ClickScheduleButton,

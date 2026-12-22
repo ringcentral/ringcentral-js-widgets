@@ -5,9 +5,9 @@ import type { PropsWithChildren } from 'react';
 import { AppRefsContext } from './AppContext';
 import { PortalWithCheckAgain } from './PortalWithCheckAgain';
 
-export const AppAnnouncementRender: FunctionComponent<PropsWithChildren<{}>> = ({
-  children,
-}) => {
+export const AppAnnouncementRender: FunctionComponent<
+  PropsWithChildren<{}>
+> = ({ children }) => {
   const { announcementRef, announcementBottomAnchorRef } =
     useContext(AppRefsContext);
 

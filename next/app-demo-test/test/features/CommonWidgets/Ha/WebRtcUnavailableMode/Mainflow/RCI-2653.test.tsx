@@ -6,10 +6,7 @@
  * Entry point(/s):
  * Login app with rc account
  */
-import {
-  AudioSettings,
-  Webphone,
-} from '@ringcentral-integration/micro-phone/src/app/services';
+import { AudioSettings } from '@ringcentral-integration/micro-phone/src/app/services';
 import { whenStateChange } from '@ringcentral-integration/next-core/test';
 import {
   autorun,
@@ -31,7 +28,10 @@ import {
   waitFor,
 } from '@ringcentral-integration/test-utils';
 
-import { MockSipProvision, TriggerWebphoneEvent } from '../../../../../steps/Call/Webphone';
+import {
+  MockSipProvision,
+  TriggerWebphoneEvent,
+} from '../../../../../steps/Call/Webphone';
 import { CommonLogin } from '../../../../../steps/CommonLogin';
 import { CreateInstance } from '../../../../../steps/CreateInstance';
 import { CreateMock, MockGetStatus } from '../../../../../steps/Mock';
@@ -87,7 +87,7 @@ export class RCI2653 extends Step {
 
               // Mock _awaitRealtimeRecovery to avoid waiting for WebSocket in tests
               // This is needed due to MR 27170 which added WebSocket recovery logic
-              const webphone = app.container.got(Webphone);
+              const webphone = app.container.got('Webphone');
               if (webphone) {
                 webphone._awaitRealtimeRecovery = async () => true;
               }
@@ -121,7 +121,7 @@ export class RCI2653 extends Step {
           action={[
             <MockSipProvision repeat={2} status={500} />,
             (async (_, { app }) => {
-              const webphone = app.container.got(Webphone);
+              const webphone = app.container.got('Webphone');
               // Manually trigger 2 more failed connection attempts
               // First attempt already done during login (connectRetryCounts = 1)
               await webphone?._connect(); // connectRetryCounts = 2
@@ -180,7 +180,7 @@ export class RCI2653 extends Step {
             <MockSipProvision repeat={10} status={200} handler={undefined} />,
             UseRealTimers,
             (async (_, { app }) => {
-              const webphone = app.container.got(Webphone);
+              const webphone = app.container.got('Webphone');
 
               // Ensure _awaitRealtimeRecovery is still mocked before retry
               if (webphone) {

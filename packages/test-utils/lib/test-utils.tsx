@@ -133,8 +133,10 @@ const typeText = (element: Element, text: string) => {
   }
 };
 
-const createCompatUserEvent = (baseUserEvent: UserEvent): UserEventWithSetup => {
-  const compatUserEvent: Partial<UserEventWithSetup> = {
+const createCompatUserEvent = (
+  baseUserEvent: UserEvent,
+): UserEventWithSetup => {
+  const compatUserEvent = {
     ...baseUserEvent,
     click: (element: Element, init?: MouseEventInit) => {
       if (element instanceof HTMLElement) {
@@ -226,7 +228,7 @@ const createCompatUserEvent = (baseUserEvent: UserEvent): UserEventWithSetup => 
     },
   };
 
-  return compatUserEvent as UserEventWithSetup;
+  return compatUserEvent as unknown as UserEventWithSetup;
 };
 
 const userEvent = createCompatUserEvent(userEventBase);

@@ -3,7 +3,7 @@
   "version": "1.2.0",
   "description": "A concise JavaScript library for building step processes",
   "scripts": {
-    "test": "echo \"Error: no test specified\""
+    "test": "yarn run-test"
   },
   "keywords": [
     "step",

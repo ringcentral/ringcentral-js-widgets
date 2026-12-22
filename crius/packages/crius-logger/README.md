@@ -24,5 +24,5 @@ class TestTodoList extends Step {}
 
 ### logger(options)
 
--   options <Object> Optional config.
-    -   path <string> Path to write to log.
+- options <Object> Optional config.
+  - path <string> Path to write to log.

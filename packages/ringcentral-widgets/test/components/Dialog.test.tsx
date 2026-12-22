@@ -1,13 +1,14 @@
-import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
 import React from 'react';
+import { vi } from 'vitest';
 
 import Dialog from '../../components/Dialog';
 
 describe('Dialog', () => {
   it('renders confirm and cancel buttons and triggers their handlers', () => {
-    const onConfirm = jest.fn();
-    const onCancel = jest.fn();
+    const onConfirm = vi.fn();
+    const onCancel = vi.fn();
     const { container } = render(
       <Dialog
         currentLocale="en-US"

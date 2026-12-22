@@ -5,8 +5,8 @@ import BackButton from '../BackButton';
 import BackHeader from '../BackHeader';
 
 import ConfirmRemoveModal from './ConfirmRemoveModal';
-import ParticipantItem from './ParticipantItem';
 import i18n from './i18n';
+import ParticipantItem from './ParticipantItem';
 import styles from './styles.scss';
 
 type ParticipantsContainerProps = {

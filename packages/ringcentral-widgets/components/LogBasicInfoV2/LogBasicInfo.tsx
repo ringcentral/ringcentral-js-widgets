@@ -12,13 +12,13 @@ import { isEmpty } from 'ramda';
 import type { FunctionComponent } from 'react';
 import React from 'react';
 
-import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import { DurationCounter } from '../DurationCounter';
 import { RecordingIndicator } from '../RecordingIndicator';
 
+import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import { CallIcon } from './CallIcon';
-import { ShinyBar } from './ShinyBar';
 import i18n from './i18n';
+import { ShinyBar } from './ShinyBar';
 import {
   StyledSide,
   StyledSubRecordingIndicator,
@@ -279,8 +279,8 @@ const ActiveCallInfoSection: FunctionComponent<CallInfoProps> = ({
             missed
               ? i18n.getString(callResults.missed, currentLocale)
               : isConferenceCall
-              ? i18n.getString('conferenceCall', currentLocale)
-              : i18n.getString(direction!, currentLocale)
+                ? i18n.getString('conferenceCall', currentLocale)
+                : i18n.getString(direction!, currentLocale)
           }
           iconClassName={clsx(
             styles.icon,
@@ -288,8 +288,8 @@ const ActiveCallInfoSection: FunctionComponent<CallInfoProps> = ({
               missed
                 ? callResults.missed
                 : isConferenceCall
-                ? 'conferenceCall'
-                : direction!
+                  ? 'conferenceCall'
+                  : direction!
             ],
           )}
         />

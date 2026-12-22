@@ -67,7 +67,10 @@ export class TransferView extends RcViewModule {
       outputDeviceId: this._audioSettings?.outputDeviceId ?? '',
       enableWarmTransfer:
         this._callingSettings.callWith === callingOptions.browser,
-      actionButtonDisabled: actionsDisabled || !transferTargetNumber,
+      actionButtonDisabled:
+        actionsDisabled ||
+        !transferTargetNumber ||
+        this._callAction.isTransferPending(call.telephonySessionId!),
     };
   }
 
@@ -126,7 +129,7 @@ export class TransferView extends RcViewModule {
 
               const id = this.getToVoiceMailId(telephonySessionId);
               if (id) {
-                handlers('startTransferToVoicemail', id);
+                await handlers('startTransferToVoicemail', id);
               } else {
                 this._toast.warning({
                   message: t('toVoiceMailError'),

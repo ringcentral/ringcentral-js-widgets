@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react';
+import { getRef, inject, injectable, state, watch } from 'reactant';
 import { RouterState } from 'reactant-router';
 import {
   PortDetector,
@@ -8,7 +9,6 @@ import {
   IRouterOptions as BaseIRouterOptions,
   type ISharedAppOptions,
 } from 'reactant-share';
-import { getRef, inject, injectable, state, watch } from 'reactant';
 import { matchPath, useRouteMatch } from 'reactant-web';
 
 import { action, delegate } from '../lib';

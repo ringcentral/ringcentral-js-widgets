@@ -250,20 +250,16 @@ const ActiveCallPanel: React.FC<ActiveCallPanelProps> = ({
   );
 };
 ActiveCallPanel.defaultProps = {
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'number | un... Remove this comment to see the full error message
-  startTime: null,
+  startTime: undefined,
   startTimeOffset: 0,
   isOnMute: false,
   isOnHold: false,
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  phoneNumber: null,
+  phoneNumber: undefined,
   children: undefined,
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  avatarUrl: null,
+  avatarUrl: undefined,
   showBackButton: false,
   backButtonLabel: 'Active Calls',
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type '((...args: ... Remove this comment to see the full error message
-  onBackButtonClick: null,
+  onBackButtonClick: undefined,
   brand: 'RingCentral',
   showContactDisplayPlaceholder: true,
   disableFlip: false,
@@ -277,8 +273,7 @@ ActiveCallPanel.defaultProps = {
   sourceIcons: undefined,
   phoneTypeRenderer: undefined,
   phoneSourceNameRenderer: undefined,
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  direction: null,
+  direction: undefined,
   addDisabled: false,
   mergeDisabled: false,
   conferenceCallEquipped: false,
@@ -289,8 +284,7 @@ ActiveCallPanel.defaultProps = {
   actions: [],
   controlBusy: false,
   callerIdName: undefined,
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  callQueueName: null,
+  callQueueName: undefined,
   isOnWaitingTransfer: false,
   isOnTransfer: false,
 };

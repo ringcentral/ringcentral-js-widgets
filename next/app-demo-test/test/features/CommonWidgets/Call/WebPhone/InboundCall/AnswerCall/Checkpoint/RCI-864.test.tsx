@@ -1,16 +1,6 @@
-/**
- * RCI-864: Second call incoming_Answer and End
- * https://test_it_domain/test-cases/RCI-864
- * Preconditions:
- *
- * Entry point(/s):
- * 1. Answer an inbound call, and make another incoming call
- * 2. Make a outbound call, and make another incoming call
- */
-import {
-  CallMonitor,
-  Webphone,
-} from '@ringcentral-integration/micro-phone/src/app/services';
+import { CallMonitor } from '@ringcentral-integration/micro-phone/src/app/services';
+import { getWebphoneRuntime } from '@ringcentral-integration/micro-phone/test/utils/getWebphoneRuntime';
+import { spyOnWebphone } from '@ringcentral-integration/micro-phone/test/utils/spyOnWebphone';
 import type { StepFunction } from '@ringcentral-integration/test-utils';
 import {
   And,
@@ -25,6 +15,16 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+/**
+ * RCI-864: Second call incoming_Answer and End
+ * https://test_it_domain/test-cases/RCI-864
+ * Preconditions:
+ *
+ * Entry point(/s):
+ * 1. Answer an inbound call, and make another incoming call
+ * 2. Make a outbound call, and make another incoming call
+ */
+import { vi } from 'vitest';
 
 import {
   AnswerCall,
@@ -59,10 +59,10 @@ export class RCI864 extends Step {
           action={async ({ phoneNumber1, direction }: any) => [
             Login,
             ((_, { app }) => {
-              const webphone = app.container.got(Webphone)!;
-              jest.spyOn(webphone, 'answer');
-              jest.spyOn(webphone, '_onAccepted');
-              jest.spyOn(webphone, 'hangup');
+              const webphone = app.container.got('Webphone')!;
+              spyOnWebphone(app, 'answer');
+              vi.spyOn(getWebphoneRuntime(app, 'v1') as any, '_onAccepted');
+              spyOnWebphone(app, 'hangup');
             }) as StepFunction,
             <MakeCall
               useUserAgentSession

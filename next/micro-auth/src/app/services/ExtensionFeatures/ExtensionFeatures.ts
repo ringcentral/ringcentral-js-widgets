@@ -81,6 +81,7 @@ export class ExtensionFeatures extends DataFetcherConsumer<FeatureList> {
       message?.body?.hints &&
       (message.body.hints.includes(subscriptionHints.limits) ||
         message.body.hints.includes(subscriptionHints.features) ||
+        message.body.hints.includes(subscriptionHints.extensionInfo) ||
         message.body.hints.includes(subscriptionHints.permissions))
     ) {
       this.fetchData();

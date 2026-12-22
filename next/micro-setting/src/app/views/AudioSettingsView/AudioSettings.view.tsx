@@ -6,14 +6,13 @@ import { slideOutViewTransition } from '@ringcentral-integration/micro-core/src/
 import type {
   AudioInfo,
   AudioSettings,
-  CallAction,
   CallingSettings,
   CallMonitor,
   RingtoneConfiguration,
   VolumeInspector,
-  Webphone,
 } from '@ringcentral-integration/micro-phone/src/app/services';
 import { TEST_STATE } from '@ringcentral-integration/micro-phone/src/app/services/VolumeInspector';
+import type { WebphoneLike } from '@ringcentral-integration/micro-phone/src/app/services/Webphone';
 import {
   delegate,
   dynamic,
@@ -24,7 +23,6 @@ import {
   UIFunctions,
   UIProps,
   useConnector,
-  watch,
 } from '@ringcentral-integration/next-core';
 import { OmitFunctions } from '@ringcentral-integration/utils/src/typeFunctions/OmitFunctions';
 import { AudioSettingsPanel } from '@ringcentral-integration/widgets/components/AudioSettingsPanel';
@@ -76,10 +74,7 @@ export class AudioSettingsView extends RcViewModule {
   protected readonly _callMonitor!: CallMonitor;
 
   @dynamic('Webphone')
-  protected readonly _webphone?: Webphone;
-
-  @dynamic('CallAction')
-  protected readonly _callAction?: CallAction;
+  protected readonly _webphone?: WebphoneLike;
 
   @dynamic('NoiseReduction')
   protected readonly _noiseReduction?: NoiseReductionLike;
@@ -103,6 +98,10 @@ export class AudioSettingsView extends RcViewModule {
       ?.query({ name: 'microphone' as PermissionName })
       .then((permissionStatus) => {
         permissionStatus.onchange = async () => {
+          this.logger.log(
+            'microphone permission change',
+            permissionStatus.state,
+          );
           if (permissionStatus.state === 'denied') {
             await this._volumeInspector?.stopAudioTest();
           }
@@ -111,67 +110,10 @@ export class AudioSettingsView extends RcViewModule {
       });
   }
 
-  // TODO: we should probably refactor this:
-  // - the watch logic likely should be part of webphone module
-  // - this microphone permission logic should be moved into AudioSettings, and might not need
-  //   to be dependent on whether active call audio control is enabled or not
+  // Deferred: microphone permission handling remains here until AudioSettings owns it.
   override async onInitOnce() {
     if (this.enableActiveCallAudioControl) {
       this.listenToMicrophonePermission();
-      watch(
-        this,
-        () => this._audioSettings.inputDeviceId,
-        async (newInputDeviceId) => {
-          const webphoneSessionId =
-            this._callAction?.displayCallAllInfo?.call?.webphoneSession?.id;
-          if (webphoneSessionId && newInputDeviceId) {
-            await this.replaceSessionInputStream(webphoneSessionId);
-          }
-        },
-      );
-    }
-  }
-
-  @delegate('mainClient')
-  async replaceSessionInputStream(webphoneSessionId: string) {
-    try {
-      // TODO: the sip process definitely needs to be in webphone module
-      const sipSession = this._webphone?.originalSessions[webphoneSessionId];
-      const pc = sipSession?.sessionDescriptionHandler?.peerConnection;
-      const constraints = {
-        audio: await this._audioSettings.getInputDeviceOptions(),
-        video: false,
-      };
-      const stream = await navigator.mediaDevices.getUserMedia(constraints);
-      const audioTrack = stream.getAudioTracks()[0];
-      pc?.getSenders().forEach((sender: Readonly<RTCRtpSender>) => {
-        if (sender.track && sender.track.kind === audioTrack.kind) {
-          this.logger.info(
-            `Find audio track in sender, label: ${sender.track.label} enabled:${
-              sender.track.enabled
-            } muted:${sender.track.muted} readyState:${
-              sender.track.readyState
-            } sampleRate: ${sender.track.getSettings().sampleRate}`,
-          );
-          audioTrack.enabled = sender.track.enabled;
-          const oldTrack = sender.track;
-          sender
-            .replaceTrack(audioTrack)
-            .then(() => {
-              this.logger.info(
-                `Replace track succeed, current MediaTrackSettings: ${JSON.stringify(
-                  audioTrack.getSettings(),
-                )}`,
-              );
-              oldTrack.stop();
-            })
-            .catch((e) => {
-              this.logger.info('Replace track failed', e);
-            });
-        }
-      });
-    } catch (e) {
-      this.logger.error('Replace session input stream failed', e);
     }
   }
 

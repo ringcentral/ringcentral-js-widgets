@@ -1,7 +1,9 @@
+import { getTestRunnerMock } from './testRunnerMock';
+
 export function mockAllLogs() {
   ['debug', 'info', 'warn', 'log', 'error', 'time', 'timeEnd'].forEach(
     (key) => {
-      jest.spyOn(console, key as never);
+      getTestRunnerMock().spyOn(console, key as never);
     },
   );
 }

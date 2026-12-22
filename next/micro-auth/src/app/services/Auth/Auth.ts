@@ -64,6 +64,30 @@ const REQUEST_LOG_KEY = Symbol('requestLog');
 
 export type RequestWithLog = Request & { [REQUEST_LOG_KEY]?: RequestLog };
 
+// The SDK preserves the serialized form on the request even after fetch consumes it.
+function isAuthorizationCodeExchange(
+  request?: (Request & { originalBody?: string }) | null,
+) {
+  return (
+    request?.method === 'POST' &&
+    request.headers
+      .get('content-type')
+      ?.startsWith('application/x-www-form-urlencoded') &&
+    typeof request.originalBody === 'string' &&
+    new URLSearchParams(request.originalBody).get('grant_type') ===
+      'authorization_code'
+  );
+}
+
+function requestErrorForLog(error: ApiError) {
+  return isAuthorizationCodeExchange(error.request)
+    ? {
+        operation: 'OAuth authorization code exchange',
+        status: error.response?.status,
+      }
+    : error;
+}
+
 export function extractHeaders<T extends Request | Response>(source?: T) {
   const result: Record<string, string> = {};
   if (source?.headers) {
@@ -215,7 +239,11 @@ export class Auth extends RcModule {
     this.requestError$
       .pipe(
         tap(([reason, error]) =>
-          this.logger.error('auth requestError', reason, error),
+          this.logger.error(
+            'auth requestError',
+            reason,
+            requestErrorForLog(error),
+          ),
         ),
         this._root.takeUntilAppDestroy,
       )
@@ -373,6 +401,11 @@ export class Auth extends RcModule {
   protected _logBeforeRequest = async (request: RequestWithLog) => {
     if (!this._browserLogger?.enabled) return;
 
+    if (isAuthorizationCodeExchange(request)) {
+      this.logger.log('beforeRequest', 'OAuth authorization code exchange');
+      return;
+    }
+
     const log: RequestLog = {
       id: v4(),
       startTime: Date.now(),
@@ -389,6 +422,15 @@ export class Auth extends RcModule {
     requestError?: string,
   ) => {
     if (!this._browserLogger?.enabled) return;
+
+    if (isAuthorizationCodeExchange(request)) {
+      this.logger.log(
+        'afterRequest',
+        'OAuth authorization code exchange',
+        response?.status,
+      );
+      return;
+    }
 
     const log: RequestLog = request?.[REQUEST_LOG_KEY] ?? {
       id: v4(),
@@ -504,7 +546,7 @@ export class Auth extends RcModule {
 
     const onRequestError = async (error: ApiError) => {
       if (process.env.THEME_SYSTEM === 'spring-ui') {
-        this.logger.log('onRequestError', error);
+        this.logger.log('onRequestError', requestErrorForLog(error));
       } else {
         await this._logRequest(error.request!, error.response!, error.message);
       }

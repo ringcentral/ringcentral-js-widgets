@@ -7,9 +7,9 @@ import { isSafari } from '@ringcentral-integration/utils';
 import React, { PropsWithChildren } from 'react';
 
 import { EnsureAudio } from '../../services';
+import { GlobalStyle } from '../globalStyle';
 import { ModalView, ModalViewProps } from '../ModalView';
 import { ToastView, ToastViewProps } from '../ToastView';
-import { GlobalStyle } from '../globalStyle';
 
 import { uiErrorIgnorer } from './uiErrorIgnorer';
 

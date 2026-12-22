@@ -10,11 +10,11 @@ import React, { useState, MouseEvent } from 'react';
 import type { ReplyWithPattern } from '../../modules/ReplyWithMessageUI';
 import BackHeader from '../BackHeaderV2';
 
+import i18n from './i18n';
 import type {
   OptionsItem,
   ReplyWithMessageProps,
 } from './ReplyWithMessagePanel.interface';
-import i18n from './i18n';
 import {
   ReplyWithMessagePage,
   ReplyOptionsList,

@@ -17,10 +17,12 @@ export const NavBarStyle: RcThemedStyled<NavBarProps, any> = (props) => {
     background-color: ${palette2('nav', 'menuBg')};
     display: flex;
 
-    ${isVertical &&
-    css`
-      flex-direction: column;
-      height: 100%;
-    `}
+    ${
+      isVertical &&
+      css`
+        flex-direction: column;
+        height: 100%;
+      `
+    }
   `;
 };

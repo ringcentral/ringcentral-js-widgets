@@ -12,6 +12,7 @@ import {
 } from '@ringcentral-integration/test-utils';
 import { unsubscriptionsKey } from 'reactant';
 import { Subject, takeUntil, tap } from 'rxjs';
+import { vi } from 'vitest';
 
 import {
   action,
@@ -23,7 +24,7 @@ import {
   state,
 } from '../../';
 
-const watchTriggerFn = jest.fn();
+const watchTriggerFn = vi.fn();
 
 const destroy$ = new Subject<void>();
 
@@ -74,7 +75,7 @@ class CounterView extends RcViewModule {
 @title('FromWatch')
 class FromWatch extends Step {
   run() {
-    const renderFn = jest.fn();
+    const renderFn = vi.fn();
     let app: App<CounterView, any, any>;
 
     const changeState = (state = true) => {
@@ -175,7 +176,7 @@ class FromWatch extends Step {
 @title('FromWatch not emit after unsubscribe')
 class FromWatchDestroy extends Step {
   run() {
-    const renderFn = jest.fn();
+    const renderFn = vi.fn();
     let app: App<CounterView, any, any>;
 
     const changeState = (state = true) => {

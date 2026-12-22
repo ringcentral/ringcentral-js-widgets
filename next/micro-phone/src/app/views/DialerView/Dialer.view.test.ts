@@ -1,20 +1,22 @@
+import { vi } from 'vitest';
+
 import { DialerView } from './Dialer.view';
 
 const createDialerView = () => {
   const call = {
-    call: jest.fn(async () => ({ id: 'webphone-1' })),
+    call: vi.fn(async () => ({ id: 'webphone-1' })),
   };
   const connectingView = {
-    cancelPreinsertConnectingCall: jest.fn(async () => 'webphone-1'),
-    clearPreinsertConnectingCancel: jest.fn(),
+    cancelPreinsertConnectingCall: vi.fn(async () => 'webphone-1'),
+    clearPreinsertConnectingCancel: vi.fn(),
     connecting: false,
     get isConnecting() {
       return this.connecting;
     },
-    isPreinsertConnectingCancelled: jest.fn(() => false),
-    preparePreinsertConnecting: jest.fn(() => 1),
-    setPreinsertConnectingOnServer: jest.fn(async () => undefined),
-    setPreinsertConnectingWebphoneSessionIdOnServer: jest.fn(
+    isPreinsertConnectingCancelled: vi.fn(() => false),
+    preparePreinsertConnecting: vi.fn(() => 1),
+    setPreinsertConnectingOnServer: vi.fn(async () => undefined),
+    setPreinsertConnectingWebphoneSessionIdOnServer: vi.fn(
       async () => undefined,
     ),
   };
@@ -26,10 +28,10 @@ const createDialerView = () => {
       isWebphoneMode: true,
     },
     logger: {
-      log: jest.fn(),
+      log: vi.fn(),
     },
     recipient: null,
-    resetState: jest.fn(function resetState(next = {}) {
+    resetState: vi.fn(function resetState(next = {}) {
       Object.assign(this, {
         isLastInputFromDialpad: false,
         recipient: null,
@@ -38,12 +40,12 @@ const createDialerView = () => {
       });
     }),
     toNumberField: '',
-    trackCallMade: jest.fn(),
+    trackCallMade: vi.fn(),
   }) as DialerView & {
-    callVerify?: jest.Mock;
+    callVerify?: import('vitest').Mock;
   };
 
-  view.callVerify = jest.fn(async () => true);
+  view.callVerify = vi.fn(async () => true);
   Object.defineProperty(view, '_connectingView', {
     configurable: true,
     value: connectingView,

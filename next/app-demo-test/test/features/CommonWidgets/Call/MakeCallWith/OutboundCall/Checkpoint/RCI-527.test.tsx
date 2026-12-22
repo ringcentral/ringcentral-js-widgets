@@ -25,6 +25,7 @@ import {
   When,
   within,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { generateDialPlanData } from '../../../../../../__mock__/generateDialPlanData';
 import * as customSteps from '../../../../../../steps/AISteps';
@@ -94,10 +95,8 @@ export class CheckRcPhoneUS extends Step {
             expect(app.modules.AppFeatures.isEDPEnabled).toBe(edp === 'on');
 
             // mock make call
-            jest
-              .spyOn(app.modules.Softphone, 'makeCall')
-              .mockResolvedValue(true);
-            jest.spyOn(app.modules.Ringout, 'makeCall').mockResolvedValue(true);
+            vi.spyOn(app.modules.Softphone, 'makeCall').mockResolvedValue(true);
+            vi.spyOn(app.modules.Ringout, 'makeCall').mockResolvedValue(true);
           }) as StepFunction,
         ]}
       >
@@ -304,10 +303,8 @@ export class CheckWithAreaCode extends Step {
             expect(app.modules.AppFeatures.isEDPEnabled).toBe(edp === 'on');
 
             // mock make call
-            jest
-              .spyOn(app.modules.Softphone, 'makeCall')
-              .mockResolvedValue(true);
-            jest.spyOn(app.modules.Ringout, 'makeCall').mockResolvedValue(true);
+            vi.spyOn(app.modules.Softphone, 'makeCall').mockResolvedValue(true);
+            vi.spyOn(app.modules.Ringout, 'makeCall').mockResolvedValue(true);
           }) as StepFunction,
         ]}
       >
@@ -524,10 +521,8 @@ export class CheckWithUkAreaCode extends Step {
             expect(app.modules.AppFeatures.isEDPEnabled).toBe(edp === 'on');
 
             // mock make call
-            jest
-              .spyOn(app.modules.Softphone, 'makeCall')
-              .mockResolvedValue(true);
-            jest.spyOn(app.modules.Ringout, 'makeCall').mockResolvedValue(true);
+            vi.spyOn(app.modules.Softphone, 'makeCall').mockResolvedValue(true);
+            vi.spyOn(app.modules.Ringout, 'makeCall').mockResolvedValue(true);
           }) as StepFunction,
         ]}
       >

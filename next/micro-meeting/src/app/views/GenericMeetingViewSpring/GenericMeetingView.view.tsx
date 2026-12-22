@@ -31,17 +31,17 @@ import {
   getWhoCanJoinValue,
 } from '../shared';
 
-import type {
-  GenericMeetingViewSpringOptions,
-  GenericMeetingPanelSpringProps,
-  GenericMeetingPanelSpringFunctions,
-} from './GenericMeetingView.view.interface';
 import { GenericMeetingPanelSpring } from './components/GenericMeetingPanelSpring';
 import {
   MEETING_CONFIG,
   getDurationOptions,
   constructPersonalMeetingLink,
 } from './constants';
+import type {
+  GenericMeetingViewSpringOptions,
+  GenericMeetingPanelSpringProps,
+  GenericMeetingPanelSpringFunctions,
+} from './GenericMeetingView.view.interface';
 
 @injectable({
   name: 'GenericMeetingViewSpring',

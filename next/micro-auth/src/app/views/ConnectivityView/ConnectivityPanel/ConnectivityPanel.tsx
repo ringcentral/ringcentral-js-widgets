@@ -29,6 +29,7 @@ export const ConnectivityPanel: FunctionComponent<ConnectivityViewProps> = ({
       }}
       data-sign="ConnectivityBadge"
       action={
+        // oxlint-disable-next-line no-nested-ternary
         loading ? (
           <CircularProgressIndicator
             title={t('connecting')}

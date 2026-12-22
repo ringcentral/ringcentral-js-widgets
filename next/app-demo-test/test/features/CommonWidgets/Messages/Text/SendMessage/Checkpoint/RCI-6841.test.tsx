@@ -1,3 +1,18 @@
+import { Conversations } from '@ringcentral-integration/micro-message/src/app/services';
+import { whenStateChange } from '@ringcentral-integration/next-core/test';
+import {
+  p2,
+  it,
+  autorun,
+  examples,
+  Scenario,
+  Step,
+  Then,
+  title,
+  When,
+  common,
+  StepFunction,
+} from '@ringcentral-integration/test-utils';
 /**
  * RCI-6841: Preview image message
  * https://test_it_domain/test-cases/RCI-6841
@@ -44,21 +59,7 @@
 	| 3 |Expand the history item with{Contacts}, click the Text button |
 
  */
-import { Conversations } from '@ringcentral-integration/micro-message/src/app/services';
-import { whenStateChange } from '@ringcentral-integration/next-core/test';
-import {
-  p2,
-  it,
-  autorun,
-  examples,
-  Scenario,
-  Step,
-  Then,
-  title,
-  When,
-  common,
-  StepFunction,
-} from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { mockMessageListData } from '../../../../../../__mock__';
 import { GenerateCallHistory } from '../../../../../../steps/CallHistory';
@@ -90,8 +91,8 @@ import {
   NavigateToMessagesTab,
 } from '../../../../../../steps/Navigate';
 
-jest.mock('use-file-upload', () => {
-  const { selectFileFn } = jest.requireActual(
+vi.mock('use-file-upload', async () => {
+  const { selectFileFn } = await vi.importActual(
     '../../../../../../steps/Messages/Files/selectFileFn',
   );
 

@@ -8,6 +8,7 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import {
   MESSAGE_MAX_LENGTH,
@@ -168,7 +169,7 @@ export class BlankSendText extends Step {
               accountInfo: { maxExtensionNumberLength: 8 } as any,
               appFeatures: {} as any,
             });
-            messageSender._validateToNumbers = jest.fn();
+            messageSender._validateToNumbers = vi.fn();
             context.instance = messageSender;
           }}
         />
@@ -237,7 +238,7 @@ export class LongSendText extends Step {
               accountInfo: { maxExtensionNumberLength: 8 } as any,
               appFeatures: {} as any,
             });
-            messageSender._validateToNumbers = jest.fn();
+            messageSender._validateToNumbers = vi.fn();
             context.instance = messageSender;
           }}
         />
@@ -293,7 +294,7 @@ export class LongSendTextWithMultipart extends Step {
               accountInfo: { maxExtensionNumberLength: 8 } as any,
               appFeatures: {} as any,
             });
-            messageSender._validateToNumbers = jest.fn();
+            messageSender._validateToNumbers = vi.fn();
             context.instance = messageSender;
           }}
         />
@@ -349,8 +350,8 @@ export class NoToNumbers extends Step {
               accountInfo: { maxExtensionNumberLength: 8 } as any,
               appFeatures: {} as any,
             });
-            messageSender._sendSms = jest.fn();
-            messageSender._sendPager = jest.fn();
+            messageSender._sendSms = vi.fn();
+            messageSender._sendPager = vi.fn();
             context.instance = messageSender;
           }}
         />
@@ -411,8 +412,8 @@ export class SendPagerSuccessfully extends Step {
             Object.assign(
               messageSender,
               mockModuleGenerator({
-                _sendSms: jest.fn(),
-                _validateSenderNumber: jest.fn(),
+                _sendSms: vi.fn(),
+                _validateSenderNumber: vi.fn(),
               } as any),
             );
             context.instance = messageSender;
@@ -474,7 +475,7 @@ export class SendSMSSuccessfully extends Step {
             Object.assign(
               messageSender,
               mockModuleGenerator({
-                _sendPager: jest.fn(),
+                _sendPager: vi.fn(),
               } as any),
             );
             context.instance = messageSender;

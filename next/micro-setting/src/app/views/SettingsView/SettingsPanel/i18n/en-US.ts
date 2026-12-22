@@ -47,9 +47,8 @@ export default {
   text: 'Text',
   consentManagement: 'Consent management',
   log: 'Log',
+  ai: 'AI',
   general: 'General',
-  showMatches: 'Show matches for inbound calls',
-  popUpAppForInboundCall: 'Pop up the app for inbound calls',
   theme: 'Theme',
   syncSettings: 'Sync latest admin settings',
 } as const;

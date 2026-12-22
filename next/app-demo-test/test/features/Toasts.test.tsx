@@ -28,6 +28,7 @@ import {
   WaitForRenderReady,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import {
   CheckAlertMessage,
@@ -124,9 +125,9 @@ export class TestToasts extends Step {
             <CheckAlertMessage message="You can enter up to 1,000 characters." />,
             (async (_, { app }) => {
               const conversations = app.container.got(Conversations)!;
-              jest
-                .spyOn(conversations, 'attachments', 'get')
-                .mockReturnValue(Array(1000).fill('example') as any);
+              vi.spyOn(conversations, 'attachments', 'get').mockReturnValue(
+                Array(1000).fill('example') as any,
+              );
               await conversations.addAttachments(Array(11).fill('example'));
             }) as StepFunction,
             <CheckAlertMessage message="Can't be more than 10 attachments per message" />,
@@ -142,9 +143,9 @@ export class TestToasts extends Step {
               rcMock.getFeatures();
               const extensionFeatures = app.container.got(ExtensionFeatures)!;
 
-              jest
-                .spyOn(extensionFeatures['_auth'], 'logout')
-                .mockResolvedValue(undefined as any);
+              vi.spyOn(extensionFeatures['_auth'], 'logout').mockResolvedValue(
+                undefined as any,
+              );
 
               await extensionFeatures['checkIsInsufficientPrivilege']({
                 ready: true,
@@ -219,9 +220,9 @@ export class TestToasts3 extends Step {
             UseFakeTimers,
             (async (_, { app }) => {
               const meeting = app.container.got(Meeting)!;
-              jest
-                .spyOn(meeting, '_scheduleDirectly' as any)
-                .mockReturnValue(undefined as any);
+              vi.spyOn(meeting, '_scheduleDirectly' as any).mockReturnValue(
+                undefined as any,
+              );
 
               await meeting.scheduleDirectly(undefined, {
                 isAlertSuccess: false,
@@ -240,9 +241,9 @@ export class TestToasts3 extends Step {
             UseFakeTimers,
             (async (_, { app }) => {
               const meeting = app.container.got(Meeting)!;
-              jest
-                .spyOn(meeting, '_scheduleDirectly' as any)
-                .mockReturnValue(undefined as any);
+              vi.spyOn(meeting, '_scheduleDirectly' as any).mockReturnValue(
+                undefined as any,
+              );
 
               await meeting.scheduleDirectly(undefined, {
                 isAlertSuccess: true,
@@ -266,7 +267,7 @@ export class TestToasts3 extends Step {
             UseFakeTimers,
             (async (_, { app }) => {
               const meeting = app.container.got(Meeting)!;
-              jest.mocked(meeting['_scheduleDirectly']).mockRestore();
+              vi.mocked(meeting['_scheduleDirectly']).mockRestore();
 
               await meeting.scheduleDirectly(undefined, {
                 isAlertSuccess: false,
@@ -288,13 +289,13 @@ export class TestToasts3 extends Step {
             UseFakeTimers,
             (async (_, { app }) => {
               const meeting = app.container.got(Meeting)!;
-              jest
-                .spyOn(meeting, '_isUpdating' as any)
-                .mockReturnValue(undefined as any);
+              vi.spyOn(meeting, '_isUpdating' as any).mockReturnValue(
+                undefined as any,
+              );
 
-              jest
-                .spyOn(meeting, '_updateMeeting' as any)
-                .mockReturnValue(undefined as any);
+              vi.spyOn(meeting, '_updateMeeting' as any).mockReturnValue(
+                undefined as any,
+              );
 
               await meeting.updateMeeting('', null as any, {
                 isAlertSuccess: true,
@@ -317,9 +318,9 @@ export class TestToasts3 extends Step {
             UseFakeTimers,
             (async (_, { app }) => {
               const meeting = app.container.got(Meeting)!;
-              jest
-                .spyOn(meeting, '_isUpdating' as any)
-                .mockReturnValue(undefined as any);
+              vi.spyOn(meeting, '_isUpdating' as any).mockReturnValue(
+                undefined as any,
+              );
 
               await meeting.updateMeeting('', null as any, {
                 isAlertSuccess: false,
@@ -351,11 +352,12 @@ export class TestToasts4 extends Step {
           action={[
             (async (_, { app }) => {
               const messageStore = app.container.got(MessageStore)!;
-              jest
-                .spyOn(messageStore, 'sendDeleteConversation')
-                .mockImplementation(() => {
-                  throw new Error('');
-                });
+              vi.spyOn(
+                messageStore,
+                'sendDeleteConversation',
+              ).mockImplementation(() => {
+                throw new Error('');
+              });
               (messageStore as any)._availabilityMonitor = null;
 
               await messageStore.deleteConversation('');

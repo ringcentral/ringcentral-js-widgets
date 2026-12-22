@@ -1,7 +1,8 @@
 import { render } from '@ringcentral-integration/test-utils';
-import '@testing-library/jest-dom';
 import { fireEvent } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
 import React from 'react';
+import { vi } from 'vitest';
 
 import ActiveCallItem from '../../components/ActiveCallItem';
 
@@ -22,7 +23,7 @@ const getProps = (overrides: any = {}) => ({
   areaCode: '',
   countryCode: 'US',
   currentLocale: 'en-US',
-  formatPhone: jest.fn((phoneNumber: string) => phoneNumber),
+  formatPhone: vi.fn((phoneNumber: string) => phoneNumber),
   ...overrides,
 });
 
@@ -39,7 +40,7 @@ describe('ActiveCallItem', () => {
   });
 
   it('falls back to the callee extension number for outbound click-to-sms', () => {
-    const onClickToSms = jest.fn();
+    const onClickToSms = vi.fn();
     const props = getProps({
       call: getCall({
         to: { extensionNumber: '101', name: 'Bob' },
@@ -59,7 +60,7 @@ describe('ActiveCallItem', () => {
   });
 
   it('falls back to the caller extension number for own number display', () => {
-    const formatPhone = jest.fn((phoneNumber: string) => phoneNumber);
+    const formatPhone = vi.fn((phoneNumber: string) => phoneNumber);
     const props = getProps({
       call: getCall({
         from: { extensionNumber: '202', name: 'Me' },

@@ -266,11 +266,14 @@ export class AddressBook
       if (rawContact.email3) {
         contact.emails.push(rawContact.email3);
       }
-      forEach((key) => {
-        if (/Phone|Fax/.test(key) && typeof contact[key] === 'string') {
-          addPhoneToContact(contact, contact[key] as string, key);
-        }
-      }, Object.keys(contact) as (keyof typeof contact)[]);
+      forEach(
+        (key) => {
+          if (/Phone|Fax/.test(key) && typeof contact[key] === 'string') {
+            addPhoneToContact(contact, contact[key] as string, key);
+          }
+        },
+        Object.keys(contact) as (keyof typeof contact)[],
+      );
       return contact;
     }, this.data?.records ?? []);
   }

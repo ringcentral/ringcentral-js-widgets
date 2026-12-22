@@ -1,5 +1,6 @@
 import { StepFunction, userEvent } from '@ringcentral-integration/test-utils';
 import { screen, within } from '@testing-library/react';
+import { vi } from 'vitest';
 
 export const SetVolumeSlider: StepFunction<{
   value: string;
@@ -12,7 +13,7 @@ export const SetVolumeSlider: StepFunction<{
 
   expect(volumeSlider).toBeInTheDocument();
 
-  sliderRoot.getBoundingClientRect = jest.fn(() => {
+  sliderRoot.getBoundingClientRect = vi.fn(() => {
     const rect = {
       width: 100,
       height: 10,

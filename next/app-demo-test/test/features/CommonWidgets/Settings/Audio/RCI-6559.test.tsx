@@ -72,14 +72,12 @@ export class NoPermissionAlert extends Step {
                 ...brand.brandConfig,
                 name: this.example.brandName,
               });
-              window.navigator.mediaDevices.getUserMedia = jest
+              window.navigator.mediaDevices.getUserMedia = vi
                 .fn()
                 .mockRejectedValue('permission reject');
             }) as StepFunction,
             (() => {
-              jest
-                .mocked(window.navigator.mediaDevices.getUserMedia)
-                .mockClear();
+              vi.mocked(window.navigator.mediaDevices.getUserMedia).mockClear();
             }) as StepFunction,
             this.example.Entry,
           ]}
@@ -98,9 +96,7 @@ export class NoPermissionAlert extends Step {
           desc="Click 'Check permissions'"
           action={[
             (() => {
-              jest
-                .mocked(window.navigator.mediaDevices.getUserMedia)
-                .mockClear();
+              vi.mocked(window.navigator.mediaDevices.getUserMedia).mockClear();
             }) as StepFunction,
             <ClickItemByDataSign dataSign="checkPermissionAction" />,
           ]}
@@ -124,7 +120,8 @@ export class NoPermissionAlert extends Step {
                 ),
               );
               if (targetToast) {
-                const dismissButton = within(targetToast).getByTestId('dismiss');
+                const dismissButton =
+                  within(targetToast).getByTestId('dismiss');
                 userEvent.click(dismissButton);
               }
             }) as StepFunction,

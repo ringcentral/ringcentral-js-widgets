@@ -46,14 +46,14 @@ export class RCI7238Base extends Step {
 
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
-              jest
-                .spyOn(activeCallControl, 'checkIfConferenceCall')
-                .mockImplementation(async () => {
-                  console.log('mocked call for is conference call');
-                  return true;
-                });
-              jest
-                .spyOn(activeCallControl, 'enableLeaveConferenceAsHost', 'get')
+              vi.spyOn(
+                activeCallControl,
+                'checkIfConferenceCall',
+              ).mockImplementation(async () => {
+                console.log('mocked call for is conference call');
+                return true;
+              });
+              vi.spyOn(activeCallControl, 'enableLeaveConferenceAsHost', 'get')
                 .mockImplementationOnce(() => {
                   console.log('First call - returning true');
                   return true; // First call will return true

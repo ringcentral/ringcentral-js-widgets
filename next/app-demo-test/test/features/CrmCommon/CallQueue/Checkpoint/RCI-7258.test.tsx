@@ -12,7 +12,6 @@
 	| No one answer call, caller end the callOronly 1 queue member and the called is not answered |Missed Inbound call |On user A and user B side,Not display the copy. |
 
  */
-import { Webphone } from '@ringcentral-integration/micro-phone/src/app/services';
 import { whenStateChange } from '@ringcentral-integration/next-core/test';
 import {
   p2,
@@ -102,7 +101,7 @@ export class RCI7258Base extends Step {
             CustomMakeCallFunction,
 
             (async (_, context) => {
-              const webphone = context.app.container.got(Webphone)!;
+              const webphone = context.app.container.got('Webphone')!;
               const sessions = webphone.sessions;
               await webphone.updateSessionsState([
                 {

@@ -31,11 +31,11 @@ import React from 'react';
 
 import { CPRClientView } from '../../views/CPRClientView';
 
+import i18n from './i18n';
 import type {
   IssuesTrackingViewOptions,
   IssuesTrackingViewProps,
 } from './IssuesTracking.view.interface';
-import i18n from './i18n';
 
 @injectable({
   name: 'IssuesTrackingView',

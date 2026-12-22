@@ -218,6 +218,7 @@ export const ActiveCallsPanel: React.FC<ActiveCallsPanelProps> = ({
             primary={
               <span className="text-neutral-base" data-sign="status">
                 {t(
+                  // eslint-disable-next-line no-nested-ternary
                   ringing
                     ? 'incomingCall'
                     : holding

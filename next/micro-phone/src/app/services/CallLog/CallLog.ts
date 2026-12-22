@@ -36,7 +36,16 @@ import {
   userStorage,
 } from '@ringcentral-integration/next-core';
 import { sleep } from '@ringcentral-integration/utils';
-import { delay, EMPTY, filter, switchMap, tap } from 'rxjs';
+import {
+  delay,
+  EMPTY,
+  filter,
+  map,
+  merge,
+  mergeMap,
+  switchMap,
+  tap,
+} from 'rxjs';
 
 import { CallMonitor } from '../CallMonitor';
 
@@ -348,22 +357,41 @@ export class CallLog extends RcModule {
         ),
       );
 
-    this.readyState$
-      .pipe(
-        switchMap(() => (this.ready ? hasReadExtensionCallLog$ : EMPTY)),
-        switchMap((hasReadExtensionCallLog) =>
-          hasReadExtensionCallLog ? haveNewCallEnded$ : EMPTY,
-        ),
-        delay(SYNC_DELAY),
+    const sync$ = merge(
+      haveNewCallEnded$.pipe(
         tap(() => {
           this.logger.log(
             'have new active call ended, wait 30s for sync again',
           );
         }),
-        switchMap(() => this.sync()),
+        delay(SYNC_DELAY),
+        map(() => 'new call end'),
+      ),
+      // Presence events missed while the socket was down are not replayed.
+      // Sync once the subscription is recreated so those records are fetched.
+      this._subscription.subscriptionRecovered$.pipe(
         tap(() => {
-          this.logger.log('active call ended sync done');
+          this.logger.log('subscription recovered, sync call log');
         }),
+        map(() => 'subscription recovered'),
+      ),
+    ).pipe(
+      // use mergeMap to ensure that multiple sync operations can run concurrently
+      mergeMap(async (reason) => {
+        this.logger.log(`sync triggered due to: ${reason}`);
+
+        await this.sync();
+
+        this.logger.log(`active call ended sync done due to: ${reason}`);
+      }),
+    );
+
+    this.readyState$
+      .pipe(
+        switchMap(() => (this.ready ? hasReadExtensionCallLog$ : EMPTY)),
+        switchMap((hasReadExtensionCallLog) =>
+          hasReadExtensionCallLog ? sync$ : EMPTY,
+        ),
         takeUntilAppDestroy,
       )
       .subscribe();
@@ -543,6 +571,7 @@ export class CallLog extends RcModule {
 
   @delegate('server')
   async _iSync() {
+    this.logger.log('isync start');
     const ownerId = this._auth.ownerId;
     try {
       const data: CallLogSyncData = (await this._client
@@ -557,11 +586,16 @@ export class CallLog extends RcModule {
           showDeleted: this._enableDeleted,
         })) as any;
       if (ownerId !== this._auth.ownerId) throw Error('request aborted');
+      const result = processData(data);
+      this.logger.log('isync end', {
+        count: result.records.length,
+      });
       this.syncSuccess({
-        ...processData(data),
+        ...result,
         daySpan: this._daySpan,
       });
-    } catch (error: any /** TODO: confirm with instanceof */) {
+    } catch (error: any) {
+      this.logger.error('isync fail', error);
       if (ownerId === this._auth.ownerId) {
         // iSyncError
         await this._handleSyncApiError?.(error);
@@ -572,6 +606,7 @@ export class CallLog extends RcModule {
 
   @delegate('server')
   async _fSync() {
+    this.logger.log('fsync start');
     const ownerId = this._auth.ownerId;
     try {
       const syncParams = this._getSyncParams();
@@ -581,7 +616,7 @@ export class CallLog extends RcModule {
         .callLogSync()
         .list(syncParams)) as any; // TODO: fix type
       if (ownerId !== this._auth.ownerId) throw Error('request aborted');
-      let supplementRecords: any;
+      let supplementRecords: Awaited<ReturnType<typeof this._fetch>> = [];
       const { records, timestamp, syncToken } = processData(data);
 
       if (records.length >= this._recordCount) {
@@ -599,14 +634,20 @@ export class CallLog extends RcModule {
         this.resetData();
       }
 
+      this.logger.log('fsync end', {
+        count: records.length,
+        supplementRecords: supplementRecords?.length ?? 0,
+      });
+
       this.syncSuccess({
         records,
-        supplementRecords,
+        supplementRecords: supplementRecords as any,
         timestamp,
         syncToken,
         daySpan: this._daySpan,
       });
-    } catch (error: any /** TODO: confirm with instanceof */) {
+    } catch (error: any) {
+      this.logger.error('fsync fail', error);
       if (ownerId === this._auth.ownerId) {
         // fSyncError
         await this._handleSyncApiError?.(error);
@@ -646,6 +687,7 @@ export class CallLog extends RcModule {
         this._startPolling();
       }
     } catch (error) {
+      this.logger.error('sync fail', error);
       if (ownerId === this._auth.ownerId) {
         if (this._polling) {
           this._startPolling(this.timeToRetry);
@@ -699,11 +741,14 @@ export class CallLog extends RcModule {
 
   _startPolling(t = this.timestamp! + this.pollingInterval + 10 - Date.now()) {
     this._clearTimeout();
+    this.logger.log('start polling with interval', t);
     this._timeoutId = setTimeout(() => {
       this._timeoutId = null;
       if (!this.timestamp || Date.now() - this.timestamp > this.ttl) {
+        this.logger.log('polling interval exceeded, fetching data');
         this.fetchData();
       } else {
+        this.logger.log('polling interval not exceeded, continuing polling');
         this._startPolling();
       }
     }, t);
@@ -711,9 +756,11 @@ export class CallLog extends RcModule {
 
   _retry(t = this.timeToRetry) {
     this._clearTimeout();
+    this.logger.log('retrying with interval', t);
     this._timeoutId = setTimeout(() => {
       this._timeoutId = null;
       if (!this.timestamp || Date.now() - this.timestamp > this.ttl) {
+        this.logger.log('retry interval exceeded, fetching data');
         this.fetchData();
       }
     }, t);

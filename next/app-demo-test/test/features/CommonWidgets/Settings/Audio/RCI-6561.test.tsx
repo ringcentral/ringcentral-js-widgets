@@ -9,10 +9,7 @@
  * Entry point(/s):
  * Go to Settings > Audio >Output
  */
-import {
-  AudioSettings,
-  Webphone,
-} from '@ringcentral-integration/micro-phone/src/app/services';
+import { AudioSettings } from '@ringcentral-integration/micro-phone/src/app/services';
 import {
   p2,
   it,
@@ -115,7 +112,7 @@ export class RingtoneVolume extends Step {
           action={[
             <CheckVolumeSlider value="100" dataSign="ringtoneVolume" />,
             ((_, { app }) => {
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
               const audioSettings = app.container.got(AudioSettings)!;
               expect(webphone._webphone?.userAgent.audioHelper._deviceId).toBe(
                 '',

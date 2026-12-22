@@ -1,6 +1,7 @@
 import { logger } from '@ringcentral-integration/next-core';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
+import { vi } from 'vitest';
 
 import {
   getDstEndDate,
@@ -13,17 +14,17 @@ dayjs.extend(utc);
 
 describe('StaticTimezoneService utils', () => {
   beforeEach(() => {
-    jest.spyOn(logger, 'error').mockImplementation();
+    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
   });
 
   afterEach(() => {
-    jest.useRealTimers();
-    jest.restoreAllMocks();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   describe('parseDstDescription', () => {
     it('uses the current year when year is omitted', () => {
-      jest.useFakeTimers().setSystemTime(new Date('2026-05-20T12:00:00Z'));
+      vi.useFakeTimers().setSystemTime(new Date('2026-05-20T12:00:00Z'));
 
       expect(
         parseDstDescription('2nd Sunday of March').format('YYYY-MM-DD'),
@@ -95,7 +96,7 @@ describe('StaticTimezoneService utils', () => {
 
   describe('getDstStartDate', () => {
     it('uses the current year when year is omitted', () => {
-      jest.useFakeTimers().setSystemTime(new Date('2026-05-20T12:00:00Z'));
+      vi.useFakeTimers().setSystemTime(new Date('2026-05-20T12:00:00Z'));
 
       expect(getDstStartDate('2nd Sunday of March').format('YYYY-MM-DD')).toBe(
         '2026-03-08',
@@ -111,7 +112,7 @@ describe('StaticTimezoneService utils', () => {
 
   describe('getDstEndDate', () => {
     it('uses the current year when year is omitted', () => {
-      jest.useFakeTimers().setSystemTime(new Date('2026-05-20T12:00:00Z'));
+      vi.useFakeTimers().setSystemTime(new Date('2026-05-20T12:00:00Z'));
 
       expect(getDstEndDate('1st Sunday of November').format('YYYY-MM-DD')).toBe(
         '2026-11-01',

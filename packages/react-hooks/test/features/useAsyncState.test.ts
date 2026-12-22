@@ -1,12 +1,13 @@
 import { useDebounce } from '@ringcentral/spring-ui';
 import { renderHook, act } from '@testing-library/react';
 import { useState } from 'react';
+import { vi, type Mock } from 'vitest';
 
 import { useAsyncState } from '../../src/useAsyncState';
 
-jest.mock('@ringcentral/spring-ui', () => ({
-  ...jest.requireActual('@ringcentral/spring-ui'),
-  useDebounce: jest.fn(),
+vi.mock('@ringcentral/spring-ui', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@ringcentral/spring-ui')>()),
+  useDebounce: vi.fn(),
 }));
 
 const flushDebouncedUpdate = async () => {
@@ -16,23 +17,23 @@ const flushDebouncedUpdate = async () => {
 };
 
 describe('useAsyncState', () => {
-  let debounceMock: jest.Mock;
-  let cancelMock: jest.Mock;
+  let debounceMock: Mock;
+  let cancelMock: Mock;
 
   beforeEach(() => {
-    cancelMock = jest.fn();
+    cancelMock = vi.fn();
 
     const instance = (fn: any) => {
-      debounceMock = jest.fn(() => Promise.resolve().then(fn));
+      debounceMock = vi.fn(() => Promise.resolve().then(fn));
       (debounceMock as any).cancel = cancelMock;
       return debounceMock;
     };
 
-    jest.mocked(useDebounce).mockImplementation(instance as any);
+    vi.mocked(useDebounce).mockImplementation(instance as any);
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('should initialize state with inputValue', () => {
@@ -91,7 +92,7 @@ describe('useAsyncState', () => {
   });
 
   it('should call asyncOnChange when updateState is called', () => {
-    const asyncOnChange = jest.fn();
+    const asyncOnChange = vi.fn();
     const { result } = renderHook(() =>
       useAsyncState('initial', asyncOnChange),
     );

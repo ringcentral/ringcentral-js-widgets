@@ -23,9 +23,11 @@
     "gulp": "gulp --require @ringcentral-integration/babel-settings/lib/register.js",
     "release": "yarn gulp release",
     "test": "yarn run-test",
+    "ut": "yarn test --test-scope=ut",
+    "it": "yarn test --test-scope=it",
     "build:schema": "typescript-json-schema src/getProjectConfig.ts ProjectConfigFileSchema -o src/projectConfigSchema.json --ignoreErrors",
     "buildIndex18n": "ts-node ./scripts/pack-inline.ts",
-    "update-snapshot": "yarn test --testMatch='**/*.snapshot.*.(ts|tsx|js)' -u"
+    "update-snapshot": "yarn test .snapshot. -u"
   },
   "dependencies": {
     "@ringcentral-integration/next-core": "*",

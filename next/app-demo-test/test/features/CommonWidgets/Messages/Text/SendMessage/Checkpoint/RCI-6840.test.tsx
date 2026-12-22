@@ -170,9 +170,7 @@ export class SendEmoji extends Step {
           />,
           this.CommonLogin,
           this.example.Entry,
-          ((_, { app }) => {
-
-          }) as StepFunction,
+          ((_, { app }) => {}) as StepFunction,
         ]}
       >
         <When

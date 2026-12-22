@@ -10,7 +10,7 @@
  * Go to Settings > Audio >Output
  */
 // need to import before the VolumeInspector
-// eslint-disable-next-line prettier/prettier
+// oxfmt-ignore
 import '../../../../steps/Mock/MockCreateAudioElement';
 import { VolumeInspector } from '@ringcentral-integration/micro-phone/src/app/services';
 import { whenStateOrTimerChange } from '@ringcentral-integration/next-core/test';
@@ -26,6 +26,7 @@ import {
   common,
   StepFunction,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { DEFAULT_DEVICES } from '../../../../__mock__/mockAudioDevices';
 import { SetVolumeSlider } from '../../../../steps/AudioSettings';
@@ -34,7 +35,7 @@ import {
   SelectOptionFromDropDown,
 } from '../../../../steps/Common';
 import { CommonLogin } from '../../../../steps/CommonLogin';
-// eslint-disable-next-line prettier/prettier
+// oxfmt-ignore
 import { CreateMock, MockSampleAudioFile } from '../../../../steps/Mock';
 import { NavigateTo } from '../../../../steps/Router';
 
@@ -61,7 +62,7 @@ export class TestSpeakerVolume extends Step {
         desc="Test speaker volume and device"
         action={[
           () => {
-            URL.createObjectURL = jest.fn().mockReturnValue(this.audioUrl);
+            URL.createObjectURL = vi.fn().mockReturnValue(this.audioUrl);
           },
           CreateMock,
           MockSampleAudioFile,
@@ -75,8 +76,8 @@ export class TestSpeakerVolume extends Step {
             <SetVolumeSlider value="10" containerDataSign="speakerVolume" />,
             (_: any, { app }: any) => {
               const volumeInspector = app.container.got(VolumeInspector)!;
-              jest.spyOn(volumeInspector, 'startPlayback');
-              volumeInspector.outputEl.setSinkId = jest.fn();
+              vi.spyOn(volumeInspector, 'startPlayback');
+              volumeInspector.outputEl.setSinkId = vi.fn();
             },
             <ClickItemByDataSign dataSign="test-speaker-button" />,
           ]}

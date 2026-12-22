@@ -9,6 +9,7 @@ import {
   When,
 } from '@ringcentral-integration/test-utils';
 import { sleep } from '@ringcentral-integration/utils';
+import { vi } from 'vitest';
 
 import {
   debounce,
@@ -26,7 +27,7 @@ export class DebounceBasic extends Step {
         <Given
           desc="Basic debounce setup"
           action={(_: any, context: any) => {
-            context.fn = jest.fn();
+            context.fn = vi.fn();
             context.threshold = DEFAULT_THRESHOLD;
             context.debounced = debounce({ fn: context.fn });
           }}
@@ -78,7 +79,7 @@ export class DebounceThis extends Step {
         <Given
           desc="Basic debounce setup"
           action={(_: any, context: any) => {
-            context.fn = jest.fn();
+            context.fn = vi.fn();
             context.threshold = 100;
             context.debounced = debounce({
               fn: context.fn,
@@ -132,7 +133,7 @@ export class DebounceArgs extends Step {
         <Given
           desc="Basic debounce setup"
           action={(_: any, context: any) => {
-            context.fn = jest.fn();
+            context.fn = vi.fn();
             context.threshold = 100;
             context.debounced = debounce({
               fn: context.fn,
@@ -186,7 +187,7 @@ export class DebounceReturnValue extends Step {
         <Given
           desc="Debounced simple identify function"
           action={(_: any, context: any) => {
-            context.fn = jest.fn((value) => value);
+            context.fn = vi.fn((value) => value);
             context.threshold = 100;
             context.debounced = debounce({
               fn: context.fn,
@@ -228,7 +229,7 @@ export class DebounceLeading extends Step {
         <Given
           desc="Basic debounce setup with leading=true"
           action={(_: any, context: any) => {
-            context.fn = jest.fn();
+            context.fn = vi.fn();
             context.threshold = 100;
             context.debounced = debounce({
               fn: context.fn,
@@ -280,7 +281,7 @@ export class DebounceLeadingWithoutTrailing extends Step {
         <Given
           desc="Basic debounce setup with leading=true, trailing = false"
           action={(_: any, context: any) => {
-            context.fn = jest.fn();
+            context.fn = vi.fn();
             context.threshold = 100;
             context.debounced = debounce({
               fn: context.fn,
@@ -340,7 +341,7 @@ export class DebounceNoLeadingNorTrailing extends Step {
         <Given
           desc="Basic debounce setup with leading=false and trailing = false"
           action={(_: any, context: any) => {
-            context.fn = jest.fn();
+            context.fn = vi.fn();
             context.threshold = 100;
             context.debounced = debounce({
               fn: context.fn,
@@ -395,7 +396,7 @@ export class DebounceMaxThreshold extends Step {
         <Given
           desc="Basic debounce setup with maxThreshold"
           action={(_: any, context: any) => {
-            context.fn = jest.fn();
+            context.fn = vi.fn();
             context.threshold = 100;
             context.maxThreshold = 200;
             context.debounced = debounce({
@@ -456,7 +457,7 @@ export class DebounceCancel extends Step {
         <Given
           desc="Basic debounce setup"
           action={(_: any, context: any) => {
-            context.fn = jest.fn();
+            context.fn = vi.fn();
             context.threshold = 100;
             context.debounced = debounce({
               fn: context.fn,
@@ -498,7 +499,7 @@ export class DebounceFlush extends Step {
         <Given
           desc="Basic debounce setup"
           action={(_: any, context: any) => {
-            context.fn = jest.fn();
+            context.fn = vi.fn();
             context.threshold = 100;
             context.debounced = debounce({
               fn: context.fn,
@@ -540,7 +541,7 @@ export class ThrottleBasic extends Step {
         <Given
           desc="Basic debounce setup"
           action={(_: any, context: any) => {
-            context.fn = jest.fn();
+            context.fn = vi.fn();
             context.threshold = 100;
             context.throttled = throttle({
               fn: context.fn,
@@ -606,7 +607,7 @@ export class PromisedDebounceBasic extends Step {
         <Given
           desc="Basic debounce setup"
           action={(_: any, context: any) => {
-            context.fn = jest.fn();
+            context.fn = vi.fn();
             context.threshold = DEFAULT_THRESHOLD;
             context.debounced = promisedDebounce({ fn: context.fn });
           }}
@@ -658,7 +659,7 @@ export class PromisedDebouncePromise extends Step {
         <Given
           desc="Basic debounce setup"
           action={(_: any, context: any) => {
-            context.fn = jest.fn();
+            context.fn = vi.fn();
             context.threshold = DEFAULT_THRESHOLD;
             context.debounced = promisedDebounce({ fn: context.fn });
           }}
@@ -711,7 +712,7 @@ export class PromisedDebounceCancel extends Step {
         <Given
           desc="Basic debounce setup"
           action={(_: any, context: any) => {
-            context.fn = jest.fn();
+            context.fn = vi.fn();
             context.threshold = 100;
             context.debounced = promisedDebounce({
               fn: context.fn,
@@ -723,7 +724,7 @@ export class PromisedDebounceCancel extends Step {
           desc="debounced is invoked, and a function is bound to the promise"
           action={(_: any, context: any) => {
             context.promise = context.debounced();
-            context.thenFn = jest.fn();
+            context.thenFn = vi.fn();
             context.promise.then(
               () => {},
               (...args: any) => context.thenFn(...args),
@@ -767,7 +768,7 @@ export class PromisedDebounceFlush extends Step {
         <Given
           desc="Basic debounce setup"
           action={(_: any, context: any) => {
-            context.fn = jest.fn();
+            context.fn = vi.fn();
             context.threshold = 100;
             context.debounced = promisedDebounce({
               fn: context.fn,
@@ -779,7 +780,7 @@ export class PromisedDebounceFlush extends Step {
           desc="debounced is invoked, and a function is bound to the promise"
           action={(_: any, context: any) => {
             context.promise = context.debounced();
-            context.thenFn = jest.fn();
+            context.thenFn = vi.fn();
             context.promise.then((...args: any) => context.thenFn(...args));
           }}
         />

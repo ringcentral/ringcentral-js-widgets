@@ -1,12 +1,12 @@
 /* eslint-disable */
 export default {
   sunday: 'dom.',
-  monday: 'Lu.',
-  tuesday: 'Ma.',
-  wednesday: 'Mi.',
-  thursday: 'Ju.',
-  friday: 'Vi.',
-  saturday: 'Sá.',
+  monday: 'lun.',
+  tuesday: 'mar.',
+  wednesday: 'mié.',
+  thursday: 'jue.',
+  friday: 'vie.',
+  saturday: 'sáb.',
   today: 'Hoy',
 } as const;
 

@@ -1,6 +1,16 @@
 import { referencePopperMiddlewares } from './ReferencePopper';
 
 describe('referencePopperMiddlewares', () => {
+  const createStyle = () => {
+    const style = {} as Record<string, string> & {
+      setProperty: (property: string, value: string) => void;
+    };
+    style.setProperty = (property, value) => {
+      style[property] = value;
+    };
+    return style;
+  };
+
   const getSizeApply = () => {
     const sizeMiddleware = referencePopperMiddlewares.find(
       (middleware) => middleware.name === 'size',
@@ -13,7 +23,7 @@ describe('referencePopperMiddlewares', () => {
   };
 
   it('limits the popper size when space is available', () => {
-    const floating = { style: {} as Record<string, string> };
+    const floating = { style: createStyle() };
 
     getSizeApply()({
       availableWidth: 320,
@@ -21,12 +31,14 @@ describe('referencePopperMiddlewares', () => {
       elements: { floating },
     });
 
-    expect(floating.style.maxWidth).toBe('320px');
-    expect(floating.style.maxHeight).toBe('240px');
+    expect(floating.style['--max-width']).toBe('320px');
+    expect(floating.style['--max-height']).toBe('240px');
+    expect(floating.style.maxWidth).toBe('var(--max-width)');
+    expect(floating.style.maxHeight).toBe('var(--max-height)');
   });
 
   it('keeps the popper uncollapsed when jsdom reports zero space', () => {
-    const floating = { style: {} as Record<string, string> };
+    const floating = { style: createStyle() };
 
     getSizeApply()({
       availableWidth: 0,

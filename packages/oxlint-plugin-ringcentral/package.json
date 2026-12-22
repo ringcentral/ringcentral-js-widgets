@@ -1,0 +1,8 @@
+{
+  "name": "oxlint-plugin-ringcentral",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Repository-specific Oxlint-compatible rules",
+  "main": "index.js",
+  "dependencies": {}
+}

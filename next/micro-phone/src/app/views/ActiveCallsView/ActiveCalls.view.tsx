@@ -42,8 +42,8 @@ import {
   CallMonitor,
   isHolding,
   SwitchCallActiveCallParams,
-  Webphone,
 } from '../../services';
+import type { WebphoneLike } from '../../services/Webphone';
 import { isOnHold } from '../../services/Webphone/webphoneHelper';
 import { MergeCallConfirmView } from '../MergeCallConfirmView';
 import { SwitchCallConfirmView } from '../SwitchCallConfirmView';
@@ -79,7 +79,7 @@ export class ActiveCallsView extends RcViewModule {
     protected _extensionInfo: ExtensionInfo,
     protected _portManager: PortManager,
     protected _modalView: ModalView,
-    @optional() protected _webphone?: Webphone,
+    @optional('Webphone') protected _webphone?: WebphoneLike,
     @optional() protected _callLogger?: CallLogger,
     @optional() protected _composeText?: ComposeText,
     @optional() protected _mergeCallConfirmView?: MergeCallConfirmView,

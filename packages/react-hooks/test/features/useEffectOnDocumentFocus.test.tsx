@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React, { useState } from 'react';
+import { vi } from 'vitest';
 
 import { useEffectOnDocumentFocus } from '../../src';
 
@@ -36,11 +37,11 @@ const TestComponent = ({ onFocus }: any) => {
 
 describe('useEffectOnDocumentFocus', () => {
   it('should call effect when document is focused and deps change', async () => {
-    const onFocusMock = jest.fn();
+    const onFocusMock = vi.fn();
 
     // Simulate document focus
     Object.defineProperty(document, 'hasFocus', {
-      value: jest.fn(() => true),
+      value: vi.fn(() => true),
       writable: true,
     });
 
@@ -60,7 +61,7 @@ describe('useEffectOnDocumentFocus', () => {
 
     // Simulate document focus
     Object.defineProperty(document, 'hasFocus', {
-      value: jest.fn(() => false),
+      value: vi.fn(() => false),
       writable: true,
     });
 
@@ -71,11 +72,11 @@ describe('useEffectOnDocumentFocus', () => {
   });
 
   it('should not call effect when document is not focused', () => {
-    const onFocusMock = jest.fn();
+    const onFocusMock = vi.fn();
 
     // Simulate document not focused
     Object.defineProperty(document, 'hasFocus', {
-      value: jest.fn(() => false),
+      value: vi.fn(() => false),
       writable: true,
     });
 

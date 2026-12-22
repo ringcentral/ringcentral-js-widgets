@@ -145,6 +145,17 @@ const isObjectLike = (value: unknown) =>
 const isPlainContainer = (value: unknown) =>
   isObjectLike(value) && !(value instanceof Error) && !(value instanceof Date);
 
+// A RingCentral extension record (e.g. the GET /account/~/extension/~ response
+// body) is a PII context even when it is not nested under an `extension` key,
+// so its top-level `name` and `id` are redacted like a nested extension's.
+const isExtensionRecord = (data: Record<string, unknown>) => {
+  try {
+    return 'extensionNumber' in data && isObjectLike(data.contact);
+  } catch {
+    return false;
+  }
+};
+
 const isPolicyPath = (
   paths: readonly (readonly string[])[] | undefined,
   path: readonly string[],
@@ -740,6 +751,10 @@ function sanitizeObject(
 
   context.seen.add(data);
 
+  const objectScope =
+    !scope.piiContainer && !scope.diagnostic && isExtensionRecord(data)
+      ? { ...scope, piiContainer: true }
+      : scope;
   const result = Object.create(null) as Record<string, unknown>;
 
   Object.keys(data).forEach((key) => {
@@ -749,13 +764,13 @@ function sanitizeObject(
       const value = data[key];
 
       sanitizedValue = isTrackEventLabelKey(parentKey, key)
-        ? sanitizeData(value, context, currentDepth + 1, key, scope)
+        ? sanitizeData(value, context, currentDepth + 1, key, objectScope)
         : sanitizeFieldValue({
             key,
             value,
             context,
             currentDepth,
-            scope,
+            scope: objectScope,
           });
     } catch {
       sanitizedValue = UNAVAILABLE_MARKER_V2;

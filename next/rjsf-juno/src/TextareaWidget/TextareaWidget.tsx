@@ -22,9 +22,16 @@ export default function TextareaWidget<
     registry,
     options,
   );
-  
+
   if (typeof options.rows === 'string' || typeof options.rows === 'number') {
-    return <BaseInputTemplate {...props} rows={options.rows} multiline clearBtn={false} />;
+    return (
+      <BaseInputTemplate
+        {...props}
+        rows={options.rows}
+        multiline
+        clearBtn={false}
+      />
+    );
   }
 
   return <BaseInputTemplate {...props} multiline clearBtn={false} />;

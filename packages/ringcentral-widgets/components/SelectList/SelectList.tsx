@@ -7,8 +7,8 @@ import React, { useEffect, useState } from 'react';
 import { SelectListBasic, type SelectListBasicProps } from '../SelectListBasic';
 
 import { ListView, type ListViewProps } from './ListView';
-import { WithScrollCheck } from './WithScrollCheck';
 import styles from './styles.scss';
+import { WithScrollCheck } from './WithScrollCheck';
 
 export const SelectListBasicWithScrollCheck: FunctionComponent<SelectListBasicProps> =
   WithScrollCheck(SelectListBasic);
@@ -166,13 +166,11 @@ SelectList.defaultProps = {
   associatedTitle: '',
   field: '',
   value: {},
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'Element | u... Remove this comment to see the full error message
-  rightIcon: null,
+  rightIcon: undefined,
   onChange() {},
   startAdornment() {},
   onSelectViewVisible() {},
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  backHeaderClassName: null,
+  backHeaderClassName: undefined,
   contactSearch: undefined,
   appName: undefined,
   showFoundFromServer: false,

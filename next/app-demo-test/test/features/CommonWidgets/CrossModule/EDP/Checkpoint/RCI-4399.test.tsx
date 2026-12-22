@@ -36,6 +36,7 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import {
   CheckConferenceCallControlPage,
@@ -131,7 +132,7 @@ export class EDPEnabledAndTransfer extends Step {
               if (CheckIsCRM(appName)) {
                 context.app.container.got(
                   ActiveCallControl,
-                )._rcCallControl.sessions[0].transfer = jest.fn();
+                )._rcCallControl.sessions[0].transfer = vi.fn();
               }
             },
             <TransferCall
@@ -307,7 +308,7 @@ export class EDPEnabledAndForward extends Step {
             ((_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
               if (CheckIsCRM(appName)) {
-                activeCallControl._webphone.forward = jest.fn();
+                activeCallControl._webphone.forward = vi.fn();
               }
             }) as StepFunction,
             () => {

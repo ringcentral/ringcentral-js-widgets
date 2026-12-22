@@ -17,11 +17,11 @@ import EndIcon from '../../assets/images/End.svg';
 import HoldIcon from '../../assets/images/Hold.svg';
 import HoldAnswerIcon from '../../assets/images/HoldAnswer.svg';
 import IgnoreIcon from '../../assets/images/Ignore.svg';
+import SwitchImage from '../../assets/images/img_call_switch.svg';
 import MergeIntoConferenceIcon from '../../assets/images/MergeIntoConferenceIcon.svg';
 import SwitchIcon from '../../assets/images/Switch.svg';
 import TransferIcon from '../../assets/images/Transfer.svg';
 import VoicemailIcon from '../../assets/images/Voicemail.svg';
-import SwitchImage from '../../assets/images/img_call_switch.svg';
 import i18n, { t } from '../ActiveCallItem/i18n';
 import CallIcon from '../CallIcon';
 import CircleButton from '../CircleButton';
@@ -57,6 +57,55 @@ export const ModalContent: FunctionComponent<ModalContentProps> = ({
   );
 };
 
+const getHoldButton = ({
+  currentLocale,
+  session,
+  webphoneResume,
+  webphoneHold,
+  isOnHold,
+  telephonySessionId,
+  disableLinks,
+  isConnecting,
+  showHold,
+}: Pick<
+  WebphoneButtonsProps,
+  | 'currentLocale'
+  | 'webphoneResume'
+  | 'webphoneHold'
+  | 'isOnHold'
+  | 'telephonySessionId'
+  | 'disableLinks'
+  | 'isConnecting'
+  | 'showHold'
+> & { session: NonNullable<WebphoneButtonsProps['session']> }) => {
+  if (!showHold) return;
+  const onHold = isOnHold(session);
+  const title = onHold ? 'unhold' : 'hold';
+  const action = onHold ? webphoneResume : webphoneHold;
+  return (
+    <span
+      title={i18n.getString(title, currentLocale)}
+      className={styles.webphoneButton}
+      data-sign={onHold ? 'unhold' : 'hold'}
+    >
+      <CircleButton
+        className={clsx(styles.holdButton, onHold && styles.active, {
+          [styles.disabled]: disableLinks || isConnecting,
+        })}
+        onClick={(e) => {
+          e.stopPropagation();
+          action(session.id, telephonySessionId);
+        }}
+        iconWidth={260}
+        iconX={120}
+        icon={HoldIcon}
+        disabled={disableLinks || isConnecting}
+        showBorder
+      />
+    </span>
+  );
+};
+
 const WebphoneButtons: FunctionComponent<WebphoneButtonsProps> = ({
   currentLocale,
   session = undefined,
@@ -86,8 +135,11 @@ const WebphoneButtons: FunctionComponent<WebphoneButtonsProps> = ({
   let ignoreBtn;
   let endBtn;
 
-  // @ts-expect-error TS(2345): Argument of type 'WebPhoneSession' is not assignab... Remove this comment to see the full error message
-  if (isInbound(session) && session.callStatus === sessionStatus.connecting) {
+  if (
+    isInbound(session) &&
+    (session.callStatus === sessionStatus.connecting ||
+      session.callStatus === 'connecting')
+  ) {
     showHold = false;
     answerBtn = (
       <span
@@ -192,58 +244,18 @@ const WebphoneButtons: FunctionComponent<WebphoneButtonsProps> = ({
     );
   }
 
-  let holdBtn;
   let mergeBtn;
-
-  if (showHold) {
-    if (isOnHold(session)) {
-      holdBtn = (
-        <span
-          title={i18n.getString('unhold', currentLocale)}
-          className={styles.webphoneButton}
-          data-sign="unhold"
-        >
-          <CircleButton
-            className={clsx(styles.holdButton, styles.active, {
-              [styles.disabled]: disableLinks || isConnecting,
-            })}
-            onClick={(e) => {
-              e.stopPropagation();
-              webphoneResume(session.id, telephonySessionId);
-            }}
-            iconWidth={260}
-            iconX={120}
-            icon={HoldIcon}
-            disabled={disableLinks || isConnecting}
-            showBorder
-          />
-        </span>
-      );
-    } else {
-      holdBtn = (
-        <span
-          title={i18n.getString('hold', currentLocale)}
-          className={styles.webphoneButton}
-          data-sign="hold"
-        >
-          <CircleButton
-            className={clsx(styles.holdButton, {
-              [styles.disabled]: disableLinks || isConnecting,
-            })}
-            onClick={(e) => {
-              e.stopPropagation();
-              webphoneHold(session.id, telephonySessionId);
-            }}
-            iconWidth={260}
-            iconX={120}
-            icon={HoldIcon}
-            disabled={disableLinks || isConnecting}
-            showBorder
-          />
-        </span>
-      );
-    }
-  }
+  const holdBtn = getHoldButton({
+    currentLocale,
+    session,
+    webphoneResume,
+    webphoneHold,
+    isOnHold,
+    telephonySessionId,
+    disableLinks,
+    isConnecting,
+    showHold,
+  });
 
   if (showMergeCall) {
     mergeBtn = (

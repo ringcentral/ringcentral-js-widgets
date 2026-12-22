@@ -1,7 +1,4 @@
-import {
-  act,
-  jestFakeTimersAreEnabled,
-} from '@ringcentral-integration/test-utils';
+import { act } from '@ringcentral-integration/test-utils';
 import { waitUntilTo } from '@ringcentral-integration/utils';
 import type { ThisService } from 'reactant';
 import {
@@ -19,16 +16,31 @@ import {
   switchMap,
   timer,
 } from 'rxjs';
+import { vi } from 'vitest';
 
 import { fromSubscribe, logger } from '../../src';
 
+// Date can be mocked while timeout callbacks still use the real scheduler.
+const hasFakeTimeouts = () =>
+  vi.isFakeTimers() &&
+  Object.prototype.hasOwnProperty.call(setTimeout, 'clock');
+
 type MaybePromise<T> = T | Promise<T>;
+
+let pendingReactFlush: Promise<void> | undefined;
 
 const runCheckAfterReactFlush = async <T>(
   cb: () => MaybePromise<T>,
 ): Promise<T> => {
-  if (!jestFakeTimersAreEnabled()) {
-    await act(() => Promise.resolve());
+  if (!hasFakeTimeouts()) {
+    // State notifications and polling can arrive together. Share their render
+    // flush so React never has overlapping asynchronous act scopes.
+    pendingReactFlush ??= (async () => {
+      await act(() => Promise.resolve());
+    })().finally(() => {
+      pendingReactFlush = undefined;
+    });
+    await pendingReactFlush;
   }
   return cb();
 };
@@ -39,7 +51,7 @@ const runCheckAfterReactFlush = async <T>(
  * wait subscribe emit one value until an timer
  * if timer exceeded, throw timeout error
  *
- * and also support `jest fake timer`, that will run each timer in next tick with fake `100ms` with custom timeout
+ * and also support `Vitest fake timers`, that will run each timer in next tick with fake `100ms` with custom timeout
  *
  * @default timeout 5000ms
  */
@@ -55,22 +67,22 @@ const waitSubscribeSuccess$ = <R, K, T extends Observable<R>>(
 
   const { timeout = 5000 } = options;
 
-  const usingJestFakeTimers = jestFakeTimersAreEnabled();
+  const usingFakeTimers = hasFakeTimeouts();
 
-  const timeout$ = usingJestFakeTimers
+  const timeout$ = usingFakeTimers
     ? defer(async () => {
         const eachPeriod = 100;
         const times = timeout / eachPeriod;
         // eslint-disable-next-line no-console
         console.warn(
-          `waitSubscribeSuccess in fake timer mode will only take ${times} times of jest.advanceTimersByTime with ${eachPeriod}ms each`,
+          `waitSubscribeSuccess in fake timer mode will only take ${times} times of vi.advanceTimersByTime with ${eachPeriod}ms each`,
         );
 
-        // when be in fake timer mode, we should use `jest.advanceTimersByTime` to trigger `setTimeout` callback
+        // when be in fake timer mode, we should use `vi.advanceTimersByTime` to trigger `setTimeout` callback
         // and trigger each with next tick to let async event be executed
         const array = Array.from({ length: times }, (_, index) => {
           return defer(async () => {
-            jest.advanceTimersByTime(eachPeriod);
+            vi.advanceTimersByTime(eachPeriod);
             await act(() => Promise.resolve());
             return 0;
           });
@@ -127,7 +139,7 @@ const waitSubscribeSuccess$ = <R, K, T extends Observable<R>>(
  * wait subscribe emit one value until an timer
  * if timer exceeded, throw timeout error
  *
- * and also support `jest fake timer`, that will run each timer in next tick with fake `100ms` with custom timeout
+ * and also support `Vitest fake timers`, that will run each timer in next tick with fake `100ms` with custom timeout
  *
  * @default timeout 5000ms
  */
@@ -217,6 +229,15 @@ export const whenStateOrTimerChange = async <T>(
 ) => {
   if (process.env.NODE_ENV !== 'test') {
     throw new Error('waitStateChange can only be used in the test environment');
+  }
+
+  // Finish the initial React/async check before arming fallback deadlines.
+  // Otherwise a busy render can time out before the first assertion runs,
+  // leaving waitUntilTo without an error and rejecting with undefined.
+  try {
+    return await runCheckAfterReactFlush(cb);
+  } catch {
+    // Retry failed assertions on state notifications and the polling fallback.
   }
 
   const pollingCheck = waitUntilTo(() => runCheckAfterReactFlush(cb), options);

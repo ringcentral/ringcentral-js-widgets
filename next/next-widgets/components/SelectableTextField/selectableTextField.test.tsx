@@ -1,5 +1,6 @@
 import { render, fireEvent, screen } from '@testing-library/react';
 import React from 'react';
+import { vi } from 'vitest';
 
 import { SelectableTextField } from './SelectableTextField';
 
@@ -11,7 +12,7 @@ describe('SelectableTextField', () => {
   ];
 
   const setup = (props = {}) => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const utils = render(
       <SelectableTextField
         label="Test Label"

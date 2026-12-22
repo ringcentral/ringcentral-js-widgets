@@ -10,8 +10,7 @@ export interface BaseRecipientsInputProps {
 }
 
 export interface BaseRecipientOptionProps
-  extends BaseRecipientsInputProps,
-    Recipient {
+  extends BaseRecipientsInputProps, Recipient {
   splitter: string;
 }
 
@@ -25,8 +24,7 @@ export interface RendererOverrides {
 }
 
 export interface RecipientOptionProps
-  extends BaseRecipientOptionProps,
-    RendererOverrides {
+  extends BaseRecipientOptionProps, RendererOverrides {
   active: boolean;
   onClick: (ev: MouseEvent) => void;
   onHover: (ev: MouseEvent) => void;
@@ -39,8 +37,7 @@ export interface DropdownListHandles {
 }
 
 export interface DropdownListProps
-  extends BaseRecipientsInputProps,
-    RendererOverrides {
+  extends BaseRecipientsInputProps, RendererOverrides {
   className?: string;
   visibility: boolean;
   addToRecipients: (item: Recipient) => void;

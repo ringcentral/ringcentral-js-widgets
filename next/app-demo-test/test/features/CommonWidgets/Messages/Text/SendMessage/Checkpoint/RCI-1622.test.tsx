@@ -37,6 +37,7 @@ import {
   type Context,
   type StepFunction,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { CommonLoginEntry } from '../../../../../../steps/CommonLogin';
 import {
@@ -61,7 +62,7 @@ export const MockAddressBookData: StepFunction<
   Context
 > = ({ mockEntity }, context) => {
   const addressBook = context.app.container.got(AddressBook)!;
-  jest.spyOn(addressBook, 'data', 'get').mockReturnValue({
+  vi.spyOn(addressBook, 'data', 'get').mockReturnValue({
     syncToken: '123',
     records: [
       {

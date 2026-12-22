@@ -1,9 +1,9 @@
 import clsx from 'clsx';
 import React from 'react';
 
-import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import { Header } from '../Header';
 
+import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import styles from './styles.scss';
 
 type BackHeaderProps = {

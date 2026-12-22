@@ -53,7 +53,7 @@ export const Entry: StepFunction<EntryProps> = async ({
           appContainer.id = 'app';
           document.body.appendChild(appContainer);
         }
-        require('../../src/bootstrap');
+        await import('../../src/bootstrap');
         await waitForRenderReady();
         await waitUntilTo(() => {
           expect(screen.queryByText('Sign in')).toBeInTheDocument();

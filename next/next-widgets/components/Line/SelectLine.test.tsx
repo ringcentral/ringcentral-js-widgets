@@ -1,13 +1,17 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
+import { vi } from 'vitest';
 
 import { SelectLine } from './SelectLine';
 
-jest.mock('@ringcentral/spring-ui', () => {
-  const React = require('react');
+vi.mock('@ringcentral/spring-ui', async () => {
+  const actual = await vi.importActual<typeof import('@ringcentral/spring-ui')>(
+    '@ringcentral/spring-ui',
+  );
+  const React = await import('react');
 
   return {
-    ...jest.requireActual('@ringcentral/spring-ui'),
+    ...actual,
     Option: ({ children }: { children: React.ReactNode }) =>
       React.createElement('div', null, children),
     Select: ({
@@ -41,7 +45,7 @@ const options = [
 describe('SelectLine', () => {
   it('renders the label of the selected option', () => {
     render(
-      <SelectLine value="b" options={options} onChange={jest.fn()}>
+      <SelectLine value="b" options={options} onChange={vi.fn()}>
         Label
       </SelectLine>,
     );
@@ -52,7 +56,7 @@ describe('SelectLine', () => {
 
   it('falls back to the raw value when no option matches', () => {
     render(
-      <SelectLine value="unknown" options={options} onChange={jest.fn()}>
+      <SelectLine value="unknown" options={options} onChange={vi.fn()}>
         Label
       </SelectLine>,
     );
@@ -62,7 +66,7 @@ describe('SelectLine', () => {
 
   it('renders a numeric value when no option matches', () => {
     render(
-      <SelectLine value={7} options={options} onChange={jest.fn()}>
+      <SelectLine value={7} options={options} onChange={vi.fn()}>
         Label
       </SelectLine>,
     );
@@ -72,7 +76,7 @@ describe('SelectLine', () => {
 
   it('renders empty text for a non-primitive unmatched value', () => {
     const { container } = render(
-      <SelectLine value={{ id: 1 }} options={options} onChange={jest.fn()}>
+      <SelectLine value={{ id: 1 }} options={options} onChange={vi.fn()}>
         Label
       </SelectLine>,
     );
@@ -83,7 +87,7 @@ describe('SelectLine', () => {
   });
 
   it('emits the selected value on change', () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     render(
       <SelectLine value="a" options={options} onChange={onChange}>
         Label

@@ -25,14 +25,15 @@ export type LocaleCode = string;
  * `I18nStrings` must be handled before a plain `object` branch so it collapses to `string` instead
  * of being mapped field-by-field.
  */
-export type ConvertI18nToString<T> = T extends ReadonlyArray<infer D>
-  ? Array<ConvertI18nToString<D>>
-  : T extends I18nStrings
-  ? string
-  : T extends object
-  ? {
-      [K in keyof T]: T[K] extends string | I18nStrings
-        ? string
-        : ConvertI18nToString<T[K]>;
-    }
-  : T;
+export type ConvertI18nToString<T> =
+  T extends ReadonlyArray<infer D>
+    ? Array<ConvertI18nToString<D>>
+    : T extends I18nStrings
+      ? string
+      : T extends object
+        ? {
+            [K in keyof T]: T[K] extends string | I18nStrings
+              ? string
+              : ConvertI18nToString<T[K]>;
+          }
+        : T;

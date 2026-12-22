@@ -1,4 +1,4 @@
 {
-  "extends": "../../../packages/tsconfig.test.json",
+  "extends": "../../../packages/tsconfig.vitest.json",
   "include": ["./**/*.ts", "./**/*.tsx", "../typings/**/*"]
 }

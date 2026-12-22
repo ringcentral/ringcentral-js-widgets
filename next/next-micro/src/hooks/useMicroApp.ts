@@ -19,11 +19,10 @@ type Options<T> = {
   transport?: GlobalTransport<any>;
 };
 
-type InitReturn<K> = K extends Promise<
-  App<infer T, any[], RendererType<any[]>> | undefined
->
-  ? T
-  : never;
+type InitReturn<K> =
+  K extends Promise<App<infer T, any[], RendererType<any[]>> | undefined>
+    ? T
+    : never;
 
 /**
  * useMicroApp() can be used to load a micro app in a view module.

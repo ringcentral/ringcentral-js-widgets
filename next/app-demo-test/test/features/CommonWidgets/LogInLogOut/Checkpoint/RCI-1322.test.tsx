@@ -65,7 +65,7 @@ export class RCI1322 extends Step {
                 message: 'Access token corrupted',
               },
             ],
-          } as any)
+          }) as any
         }
       />
     );

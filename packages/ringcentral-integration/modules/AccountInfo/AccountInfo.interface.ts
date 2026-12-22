@@ -5,14 +5,16 @@ import type {
   DataSourceBaseProps,
 } from '../DataFetcherV2';
 import type { ExtensionFeatures } from '../ExtensionFeatures';
-import type { TierChecker } from '../TierChecker';
+export interface TierChecker {
+  isCRMEnabled?: boolean;
+}
 
 export interface Deps extends DataFetcherV2ConsumerBaseDeps {
   alert: Alert;
   auth: Auth;
   client: any;
   extensionFeatures: ExtensionFeatures;
-  tierChecker: TierChecker;
+  tierChecker?: TierChecker;
   accountInfoOptions?: AccountInfoOptions;
 }
 

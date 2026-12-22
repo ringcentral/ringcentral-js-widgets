@@ -1,24 +1,26 @@
+import { vi, type Mock } from 'vitest';
+
 import { bindHammerZoom } from '../../src/useZoom/bind-hammer-zoom';
 
 describe('bindHammerZoom', () => {
   let mockHammer: any;
-  let mockGetTarget: jest.Mock;
-  let mockGetContainer: jest.Mock;
-  let mockOnScale: jest.Mock;
-  let mockOnDragChange: jest.Mock;
+  let mockGetTarget: Mock;
+  let mockGetContainer: Mock;
+  let mockOnScale: Mock;
+  let mockOnDragChange: Mock;
 
   beforeEach(() => {
     mockHammer = {
-      on: jest.fn(),
+      on: vi.fn(),
     };
-    mockGetTarget = jest.fn(() => document.createElement('div'));
-    mockGetContainer = jest.fn(() => document.createElement('div'));
-    mockOnScale = jest.fn();
-    mockOnDragChange = jest.fn();
+    mockGetTarget = vi.fn(() => document.createElement('div'));
+    mockGetContainer = vi.fn(() => document.createElement('div'));
+    mockOnScale = vi.fn();
+    mockOnDragChange = vi.fn();
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('should initialize with default values', () => {

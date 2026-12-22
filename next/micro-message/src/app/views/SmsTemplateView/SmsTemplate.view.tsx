@@ -25,7 +25,7 @@ import {
 import writeText from 'copy-to-clipboard';
 import React from 'react';
 
-import { SmsTemplate } from '../../services';
+import { SmsTemplate, type SmsTemplateScope } from '../../services';
 
 import i18n, { t } from './i18n';
 import type {
@@ -43,8 +43,9 @@ export class SmsTemplateView extends RcViewModule {
   @portal
   private deleteConfirmDialog = this._modalView.create<{
     id: string;
+    scope: SmsTemplateScope;
   }>({
-    props: ({ id }) => ({
+    props: ({ id, scope }) => ({
       'data-sign': 'deleteSmsTemplateConfirmDialog',
       header: t('deleteTemplateConfirm'),
       variant: 'confirm',
@@ -53,7 +54,7 @@ export class SmsTemplateView extends RcViewModule {
         color: 'danger',
       },
       onConfirm: async () => {
-        const result = await this.smsTemplate.deleteTemplate(id);
+        const result = await this.smsTemplate.deleteTemplate(id, scope);
 
         if (result) {
           trackEvent('Int_Text_useTemplate', {
@@ -133,9 +134,13 @@ export class SmsTemplateView extends RcViewModule {
   }
 
   @delegate('server')
-  async openDeleteConfirmDialog(id: string) {
+  async openDeleteConfirmDialog(
+    id: string,
+    scope: SmsTemplateScope = 'Personal',
+  ) {
     const { closed } = this._modalView.open(this.deleteConfirmDialog, {
       id,
+      scope,
     });
     const success = await closed;
     return !!success;
@@ -244,10 +249,39 @@ export class SmsTemplateView extends RcViewModule {
   }
 
   component({ targetInputRef }: SmsTemplateViewProps) {
-    const { templates, isLoading } = useConnector(() => ({
-      templates: this.smsTemplate.templates,
+    const {
+      templates,
+      companyTemplates,
+      isCompanySmsTemplatesEnabled,
+      canManageCompanyTemplates,
+      showCompanyPromotion,
+      showCompanyPromotionDot,
+      canPurchaseCompanySmsBooster,
+      isLoading,
+    } = useConnector(() => ({
+      templates: this.smsTemplate.personalTemplates,
+      companyTemplates: this.smsTemplate.companyTemplates,
+      isCompanySmsTemplatesEnabled:
+        this.smsTemplate.isCompanySmsTemplatesEnabled,
+      canManageCompanyTemplates: this.smsTemplate.canManageCompanyTemplates,
+      showCompanyPromotion: this.smsTemplate.shouldShowCompanyTemplatePromotion,
+      showCompanyPromotionDot:
+        this.smsTemplate.shouldShowCompanyTemplatePromotionDot,
+      canPurchaseCompanySmsBooster:
+        this.smsTemplate.canPurchaseCompanySmsBooster,
       isLoading: this.smsTemplate.isLoading,
     }));
+
+    const handleCompanyPromotionSeen = React.useCallback(() => {
+      void this.smsTemplate
+        .markCompanyTemplatePromotionSeen()
+        .catch((error) => {
+          this.logger.error(
+            'Failed to acknowledge the SMS template promotion:',
+            error,
+          );
+        });
+    }, [this]);
 
     const handleCopyTemplate = (content: string) => {
       const result = this.copyTemplate(content);
@@ -261,12 +295,17 @@ export class SmsTemplateView extends RcViewModule {
       return result;
     };
 
-    const handleDeleteTemplate = (id: string) => {
-      return this.openDeleteConfirmDialog(id);
+    const handleDeleteTemplate = (id: string, scope: SmsTemplateScope) => {
+      return this.openDeleteConfirmDialog(id, scope);
     };
 
-    const handleAddTemplate = async (title: string, content: string) => {
+    const handleAddTemplate = async (
+      title: string,
+      content: string,
+      scope: SmsTemplateScope,
+    ) => {
       const result = await this.smsTemplate.createTemplate({
+        scope,
         title,
         content,
       });
@@ -285,8 +324,10 @@ export class SmsTemplateView extends RcViewModule {
       id: string,
       title: string,
       content: string,
+      scope: SmsTemplateScope,
     ) => {
       const result = await this.smsTemplate.updateTemplate({
+        scope,
         id,
         title,
         content,
@@ -308,6 +349,21 @@ export class SmsTemplateView extends RcViewModule {
           this.handleApplyTemplate(targetInputRef, content)
         }
         templates={templates}
+        companyTemplates={companyTemplates}
+        isCompanySmsTemplatesEnabled={isCompanySmsTemplatesEnabled}
+        canManageCompanyTemplates={canManageCompanyTemplates}
+        showCompanyPromotion={showCompanyPromotion}
+        showCompanyPromotionDot={showCompanyPromotionDot}
+        onCompanyPromotionSeen={handleCompanyPromotionSeen}
+        canPurchaseCompanySmsBooster={canPurchaseCompanySmsBooster}
+        onOpen={() => {
+          void Promise.all([
+            this.smsTemplate.refreshTemplates(),
+            this.smsTemplate.refreshCompanyTemplatePurchasePermission(),
+          ]).catch((error) => {
+            this.logger.error('Failed to refresh SMS template data:', error);
+          });
+        }}
         onCopy={handleCopyTemplate}
         onDelete={handleDeleteTemplate}
         onAddTemplate={handleAddTemplate}

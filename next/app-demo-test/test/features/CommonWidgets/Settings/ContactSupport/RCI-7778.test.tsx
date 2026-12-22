@@ -28,6 +28,7 @@ import {
   within,
 } from '@ringcentral-integration/test-utils';
 import JSZip from 'jszip';
+import { vi } from 'vitest';
 
 import { CheckToastMessage } from '../../../../steps/Alert';
 import { CheckTooltip, ClickItemByDataSign } from '../../../../steps/Common';
@@ -43,20 +44,20 @@ const folderInfo = {
   data: null,
 } as any;
 
-jest.spyOn(JSZip.prototype, 'loadAsync').mockImplementation(async (data) => {
+vi.spyOn(JSZip.prototype, 'loadAsync').mockImplementation(async (data) => {
   folderInfo.data = data;
 
   return {
-    forEach: jest.fn(),
-    file: jest.fn(),
-    generateAsync: jest.fn(() => {
+    forEach: vi.fn(),
+    file: vi.fn(),
+    generateAsync: vi.fn(() => {
       return new Blob(['mock-content']);
     }),
-    folder: jest.fn((folderName) => {
+    folder: vi.fn((folderName) => {
       folderInfo[folderName] = {};
 
       return {
-        file: jest.fn((name, base64Data, options) => {
+        file: vi.fn((name, base64Data, options) => {
           folderInfo[folderName][name] = {
             base64Data,
             options,
@@ -67,8 +68,8 @@ jest.spyOn(JSZip.prototype, 'loadAsync').mockImplementation(async (data) => {
   } as any;
 });
 
-jest.mock('use-file-upload', () => {
-  const { selectFileFn } = jest.requireActual(
+vi.mock('use-file-upload', async () => {
+  const { selectFileFn } = await vi.importActual(
     '../../../../steps/Messages/Files/selectFileFn',
   );
 
@@ -91,7 +92,7 @@ export class RCI7778 extends Step {
 
   run() {
     const { Login, CreateMock } = this;
-    const mockCollectAndZipCPRLogs = jest
+    const mockCollectAndZipCPRLogs = vi
       .spyOn(CPRClient.prototype, 'collectAndZipCPRLogs')
       .mockImplementation(async ({ extraFiles = [] }) => {
         folderInfo.data = 'mock-log-archive';
@@ -124,11 +125,11 @@ export class RCI7778 extends Step {
             (async (_, { app }) => {
               // Mock URL APIs to avoid JSDOM issues
               Object.defineProperty(URL, 'createObjectURL', {
-                value: jest.fn(() => 'blob:mock-url'),
+                value: vi.fn(() => 'blob:mock-url'),
                 configurable: true,
               });
               Object.defineProperty(URL, 'revokeObjectURL', {
-                value: jest.fn(),
+                value: vi.fn(),
                 configurable: true,
               });
             }) as StepFunction,
@@ -236,7 +237,7 @@ export class RCI7778 extends Step {
             async () => {
               const submitBtn = screen.getByTestId('submitBtn');
               const user = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: vi.advanceTimersByTime,
               });
               await user.click(submitBtn);
             },
@@ -252,7 +253,7 @@ export class RCI7778 extends Step {
               }}
             />,
             (async (_, { rcMock }) => {
-              jest.useRealTimers();
+              vi.useRealTimers();
               await waitTickFor(() => {
                 expect(rcMock.fetchMock).toHaveFetchedTimes(
                   1,

@@ -5,6 +5,7 @@ import React from 'react';
 
 import type { onClickMailTo } from '../ContactDetails.interface';
 import i18n from '../i18n';
+
 import styles from '../styles.scss';
 
 export interface EmailsProps extends onClickMailTo {

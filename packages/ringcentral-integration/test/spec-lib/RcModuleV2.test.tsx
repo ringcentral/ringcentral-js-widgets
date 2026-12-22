@@ -10,9 +10,10 @@ import {
 } from '@ringcentral-integration/test-utils';
 import { sleep } from '@ringcentral-integration/utils';
 import { createStore } from 'redux';
+import { vi } from 'vitest';
 
-import RcModule from '../../lib/RcModule';
 import { Module, ModuleFactory } from '../../lib/di';
+import RcModule from '../../lib/RcModule';
 import { Locale } from '../../modules/Locale';
 
 @autorun(test)
@@ -24,7 +25,7 @@ export class CompatibilityForRcModuleV1 extends Step {
         <Given
           desc="Basic create App setup"
           action={(_: any, context: any) => {
-            context.fn = jest.fn();
+            context.fn = vi.fn();
 
             @Module({
               name: 'Counter',

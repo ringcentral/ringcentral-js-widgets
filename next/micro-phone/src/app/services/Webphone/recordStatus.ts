@@ -1,8 +1,10 @@
-import { ObjectMap } from '@ringcentral-integration/core/lib/ObjectMap';
+export const recordStatus = {
+  idle: 'idle',
+  pending: 'pending',
+  recording: 'recording',
+  noAccess: 'noAccess',
+} as const;
 
-export const recordStatus = ObjectMap.prefixKeys(
-  ['idle', 'pending', 'recording', 'noAccess'],
-  'webphone-record',
-);
+export type RecordStatus = (typeof recordStatus)[keyof typeof recordStatus];
 
 export default recordStatus;

@@ -48,9 +48,8 @@ export default {
   text: 'テキスト',
   consentManagement: '同意管理',
   log: 'ログ',
+  ai: 'AI',
   general: '一般',
-  showMatches: '着信呼の一致を表示',
-  popUpAppForInboundCall: '着信呼に対してアプリをポップアップ',
   theme: 'テーマ',
   syncSettings: '最新の管理者設定を同期',
 } as const;
@@ -102,8 +101,7 @@ export default {
 // @key: @#@"text"@#@ @source: @#@"Text"@#@
 // @key: @#@"consentManagement"@#@ @source: @#@"Consent management"@#@
 // @key: @#@"log"@#@ @source: @#@"Log"@#@
+// @key: @#@"ai"@#@ @source: @#@"AI"@#@
 // @key: @#@"general"@#@ @source: @#@"General"@#@
-// @key: @#@"showMatches"@#@ @source: @#@"Show matches for inbound calls"@#@
-// @key: @#@"popUpAppForInboundCall"@#@ @source: @#@"Pop up the app for inbound calls"@#@
 // @key: @#@"theme"@#@ @source: @#@"Theme"@#@
 // @key: @#@"syncSettings"@#@ @source: @#@"Sync latest admin settings"@#@

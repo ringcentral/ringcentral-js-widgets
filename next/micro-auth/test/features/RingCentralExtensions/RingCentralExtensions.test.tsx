@@ -19,6 +19,7 @@ import {
   When,
 } from '@ringcentral-integration/test-utils';
 import { EventEmitter } from 'events';
+import { vi } from 'vitest';
 
 import {
   Auth,
@@ -40,10 +41,10 @@ class MockWebSocket extends EventEmitter {
 
 const mockWebSocketExtensionWs = new MockWebSocket();
 const mockWebSocketExtensionEventEmitter = new EventEmitter();
-const mockWebSocketExtensionRecover = jest.fn();
-const mockWebSocketExtensionRevoke = jest.fn();
+const mockWebSocketExtensionRecover = vi.fn();
+const mockWebSocketExtensionRevoke = vi.fn();
 
-jest.mock('@rc-ex/ws', () => {
+vi.mock('@rc-ex/ws', () => {
   const Events = {
     autoRecoverSuccess: 'autoRecoverSuccess',
     autoRecoverFailed: 'autoRecoverFailed',
@@ -71,9 +72,9 @@ jest.mock('@rc-ex/ws', () => {
 });
 
 const disposeFunctions: (() => void)[] = [];
-const fireSleepDetected = jest.fn();
-const fireBeforeLogoutHandler = jest.fn();
-const fireAfterLoggedInHandler = jest.fn();
+const fireSleepDetected = vi.fn();
+const fireBeforeLogoutHandler = vi.fn();
+const fireAfterLoggedInHandler = vi.fn();
 const recoveredEmissions: void[] = [];
 
 const initApp = () =>
@@ -150,7 +151,7 @@ class RingCentralExtensionsTest extends Step {
             ringCentralExtensions.webSocketRecovered$.subscribe((value) => {
               recoveredEmissions.push(value);
             });
-            jest.spyOn(ringCentralExtensions, 'onInitSuccess');
+            vi.spyOn(ringCentralExtensions, 'onInitSuccess');
             await waitFor(() =>
               expect(ringCentralExtensions.onInitSuccess).toHaveBeenCalledTimes(
                 1,

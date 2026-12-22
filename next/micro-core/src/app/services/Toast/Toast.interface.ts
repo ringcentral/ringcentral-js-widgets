@@ -2,7 +2,6 @@ import {
   DehydratedPortal,
   RcViewModule,
 } from '@ringcentral-integration/next-core';
-
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { LiteralUnion, RcSnackbarContentProps } from '@ringcentral/juno';
 import type { ComponentType, ReactNode } from 'react';

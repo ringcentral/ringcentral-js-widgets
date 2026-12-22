@@ -5,9 +5,9 @@ import React, { Component } from 'react';
 
 import { Button } from '../Button';
 
-import { MINS, TimeInput } from './TimeInput';
 import i18n from './i18n';
 import styles from './styles.scss';
+import { MINS, TimeInput } from './TimeInput';
 
 const CALL_YOU = 0;
 const CALL_ME = 1;

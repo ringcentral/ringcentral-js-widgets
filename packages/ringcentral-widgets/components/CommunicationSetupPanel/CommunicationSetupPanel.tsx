@@ -315,7 +315,7 @@ const CommunicationSetupWrapper: FunctionComponent<
                 placeholder={
                   inputFullWidth && !!recipients.length
                     ? undefined
-                    : placeholder ?? undefined
+                    : (placeholder ?? undefined)
                 }
                 title={placeholder ?? undefined}
                 onPaste={async (ev: React.ClipboardEvent<HTMLInputElement>) => {

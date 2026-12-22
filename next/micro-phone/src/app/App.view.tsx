@@ -10,6 +10,7 @@ import { MFEAppRootView } from '@ringcentral-integration/micro-core/src/app/view
 import {
   autobind,
   delegate,
+  inject,
   injectable,
   matchPath,
   Route,
@@ -26,7 +27,8 @@ import React from 'react';
 import { GlobalStyle } from '../styles';
 
 import i18n from './i18n';
-import { CallMonitor, Webphone } from './services';
+import { CallMonitor } from './services';
+import type { WebphoneLike } from './services/Webphone';
 import {
   ActiveCallsView,
   CallBadgeView,
@@ -70,7 +72,7 @@ export class PhoneAppView extends RcMicroAppView {
     private _callsListView: CallsListView,
     private _incomingCallView: IncomingCallView,
     private _connectivityBadgeView: ConnectivityBadgeView,
-    private _webphone: Webphone,
+    @inject('Webphone') private _webphone: WebphoneLike,
     private _callMonitor: CallMonitor,
     private _callDisposerView: CallDisposerView,
   ) {

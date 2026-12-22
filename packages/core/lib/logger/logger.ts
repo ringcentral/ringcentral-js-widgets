@@ -1,7 +1,6 @@
 import {
   type ITransport,
   type SerializedMessage,
-  ConsoleIntegration,
   ConsoleTransport,
   Logger,
   ScriptErrorIntegration,
@@ -11,14 +10,21 @@ import {
 } from '@ringcentral/mfe-logger';
 import { createTransport, type Transport } from 'data-transport';
 import { nameKey } from 'reactant';
+import { serializeError } from 'serialize-error';
 
-import { PiiLoggerMiddlewares } from './PiiLoggerMiddlewares';
+import { ConsoleIntegration } from './ConsoleIntegration';
+import {
+  canTogglePiiSanitization,
+  PiiLoggerMiddlewares,
+} from './PiiLoggerMiddlewares';
 import {
   ensurePiiDeviceKey,
   getPiiDeviceKeyHex,
   setPiiDeviceKeyFromHex,
 } from './piiV2';
+import { safeStringify } from './safeStringify';
 
+export { registerConsoleLogFilter } from './ConsoleIntegration';
 export * from './PiiLoggerMiddlewares';
 export * from './logSanitizationPolicy';
 export * from './piiSanitizer';
@@ -86,9 +92,7 @@ export class SharedWorkerTransport implements ITransport {
  * Push the window installation key into the SharedWorker logger runtime.
  * Call once the SharedWorkerClient transport is connected. Never log the hex.
  */
-export function pushPiiDeviceKeyToWorker(
-  transport: Pick<Transport, 'emit'>,
-) {
+export function pushPiiDeviceKeyToWorker(transport: Pick<Transport, 'emit'>) {
   transport.emit(
     {
       name: SET_PII_DEVICE_KEY_EVENT,
@@ -121,6 +125,8 @@ const LOG_CONFIG_KEY = Symbol.for('__RC_MFE_LOGGER_CONFIG__');
 export const DEFAULT_LOGGER_ENABLED = true;
 
 export interface LogConfig {
+  /** Reads whether application logger params should be sanitized in non-prod builds. */
+  isPiiSanitizationEnabled?: () => boolean;
   /**
    * Max total size of logs persisted by StorageTransport, in bytes.
    */
@@ -133,6 +139,17 @@ export const logConfig: LogConfig =
 
 export const setLogConfig = (config: LogConfig) => {
   Object.assign(logConfig, config);
+};
+
+const shouldSanitizeLogParams = () => {
+  try {
+    return (
+      !canTogglePiiSanitization() ||
+      logConfig.isPiiSanitizationEnabled?.() !== false
+    );
+  } catch {
+    return true;
+  }
 };
 
 // if the toggleKey is not set, the logger is enabled by default
@@ -256,10 +273,24 @@ function createLoggerInstance(): Logger & {
     ignoreRule: consoleIgnoreRule,
   });
 
+  const piiMiddleware = new PiiLoggerMiddlewares();
   // eslint-disable-next-line react-hooks/rules-of-hooks
   const logger = useLogger({
     name: loggerName,
-    middlewares: [new PiiLoggerMiddlewares()],
+    middlewares: [
+      // when be prod, use pii directly to avoid not need build be pack in
+      process.env.BUILD_ENVIRONMENT === 'prod'
+        ? piiMiddleware
+        : {
+            handleContext: (context) => context,
+            handleParams: (params) =>
+              shouldSanitizeLogParams()
+                ? piiMiddleware.handleParams(params)
+                : safeStringify(params, (_key, value) =>
+                    value instanceof Error ? serializeError(value) : value,
+                  ),
+          },
+    ],
     transports: isSharedWorker
       ? [
           consoleTransport,

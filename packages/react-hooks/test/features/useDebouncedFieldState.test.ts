@@ -1,18 +1,19 @@
 import { useDebounce } from '@ringcentral/spring-ui';
 import { act, renderHook } from '@testing-library/react';
+import { vi } from 'vitest';
 
 import { useDebouncedFieldState } from '../../src/useDebouncedFieldState';
 
-jest.mock('@ringcentral/spring-ui', () => ({
-  ...jest.requireActual('@ringcentral/spring-ui'),
-  useDebounce: jest.fn(),
+vi.mock('@ringcentral/spring-ui', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@ringcentral/spring-ui')>()),
+  useDebounce: vi.fn(),
 }));
 
 describe('useDebouncedFieldState', () => {
   beforeEach(() => {
     const instance = (fn: () => void) => {
       let token = 0;
-      const debounceMock = jest.fn(() => {
+      const debounceMock = vi.fn(() => {
         const currentToken = ++token;
         return Promise.resolve().then(() => {
           if (currentToken === token) {
@@ -20,17 +21,17 @@ describe('useDebouncedFieldState', () => {
           }
         });
       });
-      (debounceMock as any).cancel = jest.fn(() => {
+      (debounceMock as any).cancel = vi.fn(() => {
         token += 1;
       });
       return debounceMock;
     };
 
-    jest.mocked(useDebounce).mockImplementation(instance as any);
+    vi.mocked(useDebounce).mockImplementation(instance as any);
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('should initialize state with value', () => {
@@ -42,7 +43,7 @@ describe('useDebouncedFieldState', () => {
   });
 
   it('should update parent immediately by default', async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { result } = renderHook(() =>
       useDebouncedFieldState({ value: 'initial', onChange }),
     );
@@ -56,7 +57,7 @@ describe('useDebouncedFieldState', () => {
   });
 
   it('should allow parent sync after immediate default update', async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { result, rerender } = renderHook(
       ({ value }) => useDebouncedFieldState({ value, onChange }),
       { initialProps: { value: 'initial' } },
@@ -76,7 +77,7 @@ describe('useDebouncedFieldState', () => {
   });
 
   it('should debounce parent change when enabled', async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { result } = renderHook(() =>
       useDebouncedFieldState({
         value: 'initial',
@@ -100,7 +101,7 @@ describe('useDebouncedFieldState', () => {
   });
 
   it('should flush pending local change on blur', async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { result } = renderHook(() =>
       useDebouncedFieldState({
         value: 'initial',
@@ -163,7 +164,7 @@ describe('useDebouncedFieldState', () => {
   });
 
   it('should keep local edit as winner after parent update during focus', () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { result, rerender } = renderHook(
       ({ value }) =>
         useDebouncedFieldState({
@@ -190,7 +191,7 @@ describe('useDebouncedFieldState', () => {
   });
 
   it('should commit immediately when flush is true', async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { result } = renderHook(() =>
       useDebouncedFieldState({ value: 'initial', onChange }),
     );
@@ -211,7 +212,7 @@ describe('useDebouncedFieldState', () => {
   });
 
   it('should allow parent sync after unfocused flush', async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { result, rerender } = renderHook(
       ({ value }) => useDebouncedFieldState({ value, onChange }),
       { initialProps: { value: 'initial' } },
@@ -242,7 +243,7 @@ describe('useDebouncedFieldState', () => {
   });
 
   it('should sync parent value while focused when input is not dirty', async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { result, rerender } = renderHook(
       ({ value }) =>
         useDebouncedFieldState({
@@ -268,7 +269,7 @@ describe('useDebouncedFieldState', () => {
   });
 
   it('should sync parent value on blur after focus-only interaction', async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { result, rerender } = renderHook(
       ({ value }) =>
         useDebouncedFieldState({
@@ -294,7 +295,7 @@ describe('useDebouncedFieldState', () => {
   });
 
   it('should not mark input dirty when value is unchanged', async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { result, rerender } = renderHook(
       ({ value }) =>
         useDebouncedFieldState({
@@ -327,7 +328,7 @@ describe('useDebouncedFieldState', () => {
   });
 
   it('should keep synced parent value as clean baseline', async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { result, rerender } = renderHook(
       ({ value }) =>
         useDebouncedFieldState({

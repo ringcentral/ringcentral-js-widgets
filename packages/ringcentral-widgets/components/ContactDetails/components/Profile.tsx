@@ -13,8 +13,8 @@ import { usePresence } from '../../../react-hooks/usePresence';
 import PresenceStatusIcon from '../../PresenceStatusIcon';
 import type { sourceNodeRenderer } from '../ContactDetails.interface';
 import i18n from '../i18n';
-import styles from '../styles.scss';
 
+import styles from '../styles.scss';
 import { Avatar } from './Avatar';
 
 interface StatusProps {

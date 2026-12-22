@@ -2,9 +2,9 @@ import clsx from 'clsx';
 import type { FunctionComponent } from 'react';
 import React from 'react';
 
-import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import IconLine from '../IconLine';
 
+import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import styles from './styles.scss';
 
 type LinkLineProps = {

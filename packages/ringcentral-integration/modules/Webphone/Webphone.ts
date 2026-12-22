@@ -22,6 +22,10 @@ import { proxify } from '../../lib/proxy/proxify';
 import { validateNumbers } from '../../lib/validateNumbers';
 import { callErrors } from '../Call/callErrors';
 
+import { EVENTS } from './events';
+import { NumberValidError } from './numberValidError';
+import { recordStatus } from './recordStatus';
+import { sessionStatus } from './sessionStatus';
 import type {
   BeforeCallEndHandler,
   BeforeCallResumeHandler,
@@ -38,10 +42,6 @@ import type {
   TPickupInboundCall,
 } from './Webphone.interface';
 import { WebphoneBase } from './WebphoneBase';
-import { EVENTS } from './events';
-import { NumberValidError } from './numberValidError';
-import { recordStatus } from './recordStatus';
-import { sessionStatus } from './sessionStatus';
 import { webphoneErrors } from './webphoneErrors';
 import {
   extractHeadersData,

@@ -5,7 +5,6 @@ import { RcAlert } from '@ringcentral/juno';
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 
-import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import { checkShouldHidePhoneNumber } from '../../lib/checkShouldHidePhoneNumber';
 import ContactDisplay from '../ContactDisplay';
 import ConversationMessageList from '../ConversationMessageList';
@@ -13,6 +12,7 @@ import LogButton from '../LogButton';
 import MessageInput, { MAX_PREVIEW_ATTACHMENT_SIZE } from '../MessageInput';
 import { SpinnerOverlay } from '../SpinnerOverlay';
 
+import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import i18n from './i18n';
 import styles from './styles.scss';
 
@@ -264,11 +264,11 @@ class ConversationPanel extends Component {
     this.setState({ loaded: true });
   }
 
-  async logConversation({
+  logConversation = async ({
     redirect = true,
     selected,
     prefill = true,
-  }: any = {}) {
+  }: any = {}) => {
     if (
       // @ts-expect-error TS(2339): Property 'onLogConversation' does not exist on typ... Remove this comment to see the full error message
       typeof this.props.onLogConversation === 'function' &&
@@ -293,10 +293,7 @@ class ConversationPanel extends Component {
         });
       }
     }
-  }
-
-  // @ts-expect-error TS(2300): Duplicate identifier 'logConversation'.
-  logConversation = this.logConversation.bind(this);
+  };
 
   // @ts-expect-error TS(4114): This member must have an 'override' modifier becau... Remove this comment to see the full error message
   render() {

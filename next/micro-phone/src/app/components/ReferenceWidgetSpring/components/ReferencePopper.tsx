@@ -21,10 +21,18 @@ export const referencePopperMiddlewares = [
     apply({ availableWidth, availableHeight, elements }) {
       // jsdom reports 0 available space; do not collapse the popper to 0px.
       if (availableWidth > 0) {
-        elements.floating.style.maxWidth = `${availableWidth}px`;
+        elements.floating.style.setProperty(
+          '--max-width',
+          `${availableWidth}px`,
+        );
+        elements.floating.style.maxWidth = 'var(--max-width)';
       }
       if (availableHeight > 0) {
-        elements.floating.style.maxHeight = `${availableHeight}px`;
+        elements.floating.style.setProperty(
+          '--max-height',
+          `${availableHeight}px`,
+        );
+        elements.floating.style.maxHeight = 'var(--max-height)';
       }
     },
   }),
@@ -162,6 +170,10 @@ const ReferencePopperComponent = forwardRef(
         <div
           className="bg-neutral-base rounded-sui-sm shadow-sui-md border border-neutral-b4 overflow-hidden flex flex-col h-full"
           data-sign={`${referenceProps.formKey}-popper`}
+          style={{
+            maxWidth: 'var(--max-width)',
+            maxHeight: 'var(--max-height)',
+          }}
         >
           <ReferenceMainContent {...referenceProps} />
         </div>
@@ -185,34 +197,30 @@ export const useReferencePopper = ({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const MemoizedReferencePopperComponent = useCallback(
     forwardRef((props: PopperProps, ref) => {
+      const defaultAnchorEl = props.anchorEl;
+      const resolvedAnchorEl = useCallback(() => {
+        if (anchorEl) {
+          if (typeof anchorEl !== 'function') {
+            return anchorEl;
+          }
+          const element = anchorEl();
+          if (element) return element;
+        }
+
+        if (defaultAnchorEl) {
+          if (typeof defaultAnchorEl !== 'function') {
+            return defaultAnchorEl;
+          }
+          return defaultAnchorEl();
+        }
+
+        return null;
+      }, [defaultAnchorEl]);
+
       return (
         <ReferencePopperComponent
           {...props}
-          anchorEl={
-            // use outer anchorEl if provided, otherwise use inner default anchorEl
-            () => {
-              if (anchorEl) {
-                if (typeof anchorEl !== 'function') {
-                  return anchorEl;
-                }
-                const elm = anchorEl();
-
-                if (elm) return elm;
-              }
-
-              if (props.anchorEl) {
-                if (typeof props.anchorEl !== 'function') {
-                  return props.anchorEl;
-                }
-
-                const elm = props.anchorEl();
-
-                if (elm) return elm;
-              }
-
-              return null;
-            }
-          }
+          anchorEl={resolvedAnchorEl}
           ref={ref}
           referenceProps={{
             searchFn,

@@ -58,10 +58,7 @@ export type {
   SymmetricTransport,
 } from 'reactant-share';
 
-export {
-  createTransport,
-  merge,
-} from 'data-transport';
+export { createTransport, merge } from 'data-transport';
 
 export type { EmitOptions, SendOptions, Transport } from 'data-transport';
 

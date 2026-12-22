@@ -48,9 +48,8 @@ export default {
   text: 'Teksti',
   consentManagement: 'Suostumusten hallinta',
   log: 'Loki',
+  ai: 'Tekoäly',
   general: 'Yleinen',
-  showMatches: 'Näytä osumat saapuvista puheluista',
-  popUpAppForInboundCall: 'Avaa sovellus saapuville puheluille',
   theme: 'Teema',
   syncSettings: 'Synkronoi viimeisimmät järjestelmänvalvojan asetukset',
 } as const;
@@ -102,8 +101,7 @@ export default {
 // @key: @#@"text"@#@ @source: @#@"Text"@#@
 // @key: @#@"consentManagement"@#@ @source: @#@"Consent management"@#@
 // @key: @#@"log"@#@ @source: @#@"Log"@#@
+// @key: @#@"ai"@#@ @source: @#@"AI"@#@
 // @key: @#@"general"@#@ @source: @#@"General"@#@
-// @key: @#@"showMatches"@#@ @source: @#@"Show matches for inbound calls"@#@
-// @key: @#@"popUpAppForInboundCall"@#@ @source: @#@"Pop up the app for inbound calls"@#@
 // @key: @#@"theme"@#@ @source: @#@"Theme"@#@
 // @key: @#@"syncSettings"@#@ @source: @#@"Sync latest admin settings"@#@

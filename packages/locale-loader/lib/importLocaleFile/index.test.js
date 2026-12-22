@@ -54,6 +54,18 @@ describe('importLocaleFile', () => {
 
   afterEach(clean);
 
+  test('should throw when the resolved source path is not a valid locale file', async () => {
+    await expect(
+      importLocaleFile({
+        sourceFolder,
+        targetLocale: 'en-GB',
+        targetRelativePath: 'en-US.ts',
+        sourceLocale: 'invalid',
+        rawData: {},
+      }),
+    ).rejects.toThrow(/is not a valid '.*' locale file/);
+  });
+
   test('should import a translated object from a source locale file path', async () => {
     await importLocaleFile({
       sourceFolder,
@@ -152,7 +164,10 @@ describe('importLocaleFile', () => {
       },
     });
 
-    let content = await fs.readFile(path.resolve(sourceFolder, 'en-GB.ts'), 'utf8');
+    let content = await fs.readFile(
+      path.resolve(sourceFolder, 'en-GB.ts'),
+      'utf8',
+    );
     let json;
     expect(() => {
       json = evalLocale(content, 'en-GB.ts');

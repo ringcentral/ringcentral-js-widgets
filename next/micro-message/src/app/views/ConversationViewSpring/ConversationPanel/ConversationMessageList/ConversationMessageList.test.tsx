@@ -1,18 +1,19 @@
 import { screen, render } from '@testing-library/react';
 import React from 'react';
+import { vi } from 'vitest';
 
 import { ConversationMessageList } from './ConversationMessageList';
 
 // Mock dependencies
-jest.mock('@ringcentral-integration/micro-core/src/app/hooks', () => ({
+vi.mock('@ringcentral-integration/micro-core/src/app/hooks', () => ({
   useLocale: () => ({
     t: (key: string) => key,
   }),
 }));
 
-jest.mock('@ringcentral-integration/micro-phone/src/app/hooks', () => ({
+vi.mock('@ringcentral-integration/micro-phone/src/app/hooks', () => ({
   useFormattedDateFromNowFn: () =>
-    jest.fn((timestamp: number, format: string) => {
+    vi.fn((timestamp: number, format: string) => {
       const date = new Date(timestamp);
       return format === 'withTime'
         ? `${date.getHours().toString().padStart(2, '0')}:${date
@@ -23,43 +24,47 @@ jest.mock('@ringcentral-integration/micro-phone/src/app/hooks', () => ({
     }),
 }));
 
-jest.mock('./SubjectRender', () => ({
+vi.mock('./SubjectRender', () => ({
   SubjectRender: ({ children }: any) => (
     <div data-testid="subject-render">{children}</div>
   ),
 }));
 
-jest.mock('./ImageAttachmentRender', () => ({
+vi.mock('./ImageAttachmentRender', () => ({
   ImageAttachmentRender: ({ attachment }: any) => (
     <div data-testid="image-attachment">Image: {attachment.id}</div>
   ),
 }));
 
-jest.mock('./FileAttachmentRender', () => ({
+vi.mock('./FileAttachmentRender', () => ({
   FileAttachmentRender: ({ attachment }: any) => (
     <div data-testid="file-attachment">File: {attachment.id}</div>
   ),
 }));
 
-jest.mock('./i18n', () => ({
-  getString: (key: string) => {
-    const translations: Record<string, string> = {
-      loading: 'Loading ...',
-    };
-    return translations[key] || key;
+vi.mock('./i18n', () => ({
+  default: {
+    getString: (key: string) => {
+      const translations: Record<string, string> = {
+        loading: 'Loading ...',
+      };
+      return translations[key] || key;
+    },
   },
 }));
 
 // Mock CSS modules
-jest.mock('./styles.scss', () => ({
-  root: 'root',
-  message: 'message',
-  time: 'time',
-  messageBody: 'messageBody',
-  big: 'big',
-  imageBody: 'imageBody',
-  clear: 'clear',
-  loading: 'loading',
+vi.mock('./styles.scss', () => ({
+  default: {
+    root: 'root',
+    message: 'message',
+    time: 'time',
+    messageBody: 'messageBody',
+    big: 'big',
+    imageBody: 'imageBody',
+    clear: 'clear',
+    loading: 'loading',
+  },
 }));
 
 describe('ConversationMessageList - Basic Tests', () => {
@@ -103,8 +108,8 @@ describe('ConversationMessageList - Basic Tests', () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    Element.prototype.scrollIntoView = jest.fn();
+    vi.clearAllMocks();
+    Element.prototype.scrollIntoView = vi.fn();
   });
 
   describe('Basic Rendering', () => {
@@ -259,7 +264,7 @@ describe('ConversationMessageList - Basic Tests', () => {
 
   describe('Event Handlers', () => {
     it('calls onAttachmentDownload when provided', () => {
-      const mockOnAttachmentDownload = jest.fn();
+      const mockOnAttachmentDownload = vi.fn();
       const { container } = render(
         <ConversationMessageList
           {...defaultProps}
@@ -272,7 +277,7 @@ describe('ConversationMessageList - Basic Tests', () => {
     });
 
     it('calls onLinkClick when provided', () => {
-      const mockOnLinkClick = jest.fn();
+      const mockOnLinkClick = vi.fn();
       const { container } = render(
         <ConversationMessageList
           {...defaultProps}
@@ -287,7 +292,7 @@ describe('ConversationMessageList - Basic Tests', () => {
 
   describe('Sender Name Rendering', () => {
     it('renders component with sender name function', () => {
-      const mockRenderSenderName = jest.fn((message) => (
+      const mockRenderSenderName = vi.fn((message) => (
         <div data-testid="sender-name">Sender: {message.id}</div>
       ));
 

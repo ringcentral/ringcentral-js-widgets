@@ -1,4 +1,5 @@
 import { fireEvent, userEvent } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 const fallbackOnPointerEventsError = (error: unknown, fallback: () => void) => {
   if (
@@ -14,7 +15,7 @@ const fallbackOnPointerEventsError = (error: unknown, fallback: () => void) => {
  * hover host element using fakeTimer, pass animation
  */
 export const hoverTooltipHost = (element: HTMLElement) => {
-  jest.useFakeTimers();
+  vi.useFakeTimers();
   try {
     userEvent.hover(element);
   } catch (error) {
@@ -23,15 +24,15 @@ export const hoverTooltipHost = (element: HTMLElement) => {
     });
   }
   fireEvent.mouseEnter(element);
-  jest.advanceTimersByTime(200);
-  jest.useRealTimers();
+  vi.advanceTimersByTime(200);
+  vi.useRealTimers();
 };
 
 /**
  * click host element using fakeTimer, pass animation
  */
 export const clickTooltipHost = (element: HTMLElement) => {
-  jest.useFakeTimers();
+  vi.useFakeTimers();
   try {
     userEvent.click(element);
   } catch (error) {
@@ -39,18 +40,18 @@ export const clickTooltipHost = (element: HTMLElement) => {
       fireEvent.click(element);
     });
   }
-  jest.advanceTimersByTime(200);
-  jest.useRealTimers();
+  vi.advanceTimersByTime(200);
+  vi.useRealTimers();
 };
 
 /**
  * leave host element using fakeTimer, pass animation
  */
 export const leaveTooltipHost = (element: HTMLElement) => {
-  jest.useFakeTimers();
+  vi.useFakeTimers();
   fireEvent.focus(element);
   fireEvent.blur(element);
   fireEvent.mouseLeave(element);
-  jest.advanceTimersByTime(200);
-  jest.useRealTimers();
+  vi.advanceTimersByTime(200);
+  vi.useRealTimers();
 };

@@ -1,14 +1,4 @@
-/**
- * RCI-4483: Verify the record for the user who no permission to manual record
- * https://test_it_domain/test-cases/RCI-4483
- * Preconditions:
- * <ol><li>The user has logged into 3rd party.</li><li>The user who has no permission to make his own manual recording <span style='background-color: transparent;'>has logged into RC CTI App</span></li><li>WebPhone is enabled and 'Browser'  is selected in Settings > Calling > Make my calls with</li></ol>
-<p><strong><span style='color:#669966'>
- * Entry point(/s):
- * ntry point(/s): </span></strong></p><p>> Make an<span style='font-weight: bolder;'> </span>inbound call to CTI</p><p style='margin-bottom: 5px;'>> Answer the inbound call</p>
- */
 import { Toast } from '@ringcentral-integration/micro-core/src/app/services';
-import { Webphone } from '@ringcentral-integration/micro-phone/src/app/services';
 import {
   autorun,
   common,
@@ -22,6 +12,16 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+/**
+ * RCI-4483: Verify the record for the user who no permission to manual record
+ * https://test_it_domain/test-cases/RCI-4483
+ * Preconditions:
+ * <ol><li>The user has logged into 3rd party.</li><li>The user who has no permission to make his own manual recording <span style='background-color: transparent;'>has logged into RC CTI App</span></li><li>WebPhone is enabled and 'Browser'  is selected in Settings > Calling > Make my calls with</li></ol>
+<p><strong><span style='color:#669966'>
+ * Entry point(/s):
+ * ntry point(/s): </span></strong></p><p>> Make an<span style='font-weight: bolder;'> </span>inbound call to CTI</p><p style='margin-bottom: 5px;'>> Answer the inbound call</p>
+ */
+import { vi } from 'vitest';
 
 import {
   CallButtonBehavior,
@@ -53,15 +53,16 @@ export class RCI4483 extends Step {
               status="connected"
             />,
             ((_, { app }) => {
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
               const alert = app.container.got(Alert)!;
               const sid = webphone.sessions[0].id;
-              jest.spyOn(alert, 'danger');
-              jest
-                .spyOn(webphone.originalSessions[sid], 'startRecord')
-                .mockRejectedValue({
-                  code: -5,
-                });
+              vi.spyOn(alert, 'danger');
+              vi.spyOn(
+                webphone.originalSessions[sid],
+                'startRecord',
+              ).mockRejectedValue({
+                code: -5,
+              });
             }) as StepFunction,
           ]}
         />

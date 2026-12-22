@@ -1,3 +1,4 @@
+/// <reference path="./vitest-matchers.d.ts" />
 /* eslint-disable no-var */
 import type { connect } from 'mock-mcp';
 
@@ -31,9 +32,15 @@ declare global {
     createObjectURL: (url: string) => void;
   };
 
+  var mockServer: {
+    stop?: () => void;
+    [key: string]: any;
+  };
+
   var instance: {
     app: any;
     rcMock: any;
+    phone?: any;
     example?: any;
     payload: {
       //
@@ -49,5 +56,5 @@ declare global {
     autoFlush?: boolean;
     serverRunner?: any;
     contentRunner: any;
-  };
+  } | null;
 }

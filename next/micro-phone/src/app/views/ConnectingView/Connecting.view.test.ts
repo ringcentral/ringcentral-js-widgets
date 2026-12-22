@@ -1,5 +1,6 @@
 import type TelephonySessionsEventBody from '@rc-ex/core/lib/definitions/TelephonySessionsEventBody';
 import { Subject } from 'rxjs';
+import { vi } from 'vitest';
 
 import { ConnectingView } from './Connecting.view';
 
@@ -10,7 +11,7 @@ const createConnectingView = ({
 } = {}) => {
   const messages$ = new Subject<TelephonySessionsEventBody>();
   const call = {
-    connectErrorOnServer: jest.fn(async () => undefined),
+    connectErrorOnServer: vi.fn(async () => undefined),
   };
   const callAction = {
     activeCallInfo: undefined as any,
@@ -25,14 +26,14 @@ const createConnectingView = ({
     isWebphoneMode,
   };
   const preInsertCall = {
-    cancelPreinsertConnectingCall: jest.fn(async () => 'webphone-1'),
-    isCurrentDeviceWebphoneSession: jest.fn(() => false),
+    cancelPreinsertConnectingCall: vi.fn(async () => 'webphone-1'),
+    isCurrentDeviceWebphoneSession: vi.fn(() => false),
   };
   const view = Object.assign(Object.create(ConnectingView.prototype), {
     _call: call,
     _callAction: callAction,
     _callControlView: {
-      useCallActions: jest.fn(() => []),
+      useCallActions: vi.fn(() => []),
     },
     _callViewState: callViewState,
     _callingSettings: callingSettings,
@@ -42,7 +43,7 @@ const createConnectingView = ({
     },
     _contactMatcher: undefined,
     _portManager: {
-      onServer: jest.fn(),
+      onServer: vi.fn(),
       shared: false,
     },
     _preInsertCall: preInsertCall,
@@ -74,7 +75,7 @@ const createConnectingView = ({
       this.preinsertConnectingWebphoneSessionId = webphoneSessionId;
     },
     _subscription: {
-      fromMessage$: jest.fn(() => messages$.asObservable()),
+      fromMessage$: vi.fn(() => messages$.asObservable()),
     },
     connecting: false,
     preinsertConnectingDisplayInfo: {

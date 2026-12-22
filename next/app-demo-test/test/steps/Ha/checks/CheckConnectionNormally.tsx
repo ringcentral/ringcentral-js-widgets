@@ -1,4 +1,5 @@
 import type { StepFunction } from '@ringcentral-integration/test-utils';
+import { type MockInstance, vi } from 'vitest';
 
 import { CheckCallControlPage, MakeOutboundCall } from '../../Call';
 import { CheckCallButtonActive } from '../../Dialer';
@@ -7,7 +8,7 @@ import { NavigateTo } from '../../Router';
 import { CheckConnectivityBadge } from './CheckConnectivityBadge';
 
 interface CheckConnectionNormallyProps {
-  checkConnectionSpy?: jest.Spied;
+  checkConnectionSpy?: MockInstance;
 }
 
 /**
@@ -31,9 +32,9 @@ export const CheckConnectionNormally: StepFunction<
       {() => {
         if (checkConnectionSpy) {
           checkConnectionSpy.mockReset();
-          jest.useFakeTimers();
-          jest.advanceTimersByTime(5000 + 1000);
-          jest.useRealTimers();
+          vi.useFakeTimers();
+          vi.advanceTimersByTime(5000 + 1000);
+          vi.useRealTimers();
           expect(checkConnectionSpy).not.toHaveBeenCalled();
         }
       }}

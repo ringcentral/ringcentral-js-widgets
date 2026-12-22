@@ -69,12 +69,6 @@ import type {
 } from '../Meeting';
 import { VideoConfiguration } from '../VideoConfiguration';
 
-import type {
-  InvitationBridgesResponse,
-  RcvDelegator,
-  RcVideoOptions,
-  RcVideoResponse,
-} from './RcVideo.interface';
 import {
   ASSISTED_USERS_MYSELF,
   INVITATION_BOUNDARY_REGEX,
@@ -82,6 +76,12 @@ import {
   RCV_WAITING_ROOM_API_KEYS,
 } from './constants';
 import i18n, { t } from './i18n';
+import type {
+  InvitationBridgesResponse,
+  RcvDelegator,
+  RcVideoOptions,
+  RcVideoResponse,
+} from './RcVideo.interface';
 import {
   assignObject,
   comparePreferences,
@@ -1120,9 +1120,8 @@ export class RcVideo extends RcModule implements IMeeting {
     }
 
     if (errors?.response) {
-      const { errorCode, permissionName } = await this._getErrorResponse(
-        errors,
-      );
+      const { errorCode, permissionName } =
+        await this._getErrorResponse(errors);
       if (errorCode === 'InsufficientPermissions' && permissionName) {
         return createMeetingOperationError(
           meetingOperationErrorReason.insufficientPermissions,

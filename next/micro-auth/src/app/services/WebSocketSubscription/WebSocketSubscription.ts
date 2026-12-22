@@ -11,9 +11,7 @@ import {
   delegate,
   dynamic,
   fromWatch,
-  getRef,
   injectable,
-  logger,
   optional,
   RcModule,
   state,
@@ -224,9 +222,7 @@ export class WebSocketSubscription extends RcModule {
       ) ||
       isSleepDetected;
     if (process.env.NODE_ENV !== 'test') {
-      logger.log(
-        `[${this.identifier}] > _obtainSubscription > isNewChannel: ${isNewChannel}`,
-      );
+      this.logger.log(`_obtainSubscription > isNewChannel: ${isNewChannel}`);
     }
 
     // For reduce the total number of subscriptions (ttl 24 hours, limited number 20),
@@ -234,9 +230,7 @@ export class WebSocketSubscription extends RcModule {
     if (isNewChannel) {
       await this._revokeSubscription();
       if (process.env.NODE_ENV !== 'test') {
-        logger.log(
-          `[${this.identifier}] > _obtainSubscription > existing subscription revoked`,
-        );
+        this.logger.log(`_obtainSubscription > existing subscription revoked`);
       }
     }
 
@@ -260,15 +254,11 @@ export class WebSocketSubscription extends RcModule {
       this.subscriptionInfo.id !== subscription.subscriptionInfo?.id;
     if (isNewSubscription) {
       if (process.env.NODE_ENV !== 'test') {
-        logger.log(
-          `[${this.identifier}] > _obtainSubscription > subscription created`,
-        );
+        this.logger.log(`_obtainSubscription > subscription created`);
       }
     } else {
       if (process.env.NODE_ENV !== 'test') {
-        logger.log(
-          `[${this.identifier}] > _obtainSubscription > subscription recovered`,
-        );
+        this.logger.log(`_obtainSubscription > subscription recovered`);
       }
     }
 
@@ -299,7 +289,7 @@ export class WebSocketSubscription extends RcModule {
     } catch (ex) {
       // ignore error of revoke request
       if (process.env.NODE_ENV !== 'test') {
-        logger.warn(`[${this.identifier}] > _revokeSubscription > ${ex}`);
+        this.logger.warn(`_revokeSubscription > ${ex}`);
       }
     }
     this._wsSubscription = undefined;
@@ -315,7 +305,7 @@ export class WebSocketSubscription extends RcModule {
       } catch (ex) {
         // ignore error of remove request
         if (process.env.NODE_ENV !== 'test') {
-          logger.warn(`[${this.identifier}] > _removeSubscription > ${ex}`);
+          this.logger.warn(`_removeSubscription > ${ex}`);
         }
       }
       this._wsSubscription = undefined;
@@ -433,10 +423,8 @@ export class WebSocketSubscription extends RcModule {
         this._dispatchModuleMessage(module, message);
       });
       if (process.env.NODE_ENV !== 'test') {
-        logger.log(
-          `[${this.identifier}] > ${getRef(module).identifier} ready with ${
-            this.messageBuffer.length
-          } buffered messages`,
+        this.logger.log(
+          `ready with ${this.messageBuffer.length} buffered messages`,
         );
       }
     }
@@ -468,7 +456,7 @@ export class WebSocketSubscription extends RcModule {
     try {
       subscriber.metadata.handler.apply(module, [message]);
     } catch (ex) {
-      logger.error(`[${this.identifier}] > _dispatchMessage error`, ex);
+      this.logger.error(`_dispatchMessage error`, ex);
     }
   }
 

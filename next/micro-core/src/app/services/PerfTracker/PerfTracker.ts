@@ -8,11 +8,11 @@ import { getOSType } from '@ringcentral-integration/utils';
 import { equals } from 'ramda';
 import { interval, takeUntil, tap } from 'rxjs';
 
+import { getMemoryUsed } from './helper';
 import type {
   PerfMetricsParams,
   PerfTrackerOptions,
 } from './PerfTracker.interface';
-import { getMemoryUsed } from './helper';
 
 export const APPLICATION_NAME = 'int-teams-trace';
 export const DEFAULT_INTERVAL = 60 * 1000;
@@ -160,7 +160,7 @@ export class PerfTracker extends RcModule {
           value: `${duration}`,
           unit: 'ms',
           labels: detail,
-        } as PerfMetricsParams),
+        }) as PerfMetricsParams,
     );
   }
 

@@ -6,9 +6,9 @@ import type {
 } from '../../interfaces/Webphone.interface';
 import { camelize } from '../../lib/di/utils/utils';
 
-import type { WebphoneSessionRequestHeaders } from './Webphone.interface';
 import { recordStatus } from './recordStatus';
 import { sessionStatus } from './sessionStatus';
+import type { WebphoneSessionRequestHeaders } from './Webphone.interface';
 
 let environment: Window & typeof globalThis;
 if (typeof window !== 'undefined') {
@@ -88,10 +88,13 @@ export function extractHeadersData(
     const data = headers['P-Rc-Api-Ids'][0].raw
       .split(';')
       .map((sub) => sub.split('='))
-      .reduce((accum, [key, value]) => {
-        accum[camelize(key)] = value;
-        return accum;
-      }, {} as { [key: string]: string });
+      .reduce(
+        (accum, [key, value]) => {
+          accum[camelize(key)] = value;
+          return accum;
+        },
+        {} as { [key: string]: string },
+      );
 
     if (Object.keys(data).length) {
       // TODO: fix type

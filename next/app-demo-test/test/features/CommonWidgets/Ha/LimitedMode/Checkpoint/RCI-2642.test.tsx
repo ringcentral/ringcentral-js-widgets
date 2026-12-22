@@ -7,8 +7,8 @@
  * 3. Set the {Intercepted Url}response status to 503 and set body value to {Response Body}
  *
   | NO. |Intercepted Url |Response Body |
-  | 1 | p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Helvetica Neue'; color: #dca10d} p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Helvetica Neue'}https://api-rcapps-xmnup.lab.nordigy.ru/restapi/v1.0/number-parser | p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Helvetica Neue'} p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Helvetica Neue'}{'errorCode': 'CMN-211','message': 'Error message','errors': [{ 'errorCode': 'CMN-211' }]} |
-	| 2 | p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Helvetica Neue'; color: #dca10d}https://api-rcapps-xmnup.lab.nordigy.ru/restapi/v1.0/account/~/extension/~/presence |{'errorCode': 'CMN-211','message': 'Error message','errors': [{ 'errorCode': 'CMN-211' }]} |
+  | 1 | p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Helvetica Neue'; color: #dca10d} p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Helvetica Neue'}https://labs_domain/restapi/v1.0/number-parser | p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Helvetica Neue'} p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Helvetica Neue'}{'errorCode': 'CMN-211','message': 'Error message','errors': [{ 'errorCode': 'CMN-211' }]} |
+	| 2 | p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Helvetica Neue'; color: #dca10d}https://labs_domain/restapi/v1.0/account/~/extension/~/presence |{'errorCode': 'CMN-211','message': 'Error message','errors': [{ 'errorCode': 'CMN-211' }]} |
 
  * Entry point(/s):
  *
@@ -41,6 +41,7 @@ import {
 import {
   CheckAlertAutoDismiss,
   CheckContainsAlertMessage,
+  CheckNoAnyAlerts,
 } from '../../../../../steps/Alert';
 import { CheckLimitedModeBadge } from '../../../../../steps/Badge';
 import { CommonLogin } from '../../../../../steps/CommonLogin';
@@ -121,6 +122,7 @@ export class LimitedMode extends Step {
             WaitForRenderReady,
             CheckLimitedModeBadge,
             <CheckContainsAlertMessage message="Sorry, something went wrong on our end, but we are working hard to fix it. You may have limited access to certain features. The app will recover automatically as soon as it’s available." />,
+            <CheckAlertAutoDismiss message="Sorry, something went wrong on our end, but we are working hard to fix it. You may have limited access to certain features. The app will recover automatically as soon as it’s available." />,
           ]}
         />
         <When
@@ -130,11 +132,7 @@ export class LimitedMode extends Step {
         <Then
           desc="The alert disappears automatically
 							  The 'Limited Mode' badge keep stay"
-          action={[
-            CheckLimitedModeBadge,
-            <CheckAlertAutoDismiss message="Sorry, something went wrong on our end, but we are working hard to fix it. You may have limited access to certain features. The app will recover automatically as soon as it’s available." />,
-            UseRealTimers,
-          ]}
+          action={[CheckLimitedModeBadge, CheckNoAnyAlerts, UseRealTimers]}
         />
       </Scenario>
     );

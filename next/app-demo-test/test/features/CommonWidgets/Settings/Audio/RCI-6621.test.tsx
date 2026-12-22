@@ -15,7 +15,7 @@
  * Go to Settings > Audio >Output> Ringtones, click the dropdown list
  */
 // need to import at the top
-// eslint-disable-next-line prettier/prettier
+// oxfmt-ignore
 import '../../../../steps/Mock/MockDefaultRingtoneSource';
 import {
   p2,
@@ -29,6 +29,7 @@ import {
   common,
   StepFunction,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { CheckAlertMessage } from '../../../../steps/Alert';
 import {
@@ -36,18 +37,18 @@ import {
   UploadRingtoneFile,
 } from '../../../../steps/AudioSettings';
 import { CommonLogin } from '../../../../steps/CommonLogin';
-// eslint-disable-next-line prettier/prettier
+// oxfmt-ignore
 import { CreateMock } from '../../../../steps/Mock';
 import { NavigateTo } from '../../../../steps/Router';
 
-jest.mock(
+vi.mock(
   '@ringcentral-integration/widgets/components/RingtoneSelection/helper',
-  () => {
+  async () => {
     return {
       __esModule: true,
-      ...jest.requireActual(
+      ...(await vi.importActual(
         '@ringcentral-integration/widgets/components/RingtoneSelection/helper',
-      ),
+      )),
       isAudioFile: () => true,
     };
   },

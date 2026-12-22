@@ -4,8 +4,8 @@ import React from 'react';
 import InputLine from '../InputLine';
 import LocalePicker from '../LocalePicker';
 
-import type { LocaleProps } from './SettingsPanel.interface';
 import { t } from './i18n';
+import type { LocaleProps } from './SettingsPanel.interface';
 
 export const Locale: FunctionComponent<LocaleProps> = ({
   supportedLocales,

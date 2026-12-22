@@ -1,5 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { act } from 'react';
+import { vi } from 'vitest';
 
 export const ClickDialNumberButton = async (
   char: string,
@@ -7,13 +8,13 @@ export const ClickDialNumberButton = async (
 ) => {
   if (char === '+') {
     const btn = document.querySelectorAll(`[data-sign=dialPadBtn0] path`)[1];
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     fireEvent.mouseDown(btn);
     await act(async () => {
-      jest.advanceTimersByTime(1100);
+      vi.advanceTimersByTime(1100);
     });
     fireEvent.mouseUp(btn);
-    jest.useRealTimers();
+    vi.useRealTimers();
   } else {
     const btn = document.querySelector(
       useNewDialBtn

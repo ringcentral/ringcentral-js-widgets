@@ -4,7 +4,7 @@ import type { NormalizedCall } from '@ringcentral-integration/commons/interfaces
 import type { Entity } from '@ringcentral-integration/commons/interfaces/Entity.interface';
 import type { ObjectMapValue } from '@ringcentral-integration/core/lib/ObjectMap';
 
-import type { sessionStatus } from '../Webphone';
+import type { SessionStatus } from '../Webphone';
 
 export interface ConferenceCallOptions {
   pulling?: boolean;
@@ -47,7 +47,7 @@ export interface LastCallInfo {
   extraNum?: number;
   name?: string;
   phoneNumber?: string;
-  status?: ObjectMapValue<typeof sessionStatus>;
+  status?: SessionStatus;
   lastCallContact?: Entity;
 }
 

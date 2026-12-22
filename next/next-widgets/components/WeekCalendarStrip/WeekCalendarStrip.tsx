@@ -18,11 +18,11 @@ import React, {
   useState,
 } from 'react';
 
-import { WeekCalendarDay } from './WeekCalendarDay';
-import { WeekCalendarStripProps } from './WeekCalendarStrip.interface';
 import { MAX_DAYS, WEEK_DAYS } from './constants';
 import i18n from './i18n';
 import { shouldSkipTodayNavigation } from './utils';
+import { WeekCalendarDay } from './WeekCalendarDay';
+import { WeekCalendarStripProps } from './WeekCalendarStrip.interface';
 
 dayjs.extend(utc);
 dayjs.extend(timezone);

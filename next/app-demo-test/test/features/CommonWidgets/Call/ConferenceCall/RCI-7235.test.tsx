@@ -37,18 +37,21 @@ export class RCI7235Base extends Step {
             CustomLogin,
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
-              jest
-                .spyOn(activeCallControl, 'checkIfConferenceCall')
-                .mockImplementation(async () => {
-                  console.log('mocked call for is conference call');
-                  return true;
-                });
-              jest
-                .spyOn(activeCallControl, 'enableLeaveConferenceAsHost', 'get')
-                .mockImplementation(() => {
-                  console.log('mocked call for feature flag');
-                  return true;
-                });
+              vi.spyOn(
+                activeCallControl,
+                'checkIfConferenceCall',
+              ).mockImplementation(async () => {
+                console.log('mocked call for is conference call');
+                return true;
+              });
+              vi.spyOn(
+                activeCallControl,
+                'enableLeaveConferenceAsHost',
+                'get',
+              ).mockImplementation(() => {
+                console.log('mocked call for feature flag');
+                return true;
+              });
             }) as StepFunction,
           ]}
         />

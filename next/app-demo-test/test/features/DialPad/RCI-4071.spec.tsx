@@ -1,6 +1,6 @@
 import { Entry } from '../../steps/Entry';
 import { Login } from '../../steps/Login';
 
-import { CheckHitEnterInputMoreThanThreeSpaces } from './index';
+import { CheckHitEnterInputMoreThanThreeSpaces } from '.';
 
 CheckHitEnterInputMoreThanThreeSpaces({ Login: [Entry, Login] });

@@ -32,6 +32,21 @@ import { Module } from '../../lib/di';
 import { proxify } from '../../lib/proxy/proxify';
 import type { Analytics } from '../AnalyticsV2';
 
+import {
+  ASSISTED_USERS_MYSELF,
+  COMMON_SETTINGS,
+  DEFAULT_LOCK_SETTINGS,
+  LAST_MEETING_SETTINGS,
+  PMIRequirePassword,
+  RCM_PASSWORD_REGEX,
+  SAVED_DEFAULT_MEETING_SETTINGS,
+} from './constants';
+import {
+  getExtensionName,
+  getHostId,
+  getRcmUriRegExp,
+  getRcvUriRegExp,
+} from './helper';
 import type {
   CommonPersonalMeetingSettings,
   DefaultScheduleLockedSettings,
@@ -56,21 +71,6 @@ import type {
   UserSettings,
   UserTelephonySettingResponse,
 } from './Meeting.interface';
-import {
-  ASSISTED_USERS_MYSELF,
-  COMMON_SETTINGS,
-  DEFAULT_LOCK_SETTINGS,
-  LAST_MEETING_SETTINGS,
-  PMIRequirePassword,
-  RCM_PASSWORD_REGEX,
-  SAVED_DEFAULT_MEETING_SETTINGS,
-} from './constants';
-import {
-  getExtensionName,
-  getHostId,
-  getRcmUriRegExp,
-  getRcvUriRegExp,
-} from './helper';
 import { MeetingErrors } from './meetingErrors';
 import { meetingStatus } from './meetingStatus';
 

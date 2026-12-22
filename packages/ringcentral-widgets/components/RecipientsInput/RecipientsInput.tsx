@@ -5,9 +5,9 @@ import React, { Component } from 'react';
 import { ContactDropdownList } from '../ContactDropdownList';
 import { RemoveButton } from '../RemoveButton';
 
-import { SelectedRecipients } from './SelectedRecipients';
 import { focusCampo } from './focusCampo';
 import i18n from './i18n';
+import { SelectedRecipients } from './SelectedRecipients';
 import styles from './styles.scss';
 
 type RecipientsInputProps = {

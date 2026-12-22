@@ -1,5 +1,6 @@
-import { Webphone } from '@ringcentral-integration/micro-phone/src/app/services';
-
+import { sessionStatus } from '@ringcentral-integration/micro-phone/src/app/services';
+import { getWebphoneRuntime } from '@ringcentral-integration/micro-phone/test/utils/getWebphoneRuntime';
+import { spyOnWebphone } from '@ringcentral-integration/micro-phone/test/utils/spyOnWebphone';
 /**
  * RCI-844: Multiple calls_resume current call
  * https://test_it_domain/test-cases/RCI-844
@@ -20,6 +21,7 @@ import {
   p1,
   title,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import {
   CallButtonBehavior,
@@ -54,12 +56,12 @@ export class ResumeCurrentCall extends Step {
         action={[
           Login,
           ((_, { app }) => {
-            const webphone = app.container.got(Webphone)!;
-            jest.spyOn(webphone, 'answer');
-            jest.spyOn(webphone, '_onAccepted');
-            jest.spyOn(webphone, '_holdOtherSession');
-            jest.spyOn(webphone, 'unhold');
-            jest.spyOn(webphone, 'hold');
+            const webphone = app.container.got('Webphone')!;
+            spyOnWebphone(app, 'answer');
+            vi.spyOn(getWebphoneRuntime(app, 'v1') as any, '_onAccepted');
+            vi.spyOn(getWebphoneRuntime(app, 'v1') as any, '_holdOtherSession');
+            spyOnWebphone(app, 'unhold');
+            spyOnWebphone(app, 'hold');
           }) as StepFunction,
           <MakeCall
             phoneNumber="15552556241"
@@ -94,11 +96,11 @@ export class ResumeCurrentCall extends Step {
 										Hold the previous active call"
           action={[
             ((_, { app }) => {
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
               const connectedCall = webphone.sessions.find(
                 (item) =>
                   item.direction === 'Inbound' &&
-                  item.callStatus === 'webphone-session-connected',
+                  item.callStatus === sessionStatus.connected,
               );
               SESSION_ID = connectedCall!.id;
             }) as StepFunction,
@@ -107,7 +109,7 @@ export class ResumeCurrentCall extends Step {
                 sessions.find(
                   (item: any) =>
                     item.direction === 'Inbound' &&
-                    item.callStatus === 'webphone-session-connected',
+                    item.callStatus === sessionStatus.connected,
                 )
               }
             />,
@@ -122,7 +124,7 @@ export class ResumeCurrentCall extends Step {
           desc="The call should be hold"
           action={[
             ((_, { app }) => {
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
               expect(webphone.hold).toHaveBeenCalledWith(SESSION_ID);
             }) as StepFunction,
             <CheckCallCtrlButton callButtonBehaviorType="onHold" />,
@@ -136,7 +138,7 @@ export class ResumeCurrentCall extends Step {
           desc="The call should be Unhold"
           action={[
             ((_, { app }) => {
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
               expect(webphone.unhold).toHaveBeenCalledWith(SESSION_ID);
             }) as StepFunction,
             <CheckCallCtrlButton callButtonBehaviorType="hold" />,

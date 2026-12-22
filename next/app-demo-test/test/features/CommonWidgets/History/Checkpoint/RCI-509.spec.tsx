@@ -11,7 +11,6 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
-
 /**
  * RCI-509: Check call history section without calls
  * https://test_it_domain/test-cases/RCI-509

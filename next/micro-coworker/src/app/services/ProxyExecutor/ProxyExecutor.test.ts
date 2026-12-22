@@ -3,40 +3,50 @@ import {
   ContactMatcher,
   ContactSearch,
 } from '@ringcentral-integration/micro-contacts/src/app/services';
+import { vi } from 'vitest';
 
 import { ProxyExecutor } from './';
 
+const { mockCompanyContacts } = vi.hoisted(() => ({
+  mockCompanyContacts: vi.fn(),
+}));
+
+vi.mock(
+  '@ringcentral-integration/micro-contacts/src/app/services',
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import('@ringcentral-integration/micro-contacts/src/app/services')
+    >()),
+    CompanyContacts: vi.fn(function CompanyContacts() {
+      return mockCompanyContacts;
+    }),
+  }),
+);
+
 describe('ProxyExecutor', () => {
   let proxyExecutor: ProxyExecutor;
-  const mockPortManager = jest.fn();
-  const mockCompanyContacts = jest.fn();
+  const mockPortManager = vi.fn();
   const mockCoworker = {
     isMain: true,
     isCoworker: true,
-    addProxyModules: jest.fn(),
-    addIgnoreSyncStateKeys: jest.fn(),
+    addProxyModules: vi.fn(),
+    addIgnoreSyncStateKeys: vi.fn(),
     transport: {
-      emit: jest.fn(),
-      listen: jest.fn().mockImplementation((event, callback) => {
+      emit: vi.fn(),
+      listen: vi.fn().mockImplementation((event, callback) => {
         callback();
       }),
     },
   };
   const mockContactMatcher = {
     ready: true,
-    asyncGetQueries: jest.fn(),
-    triggerMatch: jest.fn(),
-    _getQueries: jest.fn(),
+    asyncGetQueries: vi.fn(),
+    triggerMatch: vi.fn(),
+    _getQueries: vi.fn(),
   };
-  const mockContactSearch = jest.fn();
-  const mockStorage = jest.fn();
-  jest.mock('@ringcentral-integration/micro-contacts/src/app/services', () => ({
-    ...jest.requireActual(
-      '@ringcentral-integration/micro-contacts/src/app/services',
-    ),
-    CompanyContacts: jest.fn(() => mockCompanyContacts),
-  }));
-  jest.spyOn(ProxyExecutor.prototype, 'handleContactMatch' as never);
+  const mockContactSearch = vi.fn();
+  const mockStorage = vi.fn();
+  vi.spyOn(ProxyExecutor.prototype, 'handleContactMatch' as never);
 
   beforeEach(() => {
     proxyExecutor = new ProxyExecutor(
@@ -49,8 +59,8 @@ describe('ProxyExecutor', () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
-    jest.resetModules();
+    vi.clearAllMocks();
+    vi.resetModules();
   });
 
   describe('ProxyExecutor', () => {

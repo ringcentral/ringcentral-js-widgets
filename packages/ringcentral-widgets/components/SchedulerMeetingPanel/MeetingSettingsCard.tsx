@@ -84,8 +84,8 @@ export const MeetingSettingsCard: React.FC<MeetingSettingsCardProps> = (
   const allowMeetingAccess = !meeting.isOnlyAuthUserJoin
     ? ALLOW_MEETING_ACCESS.ANYONE_WITH_LINK
     : meeting.isOnlyCoworkersJoin
-    ? ALLOW_MEETING_ACCESS.SIGNED_IN_CO_WORKERS
-    : ALLOW_MEETING_ACCESS.SIGNED_IN_USERS;
+      ? ALLOW_MEETING_ACCESS.SIGNED_IN_CO_WORKERS
+      : ALLOW_MEETING_ACCESS.SIGNED_IN_USERS;
 
   const waitingRoomModeValue = meeting.waitingRoomMode;
 

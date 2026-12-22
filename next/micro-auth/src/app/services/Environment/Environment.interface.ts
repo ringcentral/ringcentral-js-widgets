@@ -6,9 +6,8 @@ export interface EnvironmentOptions {
 
 export interface SetDataOptions {
   server: SDKConfig['server'];
-  aiApiUrl?: string;
-  smartNotesIframe?: string;
-  smartNotesEnv?: string;
+  enableAiNotes?: boolean;
+  enablePiiSanitization?: boolean;
   recordingHost: string;
   enabled: boolean;
   environmentChanged?: boolean;

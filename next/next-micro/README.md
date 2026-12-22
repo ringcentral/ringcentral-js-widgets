@@ -13,6 +13,7 @@ npm install @ringcentral-integration/next-micro
 ## APIs
 
 You have three ways to use MFE with `ringcentral-mfe` in your project:
+
 1. Using static import from an MFE module.
 2. Use `next-micro` APIs to create an MFE module or an MFE app shell.
 3. Only use `dynamicLoad()` API to load an MFE module.
@@ -29,14 +30,13 @@ It is a hook to load and render a micro app in a RcViewModule.
 import { useMicroApp } from '@ringcentral-integration/next-micro';
 
 class ExampleView extends RcMicroAppView {
-    component() {
-        const MicroCore = useMicroApp(this, {
-            name: '@ringcentral-integration/micro-core',
-            loader: () =>
-                import('@ringcentral-integration/micro-core/src/bootstrap'),
-        });
-        return <MicroCore />;
-    }
+  component() {
+    const MicroCore = useMicroApp(this, {
+      name: '@ringcentral-integration/micro-core',
+      loader: () => import('@ringcentral-integration/micro-core/src/bootstrap'),
+    });
+    return <MicroCore />;
+  }
 }
 ```
 
@@ -54,15 +54,15 @@ import { exposeMicroApp } from '@ringcentral-integration/next-micro';
 import { AppView } from './app/App.view';
 
 export default exposeMicroApp({
-    modules: [
-        //... modules
-    ],
-    main: AppView,
-    share: {
-        name: 'micro-core',
-        type: 'Base',
-    },
-    renderRoot: () => document.getElementById('app'), // the element is rendered the micro app for locale dev mode
+  modules: [
+    //... modules
+  ],
+  main: AppView,
+  share: {
+    name: 'micro-core',
+    type: 'Base',
+  },
+  renderRoot: () => document.getElementById('app'), // the element is rendered the micro app for locale dev mode
 });
 ```
 
@@ -76,12 +76,12 @@ import { RcMicroAppView } from '@ringcentral-integration/next-micro';
 import React from 'react';
 
 @injectable({
-    name: 'AppView',
+  name: 'AppView',
 })
 export class AppView extends RcMicroAppView {
-    component() {
-        if (!this.isAppShell) return null;
-        return <>mfe example content</>;
-    }
+  component() {
+    if (!this.isAppShell) return null;
+    return <>mfe example content</>;
+  }
 }
 ```

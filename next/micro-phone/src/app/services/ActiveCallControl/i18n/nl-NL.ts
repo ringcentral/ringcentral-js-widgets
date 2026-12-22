@@ -19,6 +19,8 @@ export default {
     'Kan oproep niet naar voicemail verzenden vanwege een interne fout',
   transferError: 'Kan de oproep niet doorschakelen. Probeer het later opnieuw.',
   forwardSuccess: 'Oproep doorverbonden',
+  forwardUnconfirmed:
+    'Het doorschakelen kon niet worden bevestigd. Controleer het gesprek voordat u het opnieuw probeert.',
   somethingWentWrong: 'Er is een fout opgetreden. Probeer het opnieuw.',
   noOutboundCallWithoutDL:
     'Uw extensie mag momenteel geen uitgaande oproepen plaatsen met de browser. Neem contact op met uw accountvertegenwoordiger voor een upgrade.',
@@ -42,6 +44,7 @@ export default {
 // @key: @#@"toVoiceMailError"@#@ @source: @#@"Cannot send call to voicemail due to internal error"@#@
 // @key: @#@"transferError"@#@ @source: @#@"Cannot transfer the call. Please try again later."@#@
 // @key: @#@"forwardSuccess"@#@ @source: @#@"Call forwarded"@#@
+// @key: @#@"forwardUnconfirmed"@#@ @source: @#@"Could not confirm forwarding. Check the call before trying again."@#@
 // @key: @#@"somethingWentWrong"@#@ @source: @#@"Something went wrong. Please try again."@#@
 // @key: @#@"noOutboundCallWithoutDL"@#@ @source: @#@"Your extension is not allowed to make outbound calls with browser currently, please contact your account representative for an upgrade."@#@
 // @key: @#@"tooManyParticipants"@#@ @source: @#@"Maximum number of participants is reached."@#@

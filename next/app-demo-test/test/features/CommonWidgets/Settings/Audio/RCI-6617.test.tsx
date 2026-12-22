@@ -9,9 +9,8 @@
  * Go to Settings > Audio >Output> Ringtones
  */
 // need to import at the top
-// eslint-disable-next-line prettier/prettier
+// oxfmt-ignore
 import '../../../../steps/Mock/MockDefaultRingtoneSource';
-import { Webphone } from '@ringcentral-integration/micro-phone/src/app/services';
 import {
   p2,
   it,
@@ -33,7 +32,7 @@ import {
 } from '../../../../steps/AudioSettings';
 import { MakeInboundCall } from '../../../../steps/Call';
 import { CommonLogin } from '../../../../steps/CommonLogin';
-// eslint-disable-next-line prettier/prettier
+// oxfmt-ignore
 import { CreateMock } from '../../../../steps/Mock';
 import { NavigateTo } from '../../../../steps/Router';
 
@@ -234,7 +233,7 @@ export class DefaultRingtone extends Step {
           action={[
             <CheckRingtoneClosedAndSelected value="Crystal Ball" />,
             (_: any, { app }: any) => {
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
               expect(webphone.incomingAudio).toBe('crystal_ball.mp3');
             },
           ]}
@@ -252,7 +251,7 @@ export class DefaultRingtone extends Step {
           action={(_: any, { app }: any) => {
             // ringtone setting only set ringtone url to webphone.userAgent.audioHelper
             // the rest of part is handled by webphone module
-            const webphone = app.container.got(Webphone)!;
+            const webphone = app.container.got('Webphone')!;
             expect(webphone.incomingAudio).toBe('');
             expect(webphone._webphone.userAgent.audioHelper._incoming).toBe('');
           }}

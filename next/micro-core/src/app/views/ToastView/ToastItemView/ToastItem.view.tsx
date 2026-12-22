@@ -11,12 +11,12 @@ import type {
   ToastDehydratedPortal,
 } from '../../../services';
 
+import { ToastItemViewContext, ToastViewContextValue } from './contexts';
 import type {
   ToastItemProps,
   ToastItemViewOptions,
 } from './ToastItem.view.interface';
 import { ToastItemPanel } from './ToastItemPanel';
-import { ToastItemViewContext, ToastViewContextValue } from './contexts';
 
 export type ToastItemViewProps = ToastItemProps & {
   toast: ToastDehydratedPortal;

@@ -110,7 +110,7 @@ export class SpringModalView extends RcViewModule {
             className={
               isCompact
                 ? `p-0 ${ContentProps?.className ?? ''}`
-                : ContentProps?.className ?? ''
+                : (ContentProps?.className ?? '')
             }
           >
             {content}

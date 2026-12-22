@@ -7,6 +7,7 @@ import { Locale } from '@ringcentral-integration/micro-core/src/app/services';
 import type { UIFunctions, UIProps } from '@ringcentral-integration/next-core';
 import {
   computed,
+  inject,
   injectable,
   optional,
   RcViewModule,
@@ -17,7 +18,8 @@ import {
 import FlipPanel from '@ringcentral-integration/widgets/components/FlipPanel';
 import React, { useRef } from 'react';
 
-import { ForwardingNumber, Webphone } from '../../services';
+import { ForwardingNumber } from '../../services';
+import type { WebphoneLike } from '../../services/Webphone';
 
 import type {
   FlipViewOptions,
@@ -41,7 +43,7 @@ export class FlipView extends RcViewModule {
 
   constructor(
     protected _locale: Locale,
-    protected _webphone: Webphone,
+    @inject('Webphone') protected _webphone: WebphoneLike,
     protected _forwardingNumber: ForwardingNumber,
     protected _regionSettings: RegionSettings,
     protected _router: RouterPlugin,

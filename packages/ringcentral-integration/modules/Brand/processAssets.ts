@@ -16,6 +16,13 @@ export const processAssets = (
   origin = origin.replace(/\/+$/, '');
 
   const getUrl = (url: string) => {
+    if (url.startsWith('..')) {
+      try {
+        return new URL(url, `${origin}/`).href;
+      } catch {
+        return `${origin}/${url}`;
+      }
+    }
     return `${origin}${url}`;
   };
 

@@ -11,7 +11,7 @@ import {
   getStagedState,
   setStagedModule,
   setStagedState,
-} from '../utils/index';
+} from '../utils';
 
 export const action = (
   target: object,

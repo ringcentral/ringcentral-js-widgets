@@ -7,6 +7,7 @@ import {
   title,
   ut,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { ObjectProxy } from '../../lib/ObjectProxy';
 
@@ -16,8 +17,8 @@ import { ObjectProxy } from '../../lib/ObjectProxy';
 class ObjectProxyTest extends Step {
   run() {
     let proxyChrome: typeof chrome;
-    const sendMessageSpy = jest.fn();
-    const addListenerSpy = jest.fn();
+    const sendMessageSpy = vi.fn();
+    const addListenerSpy = vi.fn();
     return (
       <Scenario desc="Check ObjectProxy">
         <When

@@ -101,6 +101,7 @@ export class SmsConsentDialogView extends RcViewModule {
           root: '!px-0',
         },
         fullScreen: true,
+        slideFromRight: true,
         disableBackdropClick: true,
         disableEscapeKeyDown: true,
         disableRestoreFocus: true,
@@ -433,6 +434,7 @@ export class SmsConsentDialogView extends RcViewModule {
         success: true,
       };
     } catch (error) {
+      this.logger.log('reloadLatestConsentRecord error', error);
       this._toast.danger({
         message: t('openSettingsError'),
         ttl: 5000,

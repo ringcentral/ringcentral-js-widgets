@@ -1,15 +1,20 @@
 import { toHashPseudoString } from '@ringcentral-integration/i18n/lib/toPseudoString';
 import fs from 'fs';
+import { vi } from 'vitest';
 
-import { generateJsonData, generateXlfData } from './index';
+import { generateJsonData, generateXlfData } from '.';
 
 // Mock fs module
-jest.mock('fs');
-jest.mock('@ringcentral-integration/i18n/lib/toPseudoString');
+const fsMock = vi.hoisted(() => ({
+  existsSync: vi.fn(),
+  readFileSync: vi.fn(),
+}));
+vi.mock('fs', () => ({ ...fsMock, default: fsMock }));
+vi.mock('@ringcentral-integration/i18n/lib/toPseudoString');
 
 describe('generateData', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     // Mock fs.existsSync to return true by default
     fs.existsSync.mockReturnValue(true);
     // Mock fs.readFileSync to return a valid package.json

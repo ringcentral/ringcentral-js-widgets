@@ -1,3 +1,5 @@
+import { vi } from 'vitest';
+
 import { ContactDetailsUI } from '../../../modules/ContactDetailsUI/ContactDetailsUI';
 
 import { phone } from './testSetup';
@@ -5,7 +7,7 @@ import { phone } from './testSetup';
 // TODO: prefer IT
 describe.skip('use contactId and contactType to get the specific contact', () => {
   const mockContactsModule = {
-    findContact: jest.fn(),
+    findContact: vi.fn(),
   };
 
   test.each`

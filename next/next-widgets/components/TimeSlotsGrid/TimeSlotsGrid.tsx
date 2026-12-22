@@ -6,7 +6,9 @@ export interface TimeSlotIdentity {
   originalTime: string;
 }
 
-export interface DisplayTimeSlot<T extends TimeSlotIdentity = TimeSlotIdentity> {
+export interface DisplayTimeSlot<
+  T extends TimeSlotIdentity = TimeSlotIdentity,
+> {
   timeSlot: T;
   displayTime: string;
 }
@@ -86,7 +88,7 @@ function TimeSlotsGridComponent<T extends TimeSlotIdentity>(
 }
 
 export const TimeSlotsGrid = React.forwardRef(TimeSlotsGridComponent) as <
-  T extends TimeSlotIdentity
+  T extends TimeSlotIdentity,
 >(
   props: TimeSlotsGridProps<T> & React.RefAttributes<HTMLDivElement>,
 ) => React.ReactElement | null;

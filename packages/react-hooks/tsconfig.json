@@ -2,12 +2,12 @@
   "extends": "../tsconfig.json",
   "include": ["./**/*.ts", "./**/*.tsx"],
   "exclude": ["./test/**/*", "./**/*.test.ts", "./**/*.test.tsx"],
-  "files": [
-    "../ringcentral-widgets/typings/react.d.ts"
-  ],
+  "files": ["../ringcentral-widgets/typings/react.d.ts"],
   "compilerOptions": {
     "outDir": "../../build/react-hooks",
     "noEmit": false,
+    "module": "commonjs",
+    "moduleResolution": "bundler",
     "sourceMap": true
   }
 }

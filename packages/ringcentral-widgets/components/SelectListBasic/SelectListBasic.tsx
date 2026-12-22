@@ -14,8 +14,8 @@ import { TOOLTIP_LONG_DELAY_TIME } from '../../lib/toolTipDelayTime';
 import { AnimationPanel } from '../AnimationPanel';
 import BackHeader from '../BackHeaderV2';
 import { Tooltip } from '../Rcui/Tooltip';
-import type { ListViewProps } from '../SelectList/ListView';
 import selectListI18n from '../SelectList/i18n';
+import type { ListViewProps } from '../SelectList/ListView';
 
 import i18n from './i18n';
 import styles from './styles.scss';

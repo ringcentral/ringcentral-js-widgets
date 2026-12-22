@@ -51,9 +51,7 @@ export const SelectLineItem: FunctionComponent<{
         variant="box"
         value={value}
         className={styles.selectSection}
-        onChange={(e: ChangeEvent<{ value: any }>) =>
-          onChange(e.target.value)
-        }
+        onChange={(e: ChangeEvent<{ value: any }>) => onChange(e.target.value)}
       >
         {options.map(({ value, label }) => {
           return (

@@ -42,14 +42,12 @@ export class RCI7783 extends Step {
           action={
             ((_, { app }) => {
               const cprClient = app.container.got(CPRClient)!;
-              jest
-                .spyOn(cprClient, 'getEDRInfo')
-                .mockImplementation(async () => {
-                  return {
-                    cprUri: '',
-                    token: '',
-                  };
-                });
+              vi.spyOn(cprClient, 'getEDRInfo').mockImplementation(async () => {
+                return {
+                  cprUri: '',
+                  token: '',
+                };
+              });
             }) as StepFunction
           }
         />

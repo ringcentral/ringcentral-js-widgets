@@ -48,10 +48,8 @@ export default {
   text: 'Texto',
   consentManagement: 'Gestão de consentimento',
   log: 'Registo',
+  ai: 'IA',
   general: 'Geral',
-  showMatches: 'Mostrar correspondências para chamadas recebidas',
-  popUpAppForInboundCall:
-    'Abrir a aplicação numa janela pop-up para chamadas recebidas',
   theme: 'Tema',
   syncSettings: 'Sincronizar definições do administrador mais recentes',
 } as const;
@@ -103,8 +101,7 @@ export default {
 // @key: @#@"text"@#@ @source: @#@"Text"@#@
 // @key: @#@"consentManagement"@#@ @source: @#@"Consent management"@#@
 // @key: @#@"log"@#@ @source: @#@"Log"@#@
+// @key: @#@"ai"@#@ @source: @#@"AI"@#@
 // @key: @#@"general"@#@ @source: @#@"General"@#@
-// @key: @#@"showMatches"@#@ @source: @#@"Show matches for inbound calls"@#@
-// @key: @#@"popUpAppForInboundCall"@#@ @source: @#@"Pop up the app for inbound calls"@#@
 // @key: @#@"theme"@#@ @source: @#@"Theme"@#@
 // @key: @#@"syncSettings"@#@ @source: @#@"Sync latest admin settings"@#@

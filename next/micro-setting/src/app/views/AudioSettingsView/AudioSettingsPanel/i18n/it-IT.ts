@@ -21,6 +21,7 @@ export default {
   stopPlaybackButton: 'Interrompi verifica',
   startTestButton: 'Verifica altoparlante',
   stopTestDescription: 'Riproduzione di un suono campione in corso...',
+  noiseReduction: 'Elimina rumore di fondo',
 } as const;
 
 // @key: @#@"title"@#@ @source: @#@"Audio"@#@
@@ -43,3 +44,4 @@ export default {
 // @key: @#@"stopPlaybackButton"@#@ @source: @#@"Stop test"@#@
 // @key: @#@"startTestButton"@#@ @source: @#@"Test speaker"@#@
 // @key: @#@"stopTestDescription"@#@ @source: @#@"Playing sample sound..."@#@
+// @key: @#@"noiseReduction"@#@ @source: @#@"Remove my background noise"@#@

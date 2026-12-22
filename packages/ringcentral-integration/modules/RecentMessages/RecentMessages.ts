@@ -16,6 +16,7 @@ import { sortByDate } from '../../lib/messageHelper';
 import { proxify } from '../../lib/proxy/proxify';
 import type { MessageStoreConversations } from '../MessageStore';
 
+import { MessageStatus } from './messageStatus';
 import type {
   CleanUpMessagesOptions,
   Deps,
@@ -25,7 +26,6 @@ import type {
   LoadSuccessOptions,
   RecentMessage,
 } from './RecentMessages.interface';
-import { MessageStatus } from './messageStatus';
 import {
   dedup,
   filterPhoneNumber,
@@ -102,13 +102,16 @@ export class RecentMessages extends RcModuleV2<Deps> {
 
   @computed((that: RecentMessages) => [that.messages])
   get unreadMessageCounts() {
-    return Object.keys(this.messages).reduce((unreadCounts, contactId) => {
-      unreadCounts[contactId] = this.messages[contactId].reduce(
-        (acc, cur) => acc + (cur.readStatus !== 'Read' ? 1 : 0),
-        0,
-      );
-      return unreadCounts;
-    }, {} as Record<string, number>);
+    return Object.keys(this.messages).reduce(
+      (unreadCounts, contactId) => {
+        unreadCounts[contactId] = this.messages[contactId].reduce(
+          (acc, cur) => acc + (cur.readStatus !== 'Read' ? 1 : 0),
+          0,
+        );
+        return unreadCounts;
+      },
+      {} as Record<string, number>,
+    );
   }
 
   get isMessagesLoaded() {

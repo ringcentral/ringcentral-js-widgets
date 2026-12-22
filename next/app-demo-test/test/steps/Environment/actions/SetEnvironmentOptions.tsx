@@ -3,6 +3,7 @@ import { Environment } from '@ringcentral-integration/micro-auth/src/app/service
 import type { StepFunction } from '@ringcentral-integration/test-utils';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { vi } from 'vitest';
 
 export const SetEnvironmentOptions: StepFunction<{
   server?: string;
@@ -15,7 +16,7 @@ export const SetEnvironmentOptions: StepFunction<{
   // mock
   const environment = app.container.got(Environment);
   let newSdkConfig: SDKConfig = { clientId: '', clientSecret: '' };
-  jest.spyOn(environment, 'changeEnvironment').mockImplementation(() => {
+  vi.spyOn(environment, 'changeEnvironment').mockImplementation(() => {
     newSdkConfig = environment._getSdkConfig();
   });
 

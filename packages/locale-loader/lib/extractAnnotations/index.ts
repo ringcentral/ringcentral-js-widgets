@@ -3,7 +3,9 @@ interface ExtractAnnotationsResult {
   annotations: Map<string, any>;
 }
 
-export default function extractAnnotations(content: string): ExtractAnnotationsResult {
+export default function extractAnnotations(
+  content: string,
+): ExtractAnnotationsResult {
   const annotationRegExp = /\/\/ @key: @#@(.*)@#@.*?@source: @#@(.*)@#@/g;
   const annotations = new Map<string, any>();
   let match;

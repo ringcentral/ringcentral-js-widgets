@@ -8,8 +8,10 @@ test('runner deep step with JSX', async () => {
     run() {}
   }
 
-  interface StepFunctionWithContext<P = {}, C = {}>
-    extends StepFunction<P, C & { bar: string }> {}
+  interface StepFunctionWithContext<P = {}, C = {}> extends StepFunction<
+    P,
+    C & { bar: string }
+  > {}
 
   const FooBar: StepFunctionWithContext<{ fooBar: string }> = (
     props,

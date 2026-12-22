@@ -28,6 +28,7 @@ import {
   UseFakeTimers,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import {
   CheckCallControlPage,
@@ -59,7 +60,7 @@ export class RCI2618 extends Step {
   );
   run() {
     const { CreateMock, Login } = this;
-    const checkConnectionFuncSpy = jest.fn();
+    const checkConnectionFuncSpy = vi.fn();
     return (
       <Scenario
         desc="Verify the app should recover normal mode when platform is accessible"
@@ -91,8 +92,8 @@ export class RCI2618 extends Step {
             <CheckCallButtonActive />,
             () => {
               checkConnectionFuncSpy.mockReset();
-              jest.advanceTimersByTime(5000 + 1000);
-              jest.useRealTimers();
+              vi.advanceTimersByTime(5000 + 1000);
+              vi.useRealTimers();
               expect(checkConnectionFuncSpy).not.toHaveBeenCalled();
             },
             <MakeOutboundCall phoneNumber={'+18882556247'} />,

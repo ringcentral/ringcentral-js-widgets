@@ -4,27 +4,27 @@ The Core MFE provides complete Brand business features, including Theme, Locale,
 
 ## Services
 
--   Alert
--   MicroCore
--   Brand
--   SleepDetector
--   Locale
--   Theme
--   Toast
--   DataMatcher
--   LoggerBase
--   DateTimeFormat
+- Alert
+- MicroCore
+- Brand
+- SleepDetector
+- Locale
+- Theme
+- Toast
+- DataMatcher
+- LoggerBase
+- DateTimeFormat
 
 ## Pages
 
--   ModalView
--   ToastView
--   MicroCoreView
+- ModalView
+- ToastView
+- MicroCoreView
 
 ## Plugins
 
--   BlockPlugin
--   ThemePlugin
+- BlockPlugin
+- ThemePlugin
 
 ## Interface Types
 
@@ -50,14 +50,14 @@ TBD
 >
 > Account: N/A
 
--   MFE mode with Gzip: 522 KB
+- MFE mode with Gzip: 522 KB
 
 |                               | Before Login | After Login |
 | :---------------------------- | -----------: | :---------: |
 | LCP(Largest Contentful Paint) |        0.33s |     N/A     |
 | TTI(Time to Interactive)      |        0.33s |     N/A     |
 
--   SPA mode With Gzip: 292 KB
+- SPA mode With Gzip: 292 KB
 
 |                               | Before Login | After Login |
 | :---------------------------- | -----------: | :---------: |

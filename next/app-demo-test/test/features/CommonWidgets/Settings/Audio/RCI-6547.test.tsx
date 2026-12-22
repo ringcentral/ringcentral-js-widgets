@@ -26,6 +26,7 @@ import {
   UseRealTimers,
   common,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import {
   CheckTestVolumeHint,
@@ -66,8 +67,8 @@ export class StopTestMicrophone extends Step {
             MockBeforeStopRecording,
             (_: any, { app }: any) => {
               const volumeInspector = app.container.got(VolumeInspector)!;
-              jest.spyOn(volumeInspector.outputEl, 'play');
-              jest.spyOn(volumeInspector.outputEl, 'pause');
+              vi.spyOn(volumeInspector.outputEl, 'play');
+              vi.spyOn(volumeInspector.outputEl, 'pause');
             },
             // click stop recording
             <CheckTestVolumeHint

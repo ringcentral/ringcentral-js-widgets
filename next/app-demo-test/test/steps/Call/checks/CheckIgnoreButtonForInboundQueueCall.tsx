@@ -1,13 +1,11 @@
-import {
-  ActiveCallControl,
-  Webphone,
-} from '@ringcentral-integration/micro-phone/src/app/services';
+import { ActiveCallControl } from '@ringcentral-integration/micro-phone/src/app/services';
 import type { RcMock } from '@ringcentral-integration/mock';
 import {
   waitForRenderReady,
   type StepFunction,
 } from '@ringcentral-integration/test-utils';
 import { fireEvent, waitFor } from '@testing-library/react';
+import { vi } from 'vitest';
 
 import { ClickBackButton } from '../actions';
 
@@ -18,7 +16,7 @@ export const CheckIgnoreButtonForInboundQueueCall: StepFunction<
   CheckIgnoreButtonForInboundQueueCallProps
 > = async ({ isGoToAllCallsPage = false }, { app }) => {
   const activeCallControl = app.container.got(ActiveCallControl)!;
-  const ignoreCall = jest.spyOn(activeCallControl, 'ignore');
+  const ignoreCall = vi.spyOn(activeCallControl, 'ignore');
   const rcMock: RcMock = global.instance.rcMock;
 
   await rcMock.makeCall({
@@ -27,7 +25,7 @@ export const CheckIgnoreButtonForInboundQueueCall: StepFunction<
   });
   await waitForRenderReady();
 
-  const webphone = app.container.got(Webphone)!;
+  const webphone = app.container.got('Webphone')!;
   const sessions = webphone.sessions;
   await webphone.updateSessionsState([
     {

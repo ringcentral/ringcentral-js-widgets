@@ -16,6 +16,7 @@ import {
   StoragePlugin,
   testBed,
 } from '@ringcentral-integration/next-core';
+import { vi } from 'vitest';
 
 import {
   meetingOperationErrorReason,
@@ -35,9 +36,9 @@ const createRcVideo = ({
   rcVideoOptions?: { enablePersonalMeeting?: boolean };
 } = {}) => {
   const toast = {
-    danger: jest.fn(),
-    success: jest.fn(),
-    warning: jest.fn(),
+    danger: vi.fn(),
+    success: vi.fn(),
+    warning: vi.fn(),
   };
   const rcVideo = testBed({
     main: RcVideo,
@@ -48,7 +49,7 @@ const createRcVideo = ({
         provide: Brand,
         useValue: { appName: 'RingCentral', id: '1210', name: 'RingCentral' },
       },
-      { provide: StoragePlugin, useValue: { enable: jest.fn() } },
+      { provide: StoragePlugin, useValue: { enable: vi.fn() } },
       { provide: AccountInfo, useValue: { id: 1001 } },
       {
         provide: ExtensionInfo,
@@ -60,8 +61,8 @@ const createRcVideo = ({
       {
         provide: Analytics,
         useValue: {
-          getTrackTarget: jest.fn(),
-          track: jest.fn(),
+          getTrackTarget: vi.fn(),
+          track: vi.fn(),
         },
       },
       {
@@ -77,34 +78,32 @@ const createRcVideo = ({
       },
       {
         provide: Initiator,
-        useValue: { beforeInitialize: jest.fn() },
+        useValue: { beforeInitialize: vi.fn() },
       },
     ],
   }).instance;
 
-  jest
-    .spyOn(rcVideo, 'patchBridges')
-    .mockRejectedValue(new Error('bridge update failed'));
-  jest
-    .spyOn(
-      rcVideo as unknown as {
-        _getDialinNumbers: () => Promise<unknown[]>;
-      },
-      '_getDialinNumbers',
-    )
-    .mockResolvedValue([]);
-  jest.spyOn(rcVideo, 'getExtensionInfo').mockResolvedValue({
+  vi.spyOn(rcVideo, 'patchBridges').mockRejectedValue(
+    new Error('bridge update failed'),
+  );
+  vi.spyOn(
+    rcVideo as unknown as {
+      _getDialinNumbers: () => Promise<unknown[]>;
+    },
+    '_getDialinNumbers',
+  ).mockResolvedValue([]);
+  vi.spyOn(rcVideo, 'getExtensionInfo').mockResolvedValue({
     name: 'Test User',
   });
-  jest.spyOn(rcVideo.logger, 'error').mockImplementation();
-  jest.spyOn(rcVideo.logger, 'log').mockImplementation();
+  vi.spyOn(rcVideo.logger, 'error').mockImplementation(() => undefined);
+  vi.spyOn(rcVideo.logger, 'log').mockImplementation(() => undefined);
 
   return { rcVideo, toast };
 };
 
 describe('RcVideo caller-owned operation errors', () => {
   it('treats a missing personal meeting as no PMI without opening a Toast', async () => {
-    const get = jest.fn().mockRejectedValue({
+    const get = vi.fn().mockRejectedValue({
       response: {
         status: 400,
       },
@@ -136,14 +135,12 @@ describe('RcVideo caller-owned operation errors', () => {
 
   it('returns create failures without opening a Toast in result mode', async () => {
     const { rcVideo, toast } = createRcVideo();
-    jest
-      .spyOn(
-        rcVideo as unknown as {
-          _postBridges: (...args: unknown[]) => Promise<unknown>;
-        },
-        '_postBridges',
-      )
-      .mockRejectedValue(new Error('bridge creation failed'));
+    vi.spyOn(
+      rcVideo as unknown as {
+        _postBridges: (...args: unknown[]) => Promise<unknown>;
+      },
+      '_postBridges',
+    ).mockRejectedValue(new Error('bridge creation failed'));
 
     const result = await rcVideo.createMeeting(
       { usePersonalMeetingId: false } as never,
@@ -188,7 +185,7 @@ describe('RcVideo caller-owned operation errors', () => {
 
   it('rethrows lookup failures outside result mode', async () => {
     const error = new Error('lookup failed');
-    const get = jest.fn().mockRejectedValue(error);
+    const get = vi.fn().mockRejectedValue(error);
     const { rcVideo } = createRcVideo({
       client: {
         service: {
@@ -202,13 +199,13 @@ describe('RcVideo caller-owned operation errors', () => {
 
   it('uses the operation locale for a PMI title and invitation', async () => {
     const { rcVideo } = createRcVideo();
-    jest.spyOn(rcVideo, 'patchBridges').mockResolvedValue({
+    vi.spyOn(rcVideo, 'patchBridges').mockResolvedValue({
       id: 'meeting-id',
       joinUri: 'https://v.ringcentral.com/join/123456789',
       shortId: '123456789',
       usePersonalMeetingId: false,
     } as never);
-    const getMeetingInvitation = jest
+    const getMeetingInvitation = vi
       .spyOn(rcVideo, 'getMeetingInvitation')
       .mockResolvedValue('localized invitation');
 
@@ -244,13 +241,13 @@ describe('RcVideo caller-owned operation errors', () => {
 
   it('keeps legacy invitation and service locale fallbacks', async () => {
     const { rcVideo } = createRcVideo();
-    jest.spyOn(rcVideo, 'patchBridges').mockResolvedValue({
+    vi.spyOn(rcVideo, 'patchBridges').mockResolvedValue({
       id: 'meeting-id',
       joinUri: 'https://v.ringcentral.com/join/123456789',
       shortId: '123456789',
       usePersonalMeetingId: false,
     } as never);
-    const getMeetingInvitation = jest
+    const getMeetingInvitation = vi
       .spyOn(rcVideo, 'getMeetingInvitation')
       .mockResolvedValue('localized invitation');
     const meeting = {
@@ -316,11 +313,13 @@ describe('RcVideo caller-owned operation errors', () => {
 
   it('handles availability failures after an unreadable response body', async () => {
     const { rcVideo, toast } = createRcVideo();
-    const checkIfHAError = jest.fn().mockResolvedValue(true);
+    const checkIfHAError = vi.fn().mockResolvedValue(true);
 
     (
       rcVideo as unknown as {
-        _availabilityMonitor?: { checkIfHAError: (errors: unknown) => Promise<boolean> };
+        _availabilityMonitor?: {
+          checkIfHAError: (errors: unknown) => Promise<boolean>;
+        };
       }
     )._availabilityMonitor = { checkIfHAError };
 
@@ -331,7 +330,7 @@ describe('RcVideo caller-owned operation errors', () => {
     )._errorHandle({
       response: {
         clone: () => ({
-          json: jest.fn().mockRejectedValue(new Error('invalid json')),
+          json: vi.fn().mockRejectedValue(new Error('invalid json')),
         }),
       },
     });

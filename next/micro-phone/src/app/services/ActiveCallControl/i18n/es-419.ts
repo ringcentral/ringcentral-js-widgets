@@ -21,6 +21,8 @@ export default {
   transferError:
     'No se puede transferir la llamada. Inténtelo de nuevo más tarde.',
   forwardSuccess: 'Llamada desviada',
+  forwardUnconfirmed:
+    'No se pudo confirmar el desvío. Revise la llamada antes de volver a intentarlo.',
   somethingWentWrong: 'Se ha producido un error. Vuelva a intentarlo.',
   noOutboundCallWithoutDL:
     'En este momento, su extensión no puede hacer llamadas salientes con el navegador. Comuníquese con el representante de su cuenta para acceder a la actualización.',
@@ -44,6 +46,7 @@ export default {
 // @key: @#@"toVoiceMailError"@#@ @source: @#@"Cannot send call to voicemail due to internal error"@#@
 // @key: @#@"transferError"@#@ @source: @#@"Cannot transfer the call. Please try again later."@#@
 // @key: @#@"forwardSuccess"@#@ @source: @#@"Call forwarded"@#@
+// @key: @#@"forwardUnconfirmed"@#@ @source: @#@"Could not confirm forwarding. Check the call before trying again."@#@
 // @key: @#@"somethingWentWrong"@#@ @source: @#@"Something went wrong. Please try again."@#@
 // @key: @#@"noOutboundCallWithoutDL"@#@ @source: @#@"Your extension is not allowed to make outbound calls with browser currently, please contact your account representative for an upgrade."@#@
 // @key: @#@"tooManyParticipants"@#@ @source: @#@"Maximum number of participants is reached."@#@

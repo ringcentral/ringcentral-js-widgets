@@ -1,6 +1,7 @@
 import { render, waitFor } from '@ringcentral-integration/test-utils';
-import '@testing-library/jest-dom';
 import React from 'react';
+import '@testing-library/jest-dom/vitest';
+import { vi } from 'vitest';
 
 import { ContactSearchPanel } from '../../components/ContactSearchPanel/ContactSearchPanel';
 import { TabsEnum } from '../../components/ContactSearchPanel/ContactSearchPanelEnum';
@@ -25,14 +26,14 @@ const getProps = () => ({
   isThirdPartySearching: false,
   directlyProceedText: 'Call',
   defaultTab: TabsEnum.company,
-  searchHandler: jest.fn().mockResolvedValue(undefined),
-  setFilterString: jest.fn(),
+  searchHandler: vi.fn().mockResolvedValue(undefined),
+  setFilterString: vi.fn(),
   formatPhone: (phoneNumber: string) => phoneNumber,
-  getCompanyExtraInfoByIds: jest.fn(),
-  changeTabTrack: jest.fn(),
-  getPresence: jest.fn().mockResolvedValue(null),
-  optionClickHandler: jest.fn(),
-  triggerEventTracking: jest.fn(),
+  getCompanyExtraInfoByIds: vi.fn(),
+  changeTabTrack: vi.fn(),
+  getPresence: vi.fn().mockResolvedValue(null),
+  optionClickHandler: vi.fn(),
+  triggerEventTracking: vi.fn(),
   inputRef: React.createRef<HTMLInputElement>(),
   userInput: 'ali',
 });

@@ -1,5 +1,3 @@
-import { expect } from 'chai';
-
 import { validateNumbers } from './validateNumbers';
 
 describe('validateNumbers', () => {
@@ -10,7 +8,7 @@ describe('validateNumbers', () => {
       areaCode: '666',
       allowRegionSettings: true,
     });
-    expect(result).to.deep.equal(['+16668370000']);
+    expect(result).toEqual(['+16668370000']);
   });
 
   it('should return result true if one number is special number', async () => {
@@ -20,7 +18,7 @@ describe('validateNumbers', () => {
       areaCode: '666',
       allowRegionSettings: true,
     });
-    expect(result).to.deep.equal(['911']);
+    expect(result).toEqual(['911']);
   });
 
   it('should return result true if one number is not an extension number', async () => {
@@ -30,7 +28,7 @@ describe('validateNumbers', () => {
       areaCode: '666',
       allowRegionSettings: true,
     });
-    expect(result).to.deep.equal(['999']);
+    expect(result).toEqual(['999']);
   });
 
   it('should throw error if one number is not an valid number', async () => {
@@ -41,9 +39,9 @@ describe('validateNumbers', () => {
         areaCode: '666',
         allowRegionSettings: true,
       });
-    }).to.throw();
+    }).toThrow();
     //   const result = validateNumbers(['*&%^&%'], validateNumbersOptions, brandId);
-    //   expect(result).to.deep.equal(['*&%^&%'], {
+    //   expect(result).toEqual(['*&%^&%'], {
     //     phoneNumber: '*&%^&%',
     //     type: 'noToNumber'
     //   });

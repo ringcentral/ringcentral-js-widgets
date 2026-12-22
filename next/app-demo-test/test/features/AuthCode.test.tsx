@@ -12,6 +12,7 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { Entry } from '../steps/Entry';
 import { Login } from '../steps/Login';
@@ -76,8 +77,8 @@ export class CheckAuthModule extends Step {
           action={
             (async (_, { app, payload }) => {
               const auth = app.container.got(Auth)!;
-              payload.loggedInFn = jest.fn();
-              payload.loggedInFn1 = jest.fn();
+              payload.loggedInFn = vi.fn();
+              payload.loggedInFn1 = vi.fn();
               auth.addAfterLoggedInHandler(payload.loggedInFn);
               const loggedInFnCallback1 = auth.addAfterLoggedInHandler(
                 payload.loggedInFn1,
@@ -85,8 +86,8 @@ export class CheckAuthModule extends Step {
               expect(typeof loggedInFnCallback1 === 'function').toBeTruthy();
               loggedInFnCallback1();
 
-              payload.refreshErrorFn = jest.fn();
-              payload.refreshErrorFn1 = jest.fn();
+              payload.refreshErrorFn = vi.fn();
+              payload.refreshErrorFn1 = vi.fn();
               auth.addRefreshErrorHandler(payload.refreshErrorFn);
               const refreshErrorFnCallback1 = auth.addRefreshErrorHandler(
                 payload.refreshErrorFn1,

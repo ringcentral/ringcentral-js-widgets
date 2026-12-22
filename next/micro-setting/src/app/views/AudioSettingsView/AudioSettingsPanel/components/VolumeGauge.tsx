@@ -8,9 +8,11 @@ type VolumeGaugeProps = {
   isRecording?: boolean;
 };
 
-const GaugeWrapper: FC<PropsWithChildren<{
-  size: number;
-}>> = ({ children, size, ...rest }) => {
+const GaugeWrapper: FC<
+  PropsWithChildren<{
+    size: number;
+  }>
+> = ({ children, size, ...rest }) => {
   const width = size * 8;
   return (
     <div
@@ -23,9 +25,11 @@ const GaugeWrapper: FC<PropsWithChildren<{
   );
 };
 
-const Gauge: FC<PropsWithChildren<{
-  volume: number;
-}>> = ({ children, volume, ...rest }) => {
+const Gauge: FC<
+  PropsWithChildren<{
+    volume: number;
+  }>
+> = ({ children, volume, ...rest }) => {
   const transformData = -50 + volume / 2;
   return (
     <div
@@ -38,10 +42,12 @@ const Gauge: FC<PropsWithChildren<{
   );
 };
 
-const Dot: FC<PropsWithChildren<{
-  inactive?: boolean;
-  isRecording?: boolean;
-}>> = ({ children, inactive, isRecording, ...rest }) => {
+const Dot: FC<
+  PropsWithChildren<{
+    inactive?: boolean;
+    isRecording?: boolean;
+  }>
+> = ({ children, inactive, isRecording, ...rest }) => {
   let backgroundColor = 'bg-neutral-b4';
   if (!inactive && !isRecording) {
     backgroundColor = 'bg-success';

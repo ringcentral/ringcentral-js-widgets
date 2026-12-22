@@ -1,4 +1,5 @@
 import { createMockAction, StepFunction } from '../lib';
+import { getTestRunnerMock } from '../lib/testRunnerMock';
 
 interface MockWindowEventListenerProps {}
 export const windowListenerSpy = createMockAction();
@@ -6,11 +7,11 @@ export const windowListenerSpy = createMockAction();
 export const MockWindowEventListener: StepFunction<
   MockWindowEventListenerProps
 > = async (props, context) => {
-  jest
+  getTestRunnerMock()
     .spyOn(global.window, 'addEventListener')
     .mockImplementation(windowListenerSpy.addListener);
 
-  jest
+  getTestRunnerMock()
     .spyOn(global.window, 'removeEventListener')
     .mockImplementation(windowListenerSpy.removeListener);
 };

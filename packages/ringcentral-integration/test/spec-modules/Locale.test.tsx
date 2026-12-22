@@ -7,6 +7,7 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { Locale } from '../../modules/Locale';
 import { mockModuleGenerator } from '../lib/mockModule';
@@ -15,7 +16,7 @@ const getMockModule = () =>
   mockModuleGenerator({
     locale: null as string,
     debugMode: false,
-    setLocale: jest.fn(),
+    setLocale: vi.fn(),
   });
 
 @autorun(test)

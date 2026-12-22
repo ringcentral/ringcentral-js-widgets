@@ -5,7 +5,6 @@
 [![Codacy Badge](https://api.codacy.com/project/badge/Grade/39f7f85c990b4eeab98702c89cdd31d3)](https://www.codacy.com/app/RingCentral/ringcentral-js-widgets?utm_source=github.com&utm_medium=referral&utm_content=ringcentral/ringcentral-js-widgets&utm_campaign=badger)
 [![NPM Version](https://img.shields.io/npm/v/@ringcentral-integration/commons.svg?style=flat-square)](https://www.npmjs.com/package/@ringcentral-integration/commons)
 
-
 ## Introduction
 
 RingCentral integration common library aims to provide reusable modules to allow developers to integrate RingCentral unified communication service into third party processes or tools more easily.
@@ -49,15 +48,21 @@ Now you are armed with a set of RingCentral services.
 ## High Level Concept
 
 ### Module
+
 Module is the basic component, which usually wraps one ore more API calls to provide common used features. A good example to understand module is to compare Call Log related features in `RingCentral JS Client` and `RingCentral Integration Common Library`. In `RingCentral JS Client`, you can get call log with following code
 
 ```javascript
-client.account().extension().callLog().list({
-	...param
-})
+client
+  .account()
+  .extension()
+  .callLog()
+  .list({
+    ...param,
+  });
 ```
 
 There are three kind of modules:
+
 1. Root module, which provides all other modules for app. Root module also have a duty to provide redux store, this will be discussed more in later sections.
 2. Common modules, which holds a part of functions provided by api.
 3. Custom modules, when common modules can not fulfill your need, you develop one yourself.
@@ -65,6 +70,7 @@ There are three kind of modules:
 ### Root Module
 
 All needed common modules which are provided by `@ringcentral-integration/commons` can be listed here. And also other modules composed by you.
+
 ```javascript
 import { Alert } from '@ringcentral-integration/commons/modules/Alert';
 import { Brand } from '@ringcentral-integration/commons/modules/Brand';
@@ -86,53 +92,55 @@ import { Brand } from '@ringcentral-integration/commons/modules/Brand';
     },
     {
       provide: 'ContactSources',
-      useFactory: ({ glipContacts }) =>
-        [glipContacts],
-      deps: ['GlipContacts']
+      useFactory: ({ glipContacts }) => [glipContacts],
+      deps: ['GlipContacts'],
     },
-  ]
+  ],
 })
 export default class BaseRoot extends RcModule {}
 ```
 
 #### Custom Modules
+
 There are two ways to custom modules:
+
 1. Extends `RcModule` and set dependencies by decorators
 2. Extends directly a build-in module
 
 ##### Extends RcModule
+
 ```javascript
 @Module({
   deps: [
     'CompanyContacts',
     'GlipPersons',
-    { dep: 'GlipContactsOptions', optional: true }
-  ]
+    { dep: 'GlipContactsOptions', optional: true },
+  ],
 })
-export default class GlipContacts extends RcModule {
-}
+export default class GlipContacts extends RcModule {}
 ```
 
 ##### Extends Build-in Module
+
 ```javascript
 @Module({
-  deps: []
+  deps: [],
 })
-export default class NewGlipGroups extends GlipGroups {
-}
+export default class NewGlipGroups extends GlipGroups {}
 ```
 
 #### Module Providers
+
 Two steps to set providers for root module.
 
 Step 1. Set common moduels
-```javascript
 
+```javascript
 @ModuleFactory({
   providers: [
     { provide: 'Alert', useClass: Alert },
     { provide: 'Brand', useClass: Brand },
-  ]
+  ],
 })
 export default class BaseRoot extends RcModule {
   initialize() {
@@ -140,14 +148,19 @@ export default class BaseRoot extends RcModule {
   }
 }
 ```
+
 Step 2. Set self composed modules by HOC
+
 ```javascript
 function createRootModule({ apiConfig, redirectUri }) {
   @ModuleFactory({
     providers: [
-      {provide: 'SDKConfig', useValue: {...apiConfig, cachePrefix: `sdk-${prefex}`}},
+      {
+        provide: 'SDKConfig',
+        useValue: { ...apiConfig, cachePrefix: `sdk-${prefex}` },
+      },
       { provide: 'OAuthOptions', useValue: { redirectUri } },
-    ]
+    ],
   })
   class Root extends RcModule {}
 
@@ -156,14 +169,17 @@ function createRootModule({ apiConfig, redirectUri }) {
 ```
 
 ##### How It Works
+
 There's no action creator in modules. All actions are in an Enum instance.
 
 `RcModule`'s default implementation included a method: `initialize()`, it's definition is:
+
 ```javascript
   initialize() {
     this.store.subscribe(() => this._onStateChange());
   }
 ```
+
 Generally you dont have to do any thing to change this implementation. Just get your `_onStateChange`
 method done.
 
@@ -262,8 +278,9 @@ Get what you want from state.
 In `initialize` method, it may subscribe the store to state change.
 
 #### Module's create method
+
 1. Get all modules' value (if this module is `ValueProvider`) or instances.
-In this step. all providers are resolved and set them to Root Module instance, key is the provider's token and instance is the provider's instance.
+   In this step. all providers are resolved and set them to Root Module instance, key is the provider's token and instance is the provider's instance.
 2. Get all sub modules' reducers, combine them then set it to Root Module's `_reducer` field.
 
 ### Phone
@@ -284,6 +301,7 @@ const phone = new Phone();
 ```
 
 ### Store
+
 As Phone object is built up with Redux, after Phone object is created, you need to use following code to create Redux store
 
 ```javascript
@@ -292,7 +310,9 @@ phone.setStore(store);
 ```
 
 ### Action
+
 Actions are defined with ObjectMap class, which will be discussed in next section.
+
 ```javascript
 export const ObjectMap.prefixKeys([
   ...ObjectMap.keys(moduleActionTypes),
@@ -303,6 +323,7 @@ export const ObjectMap.prefixKeys([
 ```
 
 The prefixKeys function is a factory function to create ObjectMap instances. The instance will have the object shape of:
+
 ```javascript
 {
     alert: 'alert-alert',
@@ -313,6 +334,7 @@ The prefixKeys function is a factory function to create ObjectMap instances. The
 ```
 
 You can use it like:
+
 ```javascript
 export function getMessagesReducer(types) {
   return (state = [], type) => {
@@ -325,7 +347,7 @@ export function getMessagesReducer(types) {
           },
         ];
       case types.dismiss:
-        return // state
+        return; // state
       case types.dismissAll:
         return [];
       default:
@@ -334,6 +356,7 @@ export function getMessagesReducer(types) {
   };
 }
 ```
+
 Please notice `getMessagesReducer` is a high order function. It will return a function which is the reducer you want.
 
 Every module has its needed actions defined within the module with `Enum`.
@@ -343,6 +366,7 @@ Every module has its needed actions defined within the module with `Enum`.
 ObjectMap is a class representation of a read-only dictionary implemented with an object mapping. There are several uses of ObjectMaps:
 
 1. Define a lookup table with an object definition:
+
 ```typescript
 const table = ObjectMap.fromObject({
   foo: 'bar',
@@ -354,6 +378,7 @@ const table = ObjectMap.fromObject({
 ```
 
 2. Define a set of values by using the value as the key:
+
 ```typescript
 const callResults = ObjectMap.fromKeys([
   'hangUp',
@@ -372,6 +397,7 @@ const callResults = ObjectMap.fromKeys([
 ```
 
 3. Prefix a set of values:
+
 ```typescript
 const actionTypes = ObjectMap.prefixKeys([
     'init',
@@ -398,6 +424,7 @@ However, in the typing system, the shape of the object is:
 ```
 
 ### DI
+
 1. Module decorator ==> registerModule
 2. Lib decorator ==> registerModule
 3. ModuleFactory decorator ==> registerModuleFactory
@@ -408,12 +435,14 @@ and `metadata` as the value.
 When does DI work is when **Root Module** called `create()` method. In the method, `Injector` class started to handle those `Module`, `Library` and `ModuleFactory` decorator and to make dependency injection by its `addModule` method
 .
 
-In the same time, modules' reducers and state are also initialized and set to module by the methods prefixed by **_**.
+In the same time, modules' reducers and state are also initialized and set to module by the methods prefixed by **\_**.
 
 #### Module
+
 When one module has dependencies on other modules.
 
 How to use:
+
 ```javascript
 @Module({
   deps: [{ dep: 'AlertOptions', optional: true }]
@@ -427,17 +456,18 @@ In the map, key is `Alert` class and value is `{ dep: 'AlertOptions', optional: 
 
 #### Provider
 
-
 #### ModuleFactory
+
 This decorator can be used on any kind modules, no matter it's root module or not.
 
 ## Dependency Injection
+
 Please refer to [Dependency Injection](docs/dependency-injection.md) for more details.
 
 ## Contribution
+
 ---
 
 Please fork the project and read the following:
 
 - [Contribution Guide](docs/contribute.md)
-

@@ -20,8 +20,8 @@ import ActiveCallButton from '../ActiveCallButton';
 import CircleButton from '../CircleButton';
 import Tooltip from '../Tooltip';
 
-import MoreActionItem from './MoreActionItem';
 import i18n from './i18n';
+import MoreActionItem from './MoreActionItem';
 import styles from './styles.scss';
 import { pickElements } from './utils';
 

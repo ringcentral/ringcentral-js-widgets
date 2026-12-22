@@ -457,9 +457,7 @@ class ActiveCallItem extends Component<any, any> {
             disableLinks={disableLinks}
             phoneNumber={phoneNumber}
             onClickToSms={
-              readTextPermission
-                ? () => this.clickToSms()
-                : undefined
+              readTextPermission ? () => this.clickToSms() : undefined
             }
             hasEntity={!!contactMatches.length}
             onViewEntity={onViewContact && this.viewSelectedContact}

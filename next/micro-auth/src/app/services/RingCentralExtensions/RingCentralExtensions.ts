@@ -19,7 +19,7 @@ import {
 } from '@ringcentral-integration/next-core';
 import type { SDK } from '@ringcentral/sdk';
 import WebSocket from 'isomorphic-ws';
-import { filter, map, scan, share, tap } from 'rxjs';
+import { filter, map, pairwise, share, tap } from 'rxjs';
 
 import { Auth } from '../Auth';
 import { Client } from '../Client';
@@ -82,7 +82,7 @@ export class RingCentralExtensions extends RcModule {
       await this.recoverWebSocketConnection();
     } catch (e) {
       if (process.env.NODE_ENV !== 'test') {
-        logger.log(`onInitSuccess error: ${e}`);
+        this.logger.error(`onInitSuccess error`, e);
       }
     }
   }
@@ -138,17 +138,14 @@ export class RingCentralExtensions extends RcModule {
   private async _installWebSocketExtension() {
     try {
       if (process.env.NODE_ENV !== 'test') {
-        logger.log('[RingCentralExtensions] > WebSocketExtension > install');
+        this.logger.log('WebSocketExtension > install');
       }
       await this._core.installExtension(this._webSocketExtension);
     } catch (ex) {
       // It tries to establish connection on install.
       // Catch the connection issue and ignore.
       if (process.env.NODE_ENV !== 'test') {
-        logger.error(
-          '[RingCentralExtensions] > WebSocketExtension > install failed',
-          ex,
-        );
+        this.logger.error('WebSocketExtension > install failed', ex);
       }
     }
   }
@@ -172,6 +169,7 @@ export class RingCentralExtensions extends RcModule {
     this._sleepDetector?.detect$
       .pipe(
         tap(() => {
+          this.logger.log('Sleep detected, recovering WebSocket connection');
           this.recoverWebSocketConnection();
         }),
       )
@@ -334,8 +332,8 @@ export class RingCentralExtensions extends RcModule {
       }
     }
     if (process.env.NODE_ENV !== 'test' && this.webSocketReadyState !== state) {
-      logger.log(
-        `[RingCentralExtensions] > webSocketReadyState > ${this.webSocketReadyState} -> ${state}`,
+      this.logger.log(
+        `webSocketReadyState > ${this.webSocketReadyState} -> ${state}`,
       );
     }
     this.webSocketReadyState = state;
@@ -352,24 +350,26 @@ export class RingCentralExtensions extends RcModule {
     this,
     () => this.webSocketReadyState,
   ).pipe(
-    scan(
-      (acc, state) => {
-        const recovered =
-          acc.disconnected && state === webSocketReadyStates.ready;
-        return {
-          // reset after a recovery so a later ready without a new
-          // disconnect does not emit a false positive
-          disconnected: recovered
-            ? false
-            : state === webSocketReadyStates.closed ||
-              state === webSocketReadyStates.closing ||
-              acc.disconnected,
-          recovered,
-        };
-      },
-      { disconnected: false, recovered: false },
+    map((state) => {
+      if (
+        state === webSocketReadyStates.closed ||
+        state === webSocketReadyStates.closing
+      ) {
+        return 'disconnected';
+      }
+
+      if (state === webSocketReadyStates.ready) {
+        return 'ready';
+      }
+
+      return null;
+    }),
+    filter(Boolean),
+    pairwise(),
+    filter(
+      ([previous, current]) =>
+        previous === 'disconnected' && current === 'ready',
     ),
-    filter(({ recovered }) => recovered),
     map(() => undefined),
     share(),
   );

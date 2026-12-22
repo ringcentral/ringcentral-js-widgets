@@ -1,21 +1,4 @@
-/**
- * RCI-7259: Ignore Call queue call
- * https://test_it_domain/test-cases/RCI-7259
- * Preconditions:
- * 1. User is logged into CRM
- * 2. User is logged in RC CTI App
- * 3. User selects Browser mode in Settings > Calling
- * 4. User A and User B are in a Call queue group and the Call queue setting isSimultaneous or the call queue only include user A
- * Entry point(/s):
- * 1. User is logged into CRM
- * 2. User is logged in RC CTI App
- * 3. User selects Browser mode in Settings > Calling
- * 4. User A and User B are in a Call queue group and the Call queue setting isSimultaneous or the call queue only include user A
- * Account type(/s):
- * Extension type(/s):
- * Entry point(/s): Another user make a call to the call queue that include user A -> User A receive the incoming call from the call queue.
- */
-import { Webphone } from '@ringcentral-integration/micro-phone/src/app/services/Webphone';
+import { spyOnWebphone } from '@ringcentral-integration/micro-phone/test/utils/spyOnWebphone';
 import { whenStateOrTimerChange } from '@ringcentral-integration/next-core/test';
 import {
   p2,
@@ -34,6 +17,23 @@ import {
   userEvent,
   common,
 } from '@ringcentral-integration/test-utils';
+/**
+ * RCI-7259: Ignore Call queue call
+ * https://test_it_domain/test-cases/RCI-7259
+ * Preconditions:
+ * 1. User is logged into CRM
+ * 2. User is logged in RC CTI App
+ * 3. User selects Browser mode in Settings > Calling
+ * 4. User A and User B are in a Call queue group and the Call queue setting isSimultaneous or the call queue only include user A
+ * Entry point(/s):
+ * 1. User is logged into CRM
+ * 2. User is logged in RC CTI App
+ * 3. User selects Browser mode in Settings > Calling
+ * 4. User A and User B are in a Call queue group and the Call queue setting isSimultaneous or the call queue only include user A
+ * Account type(/s):
+ * Extension type(/s):
+ * Entry point(/s): Another user make a call to the call queue that include user A -> User A receive the incoming call from the call queue.
+ */
 
 import { CallButtonBehavior } from '../../../steps/Call';
 import { CheckToVoicemailButton } from '../../../steps/Call/checks/CheckToVoiceMailButton';
@@ -73,8 +73,8 @@ export class RCI7259Base extends Step {
           desc="Get an incoming queue call and ignore it"
           action={[
             ((_, { app }) => {
-              const webphone = app.container.got(Webphone)!;
-              jest.spyOn(webphone, 'reject');
+              const webphone = app.container.got('Webphone')!;
+              spyOnWebphone(app, 'reject');
             }) as StepFunction,
             CustomMakeCallFunction,
           ]}
@@ -83,7 +83,7 @@ export class RCI7259Base extends Step {
           desc="User clicks ignore on the call page"
           action={[
             (async (_, context) => {
-              const webphone = context.app.container.got(Webphone)!;
+              const webphone = context.app.container.got('Webphone')!;
               const sessions = webphone.sessions;
               await webphone.updateSessionsState([
                 {
@@ -103,7 +103,7 @@ export class RCI7259Base extends Step {
           desc="Check call buttons are not active, the call is not available in the active calls list"
           action={[
             (async (_, { app }) => {
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
               expect(webphone.reject).toHaveBeenCalled();
             }) as StepFunction,
 

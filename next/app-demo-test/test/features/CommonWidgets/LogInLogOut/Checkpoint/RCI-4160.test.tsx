@@ -23,6 +23,7 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import {
   CheckLoginButtonExists,
@@ -49,9 +50,9 @@ export class RCI4160 extends Step {
         <When
           desc="Check CTI in login status after 30 mins"
           action={async () => {
-            jest.useFakeTimers();
-            jest.advanceTimersByTime(30 * 60 * 1000);
-            jest.useRealTimers();
+            vi.useFakeTimers();
+            vi.advanceTimersByTime(30 * 60 * 1000);
+            vi.useRealTimers();
           }}
         />
         <Then

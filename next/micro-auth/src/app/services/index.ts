@@ -7,6 +7,7 @@ export * from './DataFetcher';
 export * from './Environment';
 export * from './ExtensionFeatures';
 export * from './ExtensionInfo';
+export * from './ExtensionPermissions';
 export * from './RateLimiter';
 export * from './TierChecker';
 export * from './AvailabilityMonitor';

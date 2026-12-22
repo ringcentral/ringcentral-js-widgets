@@ -1,6 +1,2 @@
-declare module '@faker-js/faker' {
-  // eslint-disable-next-line import/no-extraneous-dependencies
-  import faker from 'faker';
-
-  export default faker;
-}
+// @faker-js/faker is resolved via tsconfig paths to faker-js-faker.d.ts.
+export {};

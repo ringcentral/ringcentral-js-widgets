@@ -48,9 +48,8 @@ export default {
   text: '문자',
   consentManagement: '동의 관리',
   log: '로그',
+  ai: 'AI',
   general: '일반',
-  showMatches: '수신 통화에 대한 일치 항목 표시',
-  popUpAppForInboundCall: '수신 통화용 앱 팝업',
   theme: '테마',
   syncSettings: '최신 관리자 설정 동기화',
 } as const;
@@ -102,8 +101,7 @@ export default {
 // @key: @#@"text"@#@ @source: @#@"Text"@#@
 // @key: @#@"consentManagement"@#@ @source: @#@"Consent management"@#@
 // @key: @#@"log"@#@ @source: @#@"Log"@#@
+// @key: @#@"ai"@#@ @source: @#@"AI"@#@
 // @key: @#@"general"@#@ @source: @#@"General"@#@
-// @key: @#@"showMatches"@#@ @source: @#@"Show matches for inbound calls"@#@
-// @key: @#@"popUpAppForInboundCall"@#@ @source: @#@"Pop up the app for inbound calls"@#@
 // @key: @#@"theme"@#@ @source: @#@"Theme"@#@
 // @key: @#@"syncSettings"@#@ @source: @#@"Sync latest admin settings"@#@

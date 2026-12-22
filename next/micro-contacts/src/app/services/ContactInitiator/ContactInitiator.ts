@@ -5,8 +5,8 @@ import {
 } from '@ringcentral-integration/next-core';
 
 import { ContactMatcher } from '../ContactMatcher';
-import { ContactSearch } from '../ContactSearch';
 import { Contacts } from '../Contacts';
+import { ContactSearch } from '../ContactSearch';
 
 import type { ContactInitiatorOptions } from './ContactInitiator.interface';
 

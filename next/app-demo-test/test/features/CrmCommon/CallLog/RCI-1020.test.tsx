@@ -85,13 +85,11 @@ export class RCI1020Entry1 extends Step {
               app.container.get(CallingSettings)!.setDataAction({
                 callWith: callingOptions.ringout,
               });
-              jest
-                .spyOn(
-                  app.container.get(ActiveCallControl)!,
-                  'sessionIdToTelephonySessionIdMapping',
-                  'get',
-                )
-                .mockReturnValue({ 222: '222' });
+              vi.spyOn(
+                app.container.get(ActiveCallControl)!,
+                'sessionIdToTelephonySessionIdMapping',
+                'get',
+              ).mockReturnValue({ 222: '222' });
             }) as StepFunction,
             NavigateToHistory,
             (async (_, { app }) => {
@@ -202,13 +200,11 @@ export class RCI1020Entry2 extends Step {
               app.container.get(CallingSettings)!.setDataAction({
                 callWith: callingOptions.ringout,
               });
-              jest
-                .spyOn(
-                  app.container.get(ActiveCallControl)!,
-                  'sessionIdToTelephonySessionIdMapping',
-                  'get',
-                )
-                .mockReturnValue({ 222: '222' });
+              vi.spyOn(
+                app.container.get(ActiveCallControl)!,
+                'sessionIdToTelephonySessionIdMapping',
+                'get',
+              ).mockReturnValue({ 222: '222' });
             }) as StepFunction,
             NavigateToHistory,
             (async (_, { app }) => {
@@ -330,13 +326,11 @@ export class RCI1020Entry3 extends Step {
               app.container.get(CallingSettings)!.setDataAction({
                 callWith: callingOptions.ringout,
               });
-              jest
-                .spyOn(
-                  app.container.get(ActiveCallControl)!,
-                  'sessionIdToTelephonySessionIdMapping',
-                  'get',
-                )
-                .mockReturnValue({ 222: '222' });
+              vi.spyOn(
+                app.container.get(ActiveCallControl)!,
+                'sessionIdToTelephonySessionIdMapping',
+                'get',
+              ).mockReturnValue({ 222: '222' });
             }) as StepFunction,
             NavigateToHistory,
             (async (_, { app }) => {
@@ -405,13 +399,11 @@ export class RCI1020Entry4 extends Step {
               app.container.get(CallingSettings)!.setDataAction({
                 callWith: callingOptions.ringout,
               });
-              jest
-                .spyOn(
-                  app.container.get(ActiveCallControl)!,
-                  'sessionIdToTelephonySessionIdMapping',
-                  'get',
-                )
-                .mockReturnValue({ 222: '222' });
+              vi.spyOn(
+                app.container.get(ActiveCallControl)!,
+                'sessionIdToTelephonySessionIdMapping',
+                'get',
+              ).mockReturnValue({ 222: '222' });
             }) as StepFunction,
             NavigateToHistory,
             (async (_, { app }) => {

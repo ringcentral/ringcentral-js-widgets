@@ -18,8 +18,7 @@ export const useViewTransitionState = <T = unknown>(
    */
   onStartViewTransition?: (currentState: T) => void,
 ) => {
-  const viewTransitionDocument =
-    globalThis.document as ViewTransitionDocument;
+  const viewTransitionDocument = globalThis.document as ViewTransitionDocument;
   const { current: hasViewTransition } = useResultRef(
     () =>
       'startViewTransition' in viewTransitionDocument &&

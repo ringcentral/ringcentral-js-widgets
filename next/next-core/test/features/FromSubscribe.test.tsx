@@ -12,6 +12,7 @@ import {
   When,
 } from '@ringcentral-integration/test-utils';
 import { Subject, takeUntil, tap } from 'rxjs';
+import { vi } from 'vitest';
 
 import {
   action,
@@ -24,7 +25,7 @@ import {
 } from '../../';
 import { subscribeWaitUntilTo } from '../lib/whenStateChange';
 
-const subscribeTriggerFn = jest.fn();
+const subscribeTriggerFn = vi.fn();
 
 const destroy$ = new Subject<void>();
 
@@ -72,7 +73,7 @@ class CounterView extends RcViewModule {
 @title('FromSubscribe')
 class FromSubscribe extends Step {
   run() {
-    const renderFn = jest.fn();
+    const renderFn = vi.fn();
     let app: App<CounterView, any, any>;
 
     const changeState = (state = true) => {
@@ -138,7 +139,7 @@ class FromSubscribe extends Step {
 @title('FromSubscribe not emit after unsubscribe')
 class FromSubscribeDestroy extends Step {
   run() {
-    const renderFn = jest.fn();
+    const renderFn = vi.fn();
     let app: App<CounterView, any, any>;
 
     const changeState = (state = true) => {
@@ -194,7 +195,7 @@ class FromSubscribeDestroy extends Step {
 @title('FromSubscribe not emit after unsubscribe')
 class SubscribeWaitUntilTo extends Step {
   run() {
-    const renderFn = jest.fn();
+    const renderFn = vi.fn();
     let app: App<CounterView, any, any>;
     let waitPassPromise: Promise<any>;
 
@@ -250,7 +251,7 @@ class SubscribeWaitUntilTo extends Step {
           desc="add subscribeWaitUntilTo to check enable state again but never success"
           action={() => {
             const counterView = app.container.got(CounterView)!;
-            jest.useFakeTimers();
+            vi.useFakeTimers();
 
             waitPassPromise = subscribeWaitUntilTo(counterView, () => {
               throw new Error('never success');
@@ -261,11 +262,11 @@ class SubscribeWaitUntilTo extends Step {
         <And
           desc="pass that 5000 default timeout, that should throw error"
           action={async () => {
-            jest.advanceTimersByTime(5000);
+            vi.advanceTimersByTime(5000);
 
             await expect(waitPassPromise).rejects.toThrow('never success');
 
-            jest.useRealTimers();
+            vi.useRealTimers();
           }}
         />
         <When desc="destroy subscribe" action={() => destroy$.next()} />

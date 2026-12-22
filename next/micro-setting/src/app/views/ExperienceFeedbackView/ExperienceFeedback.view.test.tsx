@@ -21,6 +21,7 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { Subject } from 'rxjs';
+import { vi } from 'vitest';
 
 import {
   EXPERIENCE_FEEDBACK_TRIGGER_EVENT,
@@ -34,12 +35,12 @@ function createExperienceFeedbackView({
   const guideDataSubject = new Subject<unknown>();
   const userpilotService = {
     guideData$: guideDataSubject.asObservable(),
-    consumeRecentTrackedEvent: jest.fn(() => consumeRecentLogCallEvent),
-    track: jest.fn(),
-    sendGuideData: jest.fn(),
+    consumeRecentTrackedEvent: vi.fn(() => consumeRecentLogCallEvent),
+    track: vi.fn(),
+    sendGuideData: vi.fn(),
   };
   const toast = {
-    success: jest.fn(),
+    success: vi.fn(),
   };
 
   const app = testBed({

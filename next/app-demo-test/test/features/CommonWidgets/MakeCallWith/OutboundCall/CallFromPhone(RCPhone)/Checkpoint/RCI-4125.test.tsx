@@ -42,6 +42,7 @@ import {
   When,
   common,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { MakeOutboundCall } from '../../../../../../steps/Call';
 import { CommonLogin } from '../../../../../../steps/CommonLogin';
@@ -64,11 +65,11 @@ const exampleData = [
 ];
 
 beforeEach(() => {
-  window.open = jest.fn();
+  window.open = vi.fn();
 });
 
 afterEach(() => {
-  jest.resetAllMocks();
+  vi.resetAllMocks();
 });
 
 @autorun(test.skip)
@@ -79,7 +80,7 @@ afterEach(() => {
 export class RCI4125 extends Step {
   Login: StepFunction<any, any> = CommonLogin;
   CheckCallWithSoftphone: StepFunction<any, any> = async ({ link }: any) => {
-    const url = jest.mocked(window.open).mock.calls[0][0];
+    const url = vi.mocked(window.open).mock.calls[0][0];
     expect(url).toMatch(link);
   };
 

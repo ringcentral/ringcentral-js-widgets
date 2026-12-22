@@ -24,7 +24,10 @@ import i18n from './i18n';
   name: 'AutoCallLogICSettingsView',
 })
 export class AutoCallLogICSettingsView extends RcViewModule {
-  constructor(private _router: RouterPlugin, private _theme: Theme) {
+  constructor(
+    private _router: RouterPlugin,
+    private _theme: Theme,
+  ) {
     super();
   }
 

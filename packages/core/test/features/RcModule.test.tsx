@@ -284,7 +284,7 @@ class StorageUnexpectedUsageCheck extends Step {
           desc="create Foo without @state"
           action={() => {
             createModule = () => {
-              class Foo extends RcModuleV2 {
+              class FooStorageModule extends RcModuleV2 {
                 @storage
                 storageCounter = 0;
               }

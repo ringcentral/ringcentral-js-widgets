@@ -67,10 +67,9 @@ const STANDARD_MENU_CLASS_NAME =
   'min-w-[400px] max-h-[320px] overflow-y-auto overscroll-contain';
 const MINI_MENU_CLASS_NAME =
   'w-full min-w-0 max-w-full md:w-[360px] md:min-w-[360px] md:max-w-[360px] max-h-[320px] overflow-y-auto overscroll-contain';
-// Spring UI 1.12 Popover sets content maxWidth to
-// `availableWidth - (floating.offsetWidth - content.offsetWidth)`.
-// `matchAnchorWidth` sizes the floating node first, so the first React 18
-// layout can see content.offsetWidth === 0 and collapse the menu interior.
+// Spring UI 1.13 clears Popover content maxWidth when matchAnchorWidth is on,
+// so the menu no longer collapses below the trigger. Keep paper content filling
+// the matched floating width instead of shrink-wrapping to the option text.
 const MATCHED_ANCHOR_PAPER_CONTENT_CLASS_NAME =
   '!box-border !w-full !min-w-0 !max-w-full';
 

@@ -8,11 +8,11 @@ import React, { FunctionComponent, memo, useMemo } from 'react';
 
 import { useLocale } from '../../../../hooks';
 import { ModalItemPanelProps } from '../../../ModalView';
-import i18n from '../../../ModalView/ModalItemView/ModalItemPanel/i18n';
 import {
   ModalItemViewContext,
   ModalViewContextValue,
 } from '../../../ModalView/ModalItemView/contexts';
+import i18n from '../../../ModalView/ModalItemView/ModalItemPanel/i18n';
 import { DefaultActionsFooter } from '../../components';
 
 export const ModalItemPanel: FunctionComponent<ModalItemPanelProps> = memo(
@@ -38,6 +38,7 @@ export const ModalItemPanel: FunctionComponent<ModalItemPanelProps> = memo(
       onClose,
       autoDisableBackdropClick,
       open,
+      slideFromRight = false,
       header,
       isCompact = false,
       ...rest
@@ -173,6 +174,16 @@ export const ModalItemPanel: FunctionComponent<ModalItemPanelProps> = memo(
             data-sign={(restApplyProps as any)['data-sign']}
             bodyProps={{
               'aria-label': rest['aria-label'],
+              ...(slideFromRight && {
+                initial: { x: '100%' },
+                animate: {
+                  x: open ? 0 : '100%',
+                  transition: {
+                    duration: 0.195,
+                    ease: [0.4, 0, 0.2, 1],
+                  },
+                },
+              }),
             }}
             disableEscapeKeyDown={isLoading}
             disableRestoreFocus={disableRestoreFocus}

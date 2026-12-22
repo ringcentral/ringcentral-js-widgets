@@ -20,26 +20,19 @@ import {
 import { Session as TelephonySession } from 'ringcentral-call-control/lib/Session';
 import {
   combineLatest,
-  concatMap,
-  defer,
   filter,
   map,
   merge,
   Observable,
-  of,
   pairwise,
-  take,
   tap,
 } from 'rxjs';
 
 import { ActiveCallControlSessionData } from '../ActiveCallControl/ActiveCallControl.interface';
 import { mapTelephonyStatus } from '../ActiveCallControl/helpers';
 import type { CallMonitor } from '../CallMonitor';
-import {
-  formatWebphoneSessionSummary,
-  sessionStatus,
-  Webphone,
-} from '../Webphone';
+import { formatWebphoneSessionSummary, sessionStatus } from '../Webphone';
+import type { WebphoneLike, WebphoneNormalizedSession } from '../Webphone';
 
 import type { PreinsertCallStatus } from './PreinsertCall.interface';
 import {
@@ -104,7 +97,7 @@ export class PreinsertCall extends RcModule {
   }
 
   constructor(
-    private _webphone: Webphone,
+    @inject('Webphone') private _webphone: WebphoneLike,
     protected _numberFormatter: NumberFormatter,
     @inject('Subscription') private _subscription: Subscription,
     @optional() protected _contactMatcher?: ContactMatcher,
@@ -113,77 +106,44 @@ export class PreinsertCall extends RcModule {
   }
 
   listenPreinsertFromWebphone() {
-    merge(
-      this._webphone.invite$.pipe(
-        concatMap((session) => {
-          const telephonySessionId = session.__rc_partyData?.sessionId;
-
-          return defer(() => {
-            // when not get telephonySessionId, need to wait for that have value
-            if (!telephonySessionId) {
-              const value$ = new Observable((subscriber) => {
-                let value: any = undefined;
-                // Create property descriptor to track changes
-                Object.defineProperty(session, '__rc_partyData', {
-                  get() {
-                    return value;
-                  },
-                  set(val) {
-                    value = val;
-                    subscriber.next(val);
-                  },
-                });
-
-                return () => {
-                  // recover property descriptor
-                  Object.defineProperty(session, '__rc_partyData', {
-                    value,
-                    writable: true,
-                  });
-                };
-              });
-
-              return value$.pipe(
-                // wait partyData have value
-                map(() => session.__rc_partyData?.sessionId),
-                filter(Boolean),
-              );
-            }
-
-            return of(telephonySessionId);
-          }).pipe(
-            take(1),
-            concatMap((telephonySessionId) =>
-              this.removePreinsert(telephonySessionId),
-            ),
-          );
-        }),
-      ),
-      this._webphone.end$.pipe(
-        concatMap(async (session) => {
-          const telephonySessionId = session.__rc_partyData?.sessionId;
-
-          logger.log(`[${this.identifier}] end call trigger`, {
-            session: formatWebphoneSessionSummary(session),
-            telephonySessionId,
-          });
-
-          if (
-            !telephonySessionId ||
-            // only when client side not have that data need to set end status, otherwise, use keep the current status, like ignore also trigger that, but that should keep as ignore, and switch should not trigger that
-            this.preinsertStatusMap[telephonySessionId]
-          ) {
-            return;
+    const clearPreinsertFromSessions$ = this._webphone.sessions$.pipe(
+      tap((sessions) => {
+        sessions.forEach((session) => {
+          const telephonySessionId = session.partyData?.sessionId;
+          if (telephonySessionId) {
+            void this.removePreinsert(telephonySessionId);
           }
+        });
+      }),
+    );
+    const webphoneEnd$ = this._webphone.callEvents$.pipe(
+      filter(({ type }) => type === 'callEnd'),
+      map(({ session }) => session),
+      tap((session) => {
+        const telephonySessionId = session.partyData?.sessionId;
 
-          logger.log(
-            `[${this.identifier}] set client call status`,
-            telephonySessionId,
-          );
-          return this.setPreinsert(telephonySessionId, 'end');
-        }),
-      ),
-    )
+        logger.log(`[${this.identifier}] end call trigger`, {
+          session: formatWebphoneSessionSummary(session),
+          telephonySessionId,
+        });
+
+        if (
+          !telephonySessionId ||
+          // Keep explicit preinsert statuses such as ignore and switch.
+          this.preinsertStatusMap[telephonySessionId]
+        ) {
+          return;
+        }
+
+        logger.log(
+          `[${this.identifier}] set client call status`,
+          telephonySessionId,
+        );
+        void this.setPreinsert(telephonySessionId, 'end');
+      }),
+    );
+
+    merge(clearPreinsertFromSessions$, webphoneEnd$)
       .pipe(takeUntilAppDestroy)
       .subscribe();
   }

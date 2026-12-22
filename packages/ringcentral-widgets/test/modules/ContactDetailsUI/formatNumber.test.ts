@@ -3,18 +3,19 @@ import {
   isE164 as mockIsE164,
   parseIncompletePhoneNumber as mockParseIncompletePhoneNumber,
 } from '@ringcentral-integration/phone-number';
+import { vi } from 'vitest';
 
 import { ContactDetailsUI } from '../../../modules/ContactDetailsUI/ContactDetailsUI';
 
 import { defaultPropsParams, phone } from './testSetup';
 
-jest.mock('@ringcentral-integration/phone-number', () => ({
-  isE164: jest.fn(),
-  parseIncompletePhoneNumber: jest.fn(),
+vi.mock('@ringcentral-integration/phone-number', () => ({
+  isE164: vi.fn(),
+  parseIncompletePhoneNumber: vi.fn(),
 }));
 
-jest.mock('@ringcentral-integration/commons/lib/formatNumber', () => ({
-  formatNumber: jest.fn(),
+vi.mock('@ringcentral-integration/commons/lib/formatNumber', () => ({
+  formatNumber: vi.fn(),
 }));
 
 /**

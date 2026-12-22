@@ -12,7 +12,6 @@ import clsx from 'clsx';
 import React, { Component, createRef } from 'react';
 
 import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
-
 import styles from './styles.scss';
 
 const gutter = spacing(2.5);

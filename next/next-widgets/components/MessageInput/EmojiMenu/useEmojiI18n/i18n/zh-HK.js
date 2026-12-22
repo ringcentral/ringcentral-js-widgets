@@ -27,7 +27,7 @@ export default {
   skins_4: '中',
   skins_5: '中深',
   skins_6: '深',
-} as const;
+};
 
 // @key: @#@"search"@#@ @source: @#@"Search"@#@
 // @key: @#@"search_no_results_1"@#@ @source: @#@"Oh no!"@#@

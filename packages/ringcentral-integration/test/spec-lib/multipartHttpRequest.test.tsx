@@ -1,21 +1,24 @@
 import { MultiPartUTF8FormData } from '@ringcentral-integration/utils';
+import { vi } from 'vitest';
 
 import { multipartHttpRequest } from '../../lib/multipartHttpRequest';
 
-jest.mock('@ringcentral-integration/utils', () => {
-  const actual = jest.requireActual('@ringcentral-integration/utils');
+vi.mock('@ringcentral-integration/utils', async () => {
+  const actual = await vi.importActual('@ringcentral-integration/utils');
 
   return {
     ...actual,
-    isASCII: jest.fn((value: string) =>
+    isASCII: vi.fn((value: string) =>
       Array.from(value).every((char) => char.charCodeAt(0) < 128),
     ),
-    MultiPartUTF8FormData: jest.fn().mockImplementation(() => ({
-      getData: jest.fn().mockResolvedValue({
-        formData: 'utf8-form-data',
-        contentType: 'multipart/form-data; charset=utf-8',
-      }),
-    })),
+    MultiPartUTF8FormData: vi.fn(function MultiPartUTF8FormData(this: any) {
+      Object.assign(this, {
+        getData: vi.fn().mockResolvedValue({
+          formData: 'utf8-form-data',
+          contentType: 'multipart/form-data; charset=utf-8',
+        }),
+      });
+    }),
   };
 });
 
@@ -36,14 +39,12 @@ const createFile = (name: string) => {
 };
 
 const createPlatform = () => {
-  const json = jest.fn().mockResolvedValue({ id: 'direct-response' });
-  const multipartJson = jest
-    .fn()
-    .mockResolvedValue({ id: 'multipart-response' });
+  const json = vi.fn().mockResolvedValue({ id: 'direct-response' });
+  const multipartJson = vi.fn().mockResolvedValue({ id: 'multipart-response' });
   const platform = {
-    post: jest.fn().mockResolvedValue({ json }),
+    post: vi.fn().mockResolvedValue({ json }),
     _client: {
-      toMultipart: jest.fn().mockResolvedValue([
+      toMultipart: vi.fn().mockResolvedValue([
         {
           json: multipartJson,
         },
@@ -62,7 +63,7 @@ const createPlatform = () => {
 
 describe('multipartHttpRequest', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('uses platform FormData directly by default even with non-ASCII filenames', async () => {

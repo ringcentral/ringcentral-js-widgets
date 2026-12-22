@@ -1,3 +1,18 @@
+import { Conversations } from '@ringcentral-integration/micro-message/src/app/services';
+import { whenStateChange } from '@ringcentral-integration/next-core/test';
+import {
+  p2,
+  it,
+  autorun,
+  Scenario,
+  Step,
+  Then,
+  title,
+  When,
+  common,
+  StepFunction,
+  screen,
+} from '@ringcentral-integration/test-utils';
 /**
  * RCI-6872: Inbound MMS display id as filename
  * https://test_it_domain/test-cases/RCI-6872
@@ -34,21 +49,7 @@
 	| .zip |13 | |1MB |
 
  */
-import { Conversations } from '@ringcentral-integration/micro-message/src/app/services';
-import { whenStateChange } from '@ringcentral-integration/next-core/test';
-import {
-  p2,
-  it,
-  autorun,
-  Scenario,
-  Step,
-  Then,
-  title,
-  When,
-  common,
-  StepFunction,
-  screen,
-} from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { mockMessageListData } from '../../../../../../__mock__';
 import { ClickItemByDataSign } from '../../../../../../steps/Common';
@@ -71,11 +72,11 @@ import {
 } from '../../../../../../steps/Mock';
 import { NavigateToMessagesTab } from '../../../../../../steps/Navigate';
 
-jest.mock('utif', () => ({
-  ...jest.requireActual('utif'),
-  decode: jest.fn().mockReturnValue([{ width: 210, height: 210 }]),
-  decodeImage: jest.fn(),
-  toRGBA8: jest.fn().mockReturnValue(new Uint8Array(210 * 210 * 4)),
+vi.mock('utif', async () => ({
+  ...(await vi.importActual('utif')),
+  decode: vi.fn().mockReturnValue([{ width: 210, height: 210 }]),
+  decodeImage: vi.fn(),
+  toRGBA8: vi.fn().mockReturnValue(new Uint8Array(210 * 210 * 4)),
 }));
 
 @autorun(test.skip)
@@ -368,14 +369,12 @@ export class InboundMMSDisplay extends Step {
             this.CreateMock,
             <MockMessagePut repeat={0} />,
             ((_, { rcMock }) => {
-              HTMLCanvasElement.prototype.getContext = jest
-                .fn()
-                .mockReturnValue({
-                  createImageData: jest.fn().mockReturnValue({
-                    data: new Uint8ClampedArray(210 * 210 * 4),
-                  }),
-                  putImageData: jest.fn(),
-                });
+              HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
+                createImageData: vi.fn().mockReturnValue({
+                  data: new Uint8ClampedArray(210 * 210 * 4),
+                }),
+                putImageData: vi.fn(),
+              });
               rcMock.fetchMock.mock(
                 `begin:https://media-xmrupxmn.intlabs_domain/restapi/v1.0/account/363799004/extension/363799004/message-store/3628750000/content/3628750000`,
                 200,

@@ -7,10 +7,9 @@
   "author": "",
   "main": "index.ts",
   "scripts": {
-    "test": "jest"
+    "test": "yarn run-test"
   },
   "dependencies": {
-    "babel-jest": "^30.2.0",
     "crius-is": "*",
     "crius-test": "*"
   },

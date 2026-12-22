@@ -1,20 +1,22 @@
-import { leaveTooltipHost } from '@ringcentral-integration/app-demo-test/test/steps/Tooltip';
 import { renderViewPanel } from '@ringcentral-integration/app-demo-test/test/steps/renderView';
-import {
-  fireEvent,
-  screen,
-  waitForRenderReady,
-} from '@ringcentral-integration/test-utils';
-import writeText from 'copy-to-clipboard';
+import { leaveTooltipHost } from '@ringcentral-integration/app-demo-test/test/steps/Tooltip';
+import { act, fireEvent, screen } from '@ringcentral-integration/test-utils';
 import React from 'react';
+import { vi } from 'vitest';
 
 import { CopyIconButton } from './CopyIconButton';
 
-jest.mock('copy-to-clipboard', () =>
-  jest.fn().mockImplementation((input) => {
-    return true;
-  }),
-);
+const originalExecCommand = document.execCommand;
+
+beforeEach(() => {
+  // Keep react-use's state updates and test the real clipboard call. Its CJS
+  // implementation cannot be intercepted with a copy-to-clipboard module mock.
+  document.execCommand = vi.fn(() => true);
+});
+
+afterEach(() => {
+  document.execCommand = originalExecCommand;
+});
 
 describe('CopyIconButton render', () => {
   it.each`
@@ -23,6 +25,12 @@ describe('CopyIconButton render', () => {
     ${1000}
     ${500}
   `('Copied will be show {disappearTime}ms', async ({ disappearTime }) => {
+    const copyCommand = vi
+      .mocked(document.execCommand)
+      .mockImplementation(() => {
+        expect(document.getSelection()?.toString()).toBe('Example');
+        return true;
+      });
     await renderViewPanel(
       <CopyIconButton text="Example" disappearTime={disappearTime} />,
     );
@@ -31,34 +39,37 @@ describe('CopyIconButton render', () => {
 
     expect(actionButton!.getAttribute('title')).toContain('Copy');
 
-    jest.useFakeTimers();
-    // click
-    fireEvent.click(actionButton!);
+    vi.useFakeTimers();
+    let copyButton: HTMLElement | null = null;
+    try {
+      // click
+      fireEvent.click(actionButton!);
 
-    const copied = screen.queryByRole('button', {
-      description: 'Copied',
-    });
-
-    expect(copied).toBeInTheDocument();
-
-    jest.advanceTimersByTime(disappearTime);
-
-    await waitForRenderReady();
-
-    expect(
-      screen.queryByRole('button', {
+      const copied = screen.queryByRole('button', {
         description: 'Copied',
-      }),
-    ).not.toBeInTheDocument();
+      });
 
-    const copyButton = screen.queryByRole('button', {
-      description: 'Copy',
-    });
+      expect(copied).toBeInTheDocument();
 
-    expect(copyButton).toBeInTheDocument();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(disappearTime);
+      });
 
-    jest.useRealTimers();
-    expect(writeText).toHaveBeenCalledWith('Example');
+      expect(
+        screen.queryByRole('button', {
+          description: 'Copied',
+        }),
+      ).not.toBeInTheDocument();
+
+      copyButton = screen.queryByRole('button', {
+        description: 'Copy',
+      });
+
+      expect(copyButton).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(copyCommand).toHaveBeenCalledWith('copy');
 
     leaveTooltipHost(copyButton!);
 

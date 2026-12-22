@@ -7,7 +7,9 @@ import path from 'path';
  * inject tailwind style for better debugging
  */
 export const compileAndInjectTailwindStyles = async (
-  projectRootPath = process.env.EXEC_TAILWIND_ROOT_DIR || process.env.EXEC_ROOT_DIR || process.cwd(),
+  projectRootPath = process.env.EXEC_TAILWIND_ROOT_DIR ||
+    process.env.EXEC_ROOT_DIR ||
+    process.cwd(),
   scssFilePath = process.env.EXEC_GLOBAL_SCSS || './src/main.global.scss',
 ) => {
   const finalUrl = './node_modules/jest-preview/cli/server/tailwind.css';

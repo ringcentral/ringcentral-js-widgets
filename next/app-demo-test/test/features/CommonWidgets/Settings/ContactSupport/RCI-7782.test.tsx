@@ -16,6 +16,7 @@ import {
   waitForRenderReady,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import {
   CheckToastAutoDismiss,
@@ -33,8 +34,8 @@ import { CreateMock as CommonCreateMock } from '../../../../steps/Mock';
 import { MockCPRCall } from '../../../../steps/Mock/MockCPRCall';
 import { NavigateToSettings } from '../../../../steps/Navigate';
 
-jest.mock('use-file-upload', () => {
-  const { selectFileFn } = jest.requireActual(
+vi.mock('use-file-upload', async () => {
+  const { selectFileFn } = await vi.importActual(
     '../../../../steps/Messages/Files/selectFileFn',
   );
 

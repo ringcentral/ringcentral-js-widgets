@@ -1,12 +1,4 @@
-/**
- * RCI-850: Multiple calls incoming_send to voicemail
- * https://test_it_domain/test-cases/RCI-850
- * Preconditions:
- * 2. User has logged into RC CTI App
- * Entry point(/s):
- * Make a call and keep in call control page
- */
-import { Webphone } from '@ringcentral-integration/micro-phone/src/app/services';
+import { spyOnWebphone } from '@ringcentral-integration/micro-phone/test/utils/spyOnWebphone';
 import {
   autorun,
   common,
@@ -19,6 +11,14 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+/**
+ * RCI-850: Multiple calls incoming_send to voicemail
+ * https://test_it_domain/test-cases/RCI-850
+ * Preconditions:
+ * 2. User has logged into RC CTI App
+ * Entry point(/s):
+ * Make a call and keep in call control page
+ */
 
 import {
   CallItemButtonBehavior,
@@ -48,8 +48,8 @@ export class RCI850 extends Step {
             <MakeCall direction="Inbound" />,
             TriggerActiveCallChanged,
             ((_: any, { app, payload }) => {
-              const webphone = app.container.got(Webphone)!;
-              jest.spyOn(webphone, 'toVoiceMail');
+              const webphone = app.container.got('Webphone')!;
+              spyOnWebphone(app, 'toVoiceMail');
               payload.firstSessionId = webphone.sessions[0].id;
             }) as StepFunction,
           ]}
@@ -75,7 +75,7 @@ export class RCI850 extends Step {
 								The status of the rest calls should be remained"
           action={[
             (async (_: any, { app, payload }) => {
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
               expect(webphone.toVoiceMail).toHaveBeenCalled();
               expect(webphone.toVoiceMail).toHaveBeenCalledWith(
                 payload.firstSessionId,

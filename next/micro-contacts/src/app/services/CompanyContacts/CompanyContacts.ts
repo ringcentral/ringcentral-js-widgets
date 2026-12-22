@@ -274,10 +274,13 @@ export class CompanyContacts extends DataFetcherConsumer<
   // TODO: should from source be the map data will be better, because we already have loop data at data process.
   @computed
   get allContactsMap() {
-    return this.allContacts.reduce((acc, contact) => {
-      acc[contact.id!] = contact;
-      return acc;
-    }, {} as Record<string, ContactResource>);
+    return this.allContacts.reduce(
+      (acc, contact) => {
+        acc[contact.id!] = contact;
+        return acc;
+      },
+      {} as Record<string, ContactResource>,
+    );
   }
 
   isAvailableExtension(extensionNumber: string) {

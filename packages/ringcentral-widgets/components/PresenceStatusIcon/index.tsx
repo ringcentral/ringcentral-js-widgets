@@ -31,13 +31,9 @@ const PresenceStatusIcon: React.FC<PresenceStatusIconProps> = ({
   );
 };
 PresenceStatusIcon.defaultProps = {
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  className: null,
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  dndStatus: null,
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  userStatus: null,
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  presenceStatus: null,
+  className: undefined,
+  dndStatus: undefined,
+  userStatus: undefined,
+  presenceStatus: undefined,
 };
 export default PresenceStatusIcon;

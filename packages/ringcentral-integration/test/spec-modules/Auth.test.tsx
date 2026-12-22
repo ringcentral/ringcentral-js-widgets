@@ -21,7 +21,7 @@ const getMockModule = () =>
 
 @autorun(test)
 @title('Check loginStatus')
-export class CheckLoginStatus extends Step {
+class CheckLoginStatus extends Step {
   run() {
     return (
       <Scenario desc="check 'loginStatus'">
@@ -109,7 +109,7 @@ export class CheckLoginStatus extends Step {
 
 @autorun(test)
 @title('Check token')
-export class CheckToken extends Step {
+class CheckToken extends Step {
   run() {
     return (
       <Scenario desc="check 'token'">
@@ -253,7 +253,7 @@ export class CheckToken extends Step {
 
 @autorun(test)
 @title('Check isFreshLogin')
-export class CheckIsFreshLogin extends Step {
+class CheckIsFreshLogin extends Step {
   run() {
     return (
       <Scenario desc="check 'isFreshLogin'">

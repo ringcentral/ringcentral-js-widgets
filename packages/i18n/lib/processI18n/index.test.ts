@@ -1,4 +1,4 @@
-import { processI18n } from './index';
+import { processI18n } from '.';
 import type { I18nStrings } from './type';
 
 describe('process i18n test', () => {

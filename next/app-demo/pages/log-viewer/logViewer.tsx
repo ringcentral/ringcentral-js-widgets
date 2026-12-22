@@ -1,10 +1,9 @@
-import { RcThemeProvider } from '@ringcentral/juno';
 import { createRoot } from '@ringcentral-integration/next-core';
+import { RcThemeProvider } from '@ringcentral/juno';
 import { suiJunoLight, ThemeProvider } from '@ringcentral/spring-theme';
 import React from 'react';
 
 import '../../src/main.global.scss';
-
 import { LogViewerApp } from './LogViewerApp';
 
 const appConfig = process.env.APP_CONFIG as {

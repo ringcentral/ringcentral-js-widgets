@@ -57,17 +57,19 @@ export const BoxStyle: RcThemedStyled<BoxProps, any> = (props) => {
 
     ${flexWidthProp && flexWidth(flexWidthProp)};
 
-    ${typographyClassName
-      ? css`
-          .${typographyClassName} {
+    ${
+      typographyClassName
+        ? css`
+            .${typographyClassName} {
+              ${typographyProp && typography(typographyProp)};
+              color: ${color && getParsePaletteColor(color)};
+            }
+          `
+        : css`
             ${typographyProp && typography(typographyProp)};
             color: ${color && getParsePaletteColor(color)};
-          }
-        `
-      : css`
-          ${typographyProp && typography(typographyProp)};
-          color: ${color && getParsePaletteColor(color)};
-        `};
+          `
+    };
 
     ${flexCenter && flexCenterStyle};
   `;

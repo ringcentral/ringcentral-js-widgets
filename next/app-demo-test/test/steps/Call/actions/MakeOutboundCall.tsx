@@ -1,7 +1,4 @@
-import {
-  CallMonitor,
-  Webphone,
-} from '@ringcentral-integration/micro-phone/src/app/services';
+import { CallMonitor } from '@ringcentral-integration/micro-phone/src/app/services';
 import { DialerView } from '@ringcentral-integration/micro-phone/src/app/views';
 import type { StepFunction } from '@ringcentral-integration/test-utils';
 import {
@@ -27,7 +24,7 @@ export const MakeOutboundCall: StepFunction<{
   const { app } = context;
   if (executeByCallFunction) {
     const dialerView = app.container.got(DialerView);
-    const webphone = app.container.got(Webphone);
+    const webphone = app.container.got('Webphone');
     let oldSessionIds: string[] = [];
     if (webphone?._webphone) {
       oldSessionIds = Object.keys(webphone._webphone.userAgent.sessions);

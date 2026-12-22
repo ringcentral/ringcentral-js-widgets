@@ -42,7 +42,6 @@ import type { StateSnapshot } from 'react-virtuoso';
 
 import { useContactRenderInfoFromCallHistory } from '../../hooks';
 import { Call, CallHistory, CallLogTasks, HistoryCall } from '../../services';
-import type { SmartNotes } from '../../services/CallAction/SmartNotes.interface';
 import { CallViewState } from '../CallView/services/CallViewState';
 import { DialerView } from '../DialerView';
 
@@ -97,9 +96,6 @@ export class CallsListViewSpring extends RcViewModule {
       this._rateLimiter.restricted
     );
   }
-
-  @dynamic('SmartNotes')
-  protected readonly _smartNotes?: SmartNotes;
 
   @dynamic('CallsListItemViewableManager')
   private _callsListItemViewableManager?: CallsListItemViewableManager;
@@ -485,9 +481,6 @@ export class CallsListViewSpring extends RcViewModule {
 
   @computed
   get latestCalls() {
-    if (!this._callLogTasks && !this._smartNotes)
-      return this._callHistory.latestCalls;
-
     return this._callHistory.latestCalls.map((call) => {
       return {
         ...call,

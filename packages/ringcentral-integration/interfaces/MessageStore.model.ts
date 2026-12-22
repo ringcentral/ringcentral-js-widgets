@@ -49,6 +49,11 @@ export type Message = Pick<
   messageType?: 'message' | 'info';
   threadOwner?: ThreadParty;
   threadAuthor?: ThreadParty;
+  /**
+   * Indicates that the message is replicated for backward compatibility and
+   * must not be displayed by clients that use the shared SMS APIs.
+   */
+  hidden?: boolean;
 };
 
 export type Messages = Message[];

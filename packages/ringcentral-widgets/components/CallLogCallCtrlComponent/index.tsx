@@ -34,9 +34,9 @@ import UnmuteIcon from '../../assets/images/Unmute.svg';
 import { CircleButtonWithTitle } from '../CircleButton';
 
 import { CallLogDialpad } from './CallLogDialpad';
+import i18n from './i18n';
 import { MoreActionComponent } from './MoreActionComponent';
 import { MoreActionWithIncomingCall } from './MoreActionWithIncomingCall';
-import i18n from './i18n';
 import { CompleteTransferButton } from './style';
 import styles from './styles.scss';
 
@@ -183,13 +183,10 @@ const CallLogCallCtrlComponent: React.FC<CallLogCallCtrlComponentProps> = (
   const onGoingActiveCalls = otherActiveCalls;
   const warmTransferCall = !!warmTransferActiveTelephonySessionId;
   const showExtraCallControl = warmTransferCall || isWebRTCCall;
-  if (
-    (showExtraCallControl && callDirections.outbound === callDirection) ||
-    (showExtraCallControl &&
-      callDirections.inbound === callDirection &&
-      callStatus !== telephonyStatuses.ringing)
-  ) {
-    const isRecording = recordStatus === recordStatusEnum.recording;
+  const renderExtraControls = () => {
+    const isRecording =
+      recordStatus === recordStatusEnum.recording ||
+      recordStatus === 'recording';
     const recordingText = isRecording ? 'stopRecord' : 'record';
     const recordAction = isRecording ? stopRecord : startRecordAction;
     const keypadText = dialpadShow ? 'hideKeypad' : 'showKeypad';
@@ -442,12 +439,16 @@ const CallLogCallCtrlComponent: React.FC<CallLogCallCtrlComponentProps> = (
         {DialPadCom}
       </>
     );
-  }
+  };
   if (
-    (allowPickupCall || isWebRTCCall) &&
-    isInComingCall &&
-    !onGoingActiveCalls
+    (showExtraCallControl && callDirections.outbound === callDirection) ||
+    (showExtraCallControl &&
+      callDirections.inbound === callDirection &&
+      callStatus !== telephonyStatuses.ringing)
   ) {
+    return renderExtraControls();
+  }
+  const renderAvailableIncomingCall = () => {
     const forwardTitle = i18n.getString('forward', currentLocale);
     const onForward = (e: any) => {
       e.stopPropagation();
@@ -562,12 +563,15 @@ const CallLogCallCtrlComponent: React.FC<CallLogCallCtrlComponentProps> = (
         />
       </div>
     );
-  }
+  };
   if (
     (allowPickupCall || isWebRTCCall) &&
     isInComingCall &&
-    onGoingActiveCalls
+    !onGoingActiveCalls
   ) {
+    return renderAvailableIncomingCall();
+  }
+  const renderIncomingWithActiveCall = () => {
     return (
       <div className={clsx(!isWide ? styles.classic : null, styles.root)}>
         <MoreActionWithIncomingCall
@@ -623,6 +627,13 @@ const CallLogCallCtrlComponent: React.FC<CallLogCallCtrlComponentProps> = (
         </span>
       </div>
     );
+  };
+  if (
+    (allowPickupCall || isWebRTCCall) &&
+    isInComingCall &&
+    onGoingActiveCalls
+  ) {
+    return renderIncomingWithActiveCall();
   }
   return (
     <div className={clsx(!isWide ? styles.classic : null, styles.root)}>

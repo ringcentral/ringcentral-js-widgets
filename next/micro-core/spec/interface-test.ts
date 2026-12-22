@@ -52,8 +52,9 @@ Object.values({
   setThemeType: () => {
     //
   },
-} satisfies Record<keyof Interaction['emit'] | keyof Interaction['listen'], () => void>).forEach(
-  (fn) => {
-    fn();
-  },
-);
+} satisfies Record<
+  keyof Interaction['emit'] | keyof Interaction['listen'],
+  () => void
+>).forEach((fn) => {
+  fn();
+});

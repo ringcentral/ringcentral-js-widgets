@@ -1,5 +1,6 @@
 import { render, act } from '@testing-library/react';
 import React, { useState } from 'react';
+import { vi } from 'vitest';
 
 import { useViewTransitionState } from '../../src';
 
@@ -8,7 +9,7 @@ import { useViewTransitionState } from '../../src';
 // Mocking the global document.startViewTransition
 beforeEach(() => {
   // @ts-ignore
-  global.document.startViewTransition = jest.fn((callback) => {
+  global.document.startViewTransition = vi.fn((callback) => {
     callback?.(); // Call the callback immediately for testing
   });
 });

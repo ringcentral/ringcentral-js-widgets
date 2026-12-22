@@ -21,3 +21,15 @@ export * from './VolumeInspector';
 export * from './CallLogTasks';
 export * from './CallQueues';
 export * from './Grant';
+export * from './WebphoneAlerting';
+export * from './WebphoneFacade';
+export * from './WebphoneMedia';
+export {
+  getSipStatusCode,
+  isSipAuthorizationRejection,
+  WebphoneV2,
+} from './WebphoneV2/WebphoneV2';
+export type {
+  WebphoneV2Options,
+  WebphoneV2ProvisionCache,
+} from './WebphoneV2/WebphoneV2';

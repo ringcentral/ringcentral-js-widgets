@@ -2,6 +2,7 @@ import { whenStateChange } from '@ringcentral-integration/next-core/test';
 import type { StepFunction } from '@ringcentral-integration/test-utils';
 import { waitForRenderReady } from '@ringcentral-integration/test-utils';
 import { screen } from '@testing-library/react';
+import { vi } from 'vitest';
 
 const getSearchOptions = () => {
   const searchSections = screen.queryAllByTestId('recipientOption');
@@ -22,10 +23,10 @@ export const CheckContactSearchOptionsInDialPad: StepFunction<{
     );
     expect(getSearchOptions()).toStrictEqual(options);
   } else {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     await waitForRenderReady();
-    jest.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(1000);
     expect(screen.queryByTestId('dropdownList')).toBeNull();
-    jest.useRealTimers();
+    vi.useRealTimers();
   }
 };

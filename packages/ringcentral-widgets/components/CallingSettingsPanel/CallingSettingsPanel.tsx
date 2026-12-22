@@ -4,6 +4,7 @@ import { format } from '@ringcentral-integration/utils';
 import { RcIcon } from '@ringcentral/juno';
 import { InfoBorder as infoSvg } from '@ringcentral/juno-icon';
 import clsx from 'clsx';
+
 import 'rc-tooltip/assets/bootstrap_white.css';
 import type { ChangeEvent, FunctionComponent } from 'react';
 import React, { useEffect, useRef, useState } from 'react';

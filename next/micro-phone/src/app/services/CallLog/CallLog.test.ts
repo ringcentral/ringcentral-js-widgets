@@ -14,6 +14,8 @@ import {
   StoragePlugin,
   testBed,
 } from '@ringcentral-integration/next-core';
+import { Subject } from 'rxjs';
+import { vi } from 'vitest';
 
 import { CallMonitor } from '../CallMonitor';
 
@@ -24,12 +26,12 @@ describe('CallLog side-loaded calls', () => {
   const boundInstanceOptions = { bound: true };
 
   beforeEach(() => {
-    jest.useFakeTimers().setSystemTime(systemNow);
+    vi.useFakeTimers().setSystemTime(systemNow);
   });
 
   afterEach(() => {
-    jest.useRealTimers();
-    jest.restoreAllMocks();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   function createRecord(
@@ -65,16 +67,18 @@ describe('CallLog side-loaded calls', () => {
     {
       bound,
       callMonitor = {
-        getRecentCallDirection: jest.fn(() => undefined),
+        getRecentCallDirection: vi.fn(() => undefined),
       },
     }: { bound?: boolean; callMonitor?: Record<string, unknown> } = {},
   ) {
     const storage = {
-      enable: jest.fn(),
+      enable: vi.fn(),
     };
+    const subscriptionRecovered$ = new Subject<void>();
     const subscription = {
-      register: jest.fn(),
-      fromMessage$: jest.fn(),
+      register: vi.fn(),
+      fromMessage$: vi.fn(),
+      subscriptionRecovered$,
     };
     const auth = {
       loggedIn: true,
@@ -106,7 +110,7 @@ describe('CallLog side-loaded calls', () => {
           modules: [
             {
               provide: Initiator,
-              useValue: { beforeInitialize: jest.fn(), shouldActivate: false },
+              useValue: { beforeInitialize: vi.fn(), shouldActivate: false },
             },
             { provide: SharedAppOptions, useValue: {} },
             { provide: Auth, useValue: auth },
@@ -148,6 +152,7 @@ describe('CallLog side-loaded calls', () => {
       extensionPhoneNumber,
       storage,
       subscription,
+      subscriptionRecovered$,
     };
   }
 
@@ -266,7 +271,7 @@ describe('CallLog side-loaded calls', () => {
 
   it('filters wrong-direction side-loaded calls before they reach consumers', () => {
     const callMonitor = {
-      getRecentCallDirection: jest.fn((sessionId) =>
+      getRecentCallDirection: vi.fn((sessionId) =>
         sessionId === 'wrong-session' || sessionId === 'matching-session'
           ? callDirection.inbound
           : undefined,
@@ -373,7 +378,7 @@ describe('CallLog side-loaded calls', () => {
 
   it('filters wrong-direction synced calls from persisted data and visible calls', () => {
     const callMonitor = {
-      getRecentCallDirection: jest.fn((sessionId) =>
+      getRecentCallDirection: vi.fn((sessionId) =>
         sessionId === 'existing-wrong-session' ||
         sessionId === 'new-wrong-session' ||
         sessionId === 'matching-session'
@@ -530,7 +535,7 @@ describe('CallLog side-loaded calls', () => {
       token: 'expired-token',
       timestamp: systemNow - 20,
     };
-    jest.spyOn(callLog as any, 'initInternal').mockResolvedValue(undefined);
+    vi.spyOn(callLog as any, 'initInternal').mockResolvedValue(undefined);
 
     await callLog.onInit();
 
@@ -594,5 +599,220 @@ describe('CallLog side-loaded calls', () => {
       recordCount: 9,
       syncType: syncTypes.fSync,
     });
+  });
+
+  it('syncs every ended call after the delay even when an earlier sync is still running', async () => {
+    const presence$ = new Subject<{
+      activeCalls?: Array<Record<string, unknown>>;
+    }>();
+    const { callLog, subscription } = createCallLog({}, boundInstanceOptions);
+    subscription.fromMessage$.mockReturnValue(presence$);
+
+    const pendingSyncs: Array<() => void> = [];
+    const syncSpy = vi.spyOn(callLog, 'sync').mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          pendingSyncs.push(() => resolve(undefined));
+        }),
+    );
+    const logSpy = vi
+      .spyOn((callLog as any).logger, 'log')
+      .mockImplementation(() => undefined);
+
+    callLog.status = 'READY' as any;
+    callLog.onInitOnce();
+
+    presence$.next({
+      activeCalls: [{ telephonyStatus: 'CallConnected' }],
+    });
+    presence$.next({
+      activeCalls: [
+        {
+          telephonyStatus: 'NoCall',
+          terminationType: 'final',
+        },
+      ],
+    });
+    presence$.next({
+      activeCalls: [
+        {
+          telephonyStatus: 'NoCall',
+          terminationType: 'final',
+        },
+      ],
+    });
+
+    expect(syncSpy).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(30_000);
+    await Promise.resolve();
+
+    expect(syncSpy).toHaveBeenCalledTimes(2);
+
+    pendingSyncs[0]();
+    await Promise.resolve();
+    pendingSyncs[1]();
+    await Promise.resolve();
+
+    expect(
+      logSpy.mock.calls.filter(
+        ([message]) => message === 'sync triggered due to: new call end',
+      ),
+    ).toHaveLength(2);
+    expect(
+      logSpy.mock.calls.filter(
+        ([message]) =>
+          message === 'active call ended sync done due to: new call end',
+      ),
+    ).toHaveLength(2);
+  });
+
+  it('logs incremental, full, and overall sync failures', async () => {
+    const { callLog } = createCallLog({}, boundInstanceOptions);
+    const error = new Error('sync failed');
+    const errorSpy = vi
+      .spyOn((callLog as any).logger, 'error')
+      .mockImplementation(() => undefined);
+    (callLog as any)._client = {
+      account: () => ({
+        extension: () => ({
+          callLogSync: () => ({
+            list: vi.fn().mockRejectedValue(error),
+          }),
+        }),
+      }),
+    };
+    callLog.data = {
+      list: [],
+      map: {},
+      token: 'sync-token',
+      timestamp: systemNow,
+    };
+
+    await expect((callLog as any)._iSync()).rejects.toThrow(error);
+    await expect((callLog as any)._fSync()).rejects.toThrow(error);
+    await (callLog as any)._sync(syncTypes.fSync);
+
+    expect(errorSpy).toHaveBeenCalledWith('isync fail', error);
+    expect(errorSpy).toHaveBeenCalledWith('fsync fail', error);
+    expect(errorSpy).toHaveBeenCalledWith('sync fail', error);
+  });
+
+  it('reschedules polling when a newer sync refreshed the cache first', async () => {
+    const { callLog } = createCallLog(
+      { polling: true, ttl: 500, refreshLock: 1_000 },
+      boundInstanceOptions,
+    );
+    callLog.data = { list: [], map: {}, token: null, timestamp: systemNow };
+    const fetch = vi.spyOn(callLog, 'fetchData').mockResolvedValue(undefined);
+
+    try {
+      await callLog.onInit();
+      await vi.advanceTimersByTimeAsync(400);
+      callLog.data = { ...callLog.data, timestamp: Date.now() };
+      await vi.advanceTimersByTimeAsync(110);
+      expect(fetch).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(399);
+      expect(fetch).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(fetch).toHaveBeenCalledOnce();
+    } finally {
+      callLog.onReset();
+    }
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it.each([
+    { cache: 'fresh', timestamp: systemNow, attempts: 0 },
+    { cache: 'expired', timestamp: systemNow - 1_000, attempts: 1 },
+  ])(
+    'uses the $cache cache state to decide whether to retry failed sync without polling',
+    async ({ timestamp, attempts }) => {
+      const { callLog } = createCallLog(
+        { polling: false, ttl: 500, timeToRetry: 50 },
+        boundInstanceOptions,
+      );
+      callLog.data = { list: [], map: {}, token: null, timestamp };
+      const sync = vi
+        .spyOn(callLog, '_fSync')
+        .mockRejectedValue(new Error('Sync unavailable'));
+      const fetch = vi.spyOn(callLog, 'fetchData').mockResolvedValue(undefined);
+
+      try {
+        await callLog.sync(syncTypes.fSync);
+        expect(sync).toHaveBeenCalledOnce();
+        await vi.advanceTimersByTimeAsync(49);
+        expect(fetch).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(1);
+        expect(fetch).toHaveBeenCalledTimes(attempts);
+      } finally {
+        callLog.onReset();
+      }
+      expect(vi.getTimerCount()).toBe(0);
+    },
+  );
+
+  it('syncs call logs after the subscription recovers when reading call logs is allowed', async () => {
+    const presence$ = new Subject<{
+      activeCalls?: Array<Record<string, unknown>>;
+    }>();
+    const { callLog, subscription, subscriptionRecovered$ } = createCallLog(
+      {},
+      boundInstanceOptions,
+    );
+    subscription.fromMessage$.mockReturnValue(presence$);
+    const syncSpy = vi.spyOn(callLog, 'sync').mockResolvedValue(undefined);
+    const logSpy = vi
+      .spyOn((callLog as any).logger, 'log')
+      .mockImplementation(() => undefined);
+
+    callLog.status = 'READY' as any;
+    callLog.onInitOnce();
+
+    subscriptionRecovered$.next();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(syncSpy).toHaveBeenCalledTimes(1);
+    expect(logSpy).toHaveBeenCalledWith(
+      'subscription recovered, sync call log',
+    );
+    expect(logSpy).toHaveBeenCalledWith(
+      'sync triggered due to: subscription recovered',
+    );
+    expect(logSpy).toHaveBeenCalledWith(
+      'active call ended sync done due to: subscription recovered',
+    );
+  });
+
+  it('does not sync on recovery before ready or without call log permission', async () => {
+    const presence$ = new Subject<{
+      activeCalls?: Array<Record<string, unknown>>;
+    }>();
+    const pending = createCallLog({}, boundInstanceOptions);
+    pending.subscription.fromMessage$.mockReturnValue(presence$);
+    const pendingSync = vi
+      .spyOn(pending.callLog, 'sync')
+      .mockResolvedValue(undefined);
+
+    pending.callLog.onInitOnce();
+    pending.subscriptionRecovered$.next();
+    await Promise.resolve();
+
+    expect(pendingSync).not.toHaveBeenCalled();
+
+    const denied = createCallLog({}, boundInstanceOptions);
+    denied.subscription.fromMessage$.mockReturnValue(presence$);
+    (denied.callLog as any)._appFeatures.hasReadExtensionCallLog = false;
+    denied.callLog.status = 'READY' as any;
+    const deniedSync = vi
+      .spyOn(denied.callLog, 'sync')
+      .mockResolvedValue(undefined);
+
+    denied.callLog.onInitOnce();
+    denied.subscriptionRecovered$.next();
+    await Promise.resolve();
+
+    expect(deniedSync).not.toHaveBeenCalled();
   });
 });

@@ -1,8 +1,9 @@
 import { mockModuleGenerator } from '@ringcentral-integration/commons/test/lib/mockModule';
+import { vi } from 'vitest';
 
 import { ProxyFrameOAuth } from '../../../modules/ProxyFrameOAuth';
 
-const mockFunc = jest.fn();
+const mockFunc = vi.fn();
 
 const deps = {
   alert: {},

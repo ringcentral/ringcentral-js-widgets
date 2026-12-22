@@ -1,5 +1,4 @@
 import { NumberValidate } from '@ringcentral-integration/micro-contacts/src/app/services';
-
 /**
  * RCI-5557: Disable area code in RC-CA/US/PR
  * https://test_it_domain/test-cases/RCI-5557
@@ -37,6 +36,7 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { generateDialPlanData } from '../../../../../__mock__/generateDialPlanData';
 import {
@@ -160,7 +160,7 @@ export class RCI5557 extends Step {
             <NavigateTo path="/dialer" />,
             ((_, { app }) => {
               const numberValidate = app.container.got(NumberValidate)!;
-              jest.spyOn(numberValidate, '_parsingPhoneNumber');
+              vi.spyOn(numberValidate, '_parsingPhoneNumber');
             }) as StepFunction,
             <MakeCall phoneNumber={this.example.originalStrings} />,
             <CheckParseApiCalledWithParams

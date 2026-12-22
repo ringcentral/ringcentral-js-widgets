@@ -21,8 +21,8 @@ import {
 import { includes } from 'ramda';
 import type { Unsubscribe } from 'redux';
 
-import type { VideoConfigurationOptions } from './VideoConfiguration.interface';
 import type { UserLicenseType } from './userLicenseType';
+import type { VideoConfigurationOptions } from './VideoConfiguration.interface';
 import { videoProviders } from './videoProviders';
 
 const DEFAULT_FETCH_DELAY = 5 * 1000;

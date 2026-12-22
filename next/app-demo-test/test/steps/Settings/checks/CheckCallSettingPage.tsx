@@ -3,6 +3,7 @@ import {
   screen,
   StepFunction,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 interface CheckCallSettingPageProps {
   titleContent?: string;
@@ -31,15 +32,15 @@ export const CheckCallSettingPage: StepFunction<CheckCallSettingPageProps> = ({
 
     // check tooltip content of "i" icon
     if (tooltipContent) {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
       fireEvent.mouseEnter(infoIconElement);
-      jest.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(1000);
 
       expect(screen.getByRole('tooltip')).toHaveTextContent(tooltipContent);
 
       fireEvent.mouseLeave(infoIconElement);
-      jest.advanceTimersByTime(1000);
-      jest.useRealTimers();
+      vi.advanceTimersByTime(1000);
+      vi.useRealTimers();
 
       expect(screen.queryByRole('tooltip')).toBeNull();
     }

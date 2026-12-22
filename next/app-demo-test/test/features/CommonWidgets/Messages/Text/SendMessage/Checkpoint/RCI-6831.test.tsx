@@ -1,3 +1,16 @@
+import {
+  p2,
+  it,
+  autorun,
+  examples,
+  common,
+  Scenario,
+  Step,
+  Then,
+  title,
+  When,
+  type StepFunction,
+} from '@ringcentral-integration/test-utils';
 /**
  * RCI-6831: Download MMS attachment
  * https://test_it_domain/test-cases/RCI-6831
@@ -27,19 +40,7 @@
 	| 2 |Click 'Compose Text' >Input{PhoneNumber}/102/103in 'To' field, and send 1.jpg/2.jpgto UserX, 102,103 |MMS with 2 attachments |
 
  */
-import {
-  p2,
-  it,
-  autorun,
-  examples,
-  common,
-  Scenario,
-  Step,
-  Then,
-  title,
-  When,
-  type StepFunction,
-} from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { mockMessageListData } from '../../../../../../__mock__';
 import { ClickItemByDataSign } from '../../../../../../steps/Common';
@@ -53,11 +54,11 @@ import {
 } from '../../../../../../steps/Mock';
 import { NavigateToMessagesTab } from '../../../../../../steps/Navigate';
 
-jest.mock('@ringcentral-integration/utils', () => {
+vi.mock('@ringcentral-integration/utils', async () => {
   return {
     __esModule: true,
-    ...jest.requireActual('@ringcentral-integration/utils'),
-    downloadFileWithIframe: jest.fn(() => Promise.resolve()),
+    ...(await vi.importActual('@ringcentral-integration/utils')),
+    downloadFileWithIframe: vi.fn(() => Promise.resolve()),
   };
 });
 

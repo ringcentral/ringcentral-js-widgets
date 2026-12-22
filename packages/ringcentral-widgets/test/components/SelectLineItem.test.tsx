@@ -1,7 +1,8 @@
 import { render, screen } from '@ringcentral-integration/test-utils';
-import '@testing-library/jest-dom';
 import { fireEvent } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
 import React from 'react';
+import { vi } from 'vitest';
 
 import { SelectLineItem } from '../../components/SettingsPanel/SelectLineItem';
 
@@ -15,7 +16,7 @@ const getProps = () => ({
     { value: 'a', label: 'optionA' },
     { value: 'b', label: 'optionB' },
   ],
-  onChange: jest.fn(),
+  onChange: vi.fn(),
 });
 
 describe('SelectLineItem', () => {

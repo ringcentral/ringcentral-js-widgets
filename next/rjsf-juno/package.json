@@ -18,11 +18,13 @@
     "build": "gulp build",
     "release": "gulp release",
     "test": "yarn run-test",
+    "ut": "yarn test --test-scope=ut",
+    "it": "yarn test --test-scope=it",
     "tsc-check": "yarn tsc --project tsconfig.lint.json --noEmit",
     "update-snapshot": "yarn test  -u"
   },
   "devDependencies": {
-    "typescript": "^5.8.3",
+    "typescript": "7.0.2",
     "fs-extra": "^10.1.0",
     "gulp": "^4.0.2",
     "gulp-babel": "^8.0.0",

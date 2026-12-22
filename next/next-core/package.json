@@ -18,8 +18,10 @@
     "gulp": "gulp --require @ringcentral-integration/babel-settings/lib/register.js",
     "release": "yarn gulp release",
     "test": "yarn run-test",
+    "ut": "yarn test --test-scope=ut",
+    "it": "yarn test --test-scope=it",
     "tsc-check": "tsc --noEmit",
-    "update-snapshot": "yarn test --testMatch='**/*.snapshot.*.(ts|tsx|js)' -u"
+    "update-snapshot": "yarn test .snapshot. -u"
   },
   "dependencies": {
     "@ringcentral/mfe-logger": "^0.5.0",

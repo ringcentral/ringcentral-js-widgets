@@ -8,6 +8,7 @@ import {
   it,
   title,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { ActiveCallControl } from '../../../../src/app/services';
 import { type Context } from '../../../interfaces';
@@ -33,8 +34,8 @@ class RingMessageSubscriptionTest extends Step {
               activeCallControl = context.app.container.got(ActiveCallControl)!;
               expect(activeCallControl).toBeDefined();
               // spy
-              jest.spyOn(activeCallControl, 'addRingMessage');
-              jest.spyOn(activeCallControl, 'removeRingMessage');
+              vi.spyOn(activeCallControl, 'addRingMessage');
+              vi.spyOn(activeCallControl, 'removeRingMessage');
             },
           ]}
         />

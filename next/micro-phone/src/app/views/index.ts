@@ -27,3 +27,4 @@ export * from './CallView';
 export * from './CallLogFormView';
 export * from './CallsListViewSpring';
 export * from './ConnectingView';
+export * from './WebphoneRecoveryView';

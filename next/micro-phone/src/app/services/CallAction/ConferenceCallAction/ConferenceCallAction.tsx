@@ -41,7 +41,7 @@ import {
 import React, { useState } from 'react';
 import { EMPTY, filter, merge, switchMap, tap } from 'rxjs';
 
-import { useContactRenderInfoFromCall } from '../../../hooks';
+import { useContactRenderInfoFromCall } from '../../../hooks/useContactRenderInfo/useContactRenderInfo';
 import { isOtherDeviceCall, isRingingCall } from '../../ActiveCallControl';
 import { CallMonitor } from '../../CallMonitor';
 import type { CallAction } from '../CallAction';

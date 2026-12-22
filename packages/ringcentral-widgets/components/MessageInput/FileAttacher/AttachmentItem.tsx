@@ -3,7 +3,6 @@ import { FileBorder } from '@ringcentral/juno-icon';
 import React, { FC, HTMLAttributes } from 'react';
 
 import styles from '../styles.scss';
-
 import { DeleteButton, FileInfoWithAction } from './FileInfoWithAction';
 
 type AttachmentItemProps = HTMLAttributes<HTMLDivElement> & {

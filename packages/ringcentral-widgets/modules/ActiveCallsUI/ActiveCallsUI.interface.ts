@@ -13,9 +13,9 @@ import type {
 import type { AppFeatures } from '@ringcentral-integration/commons/modules/AppFeatures';
 import type { Brand } from '@ringcentral-integration/commons/modules/Brand';
 import type { HistoryCall } from '@ringcentral-integration/commons/modules/CallHistory';
+import type { CallingSettings } from '@ringcentral-integration/commons/modules/CallingSettings';
 import type { CallLogger } from '@ringcentral-integration/commons/modules/CallLogger';
 import type { CallMonitor } from '@ringcentral-integration/commons/modules/CallMonitor';
-import type { CallingSettings } from '@ringcentral-integration/commons/modules/CallingSettings';
 import type {
   ComposeText,
   ToNumber,

@@ -6,14 +6,13 @@ import chalk from 'chalk';
 import fs from 'fs-extra';
 import inquirer from 'inquirer';
 import path from 'path';
-// @ts-ignore
-import prettier from 'prettier';
 import { forEach, reduce } from 'ramda';
 
 import asyncForEach from '../asyncForEach';
 import asyncReduce from '../asyncReduce';
 import compileLocaleData from '../compileLocaleData';
 import defaultConfig from '../defaultConfig';
+import formatLocaleSource from '../formatLocaleSource';
 import { readJsonData } from '../readJsonData';
 import readXlfData from '../readXlfData';
 
@@ -92,15 +91,15 @@ const getAnnotations = (source: [string, any][]): string => {
   return annotations;
 };
 
-function writeFiles({
+async function writeFiles({
   localeData,
   sourceFolder,
   sourceLocale,
   disableEslint = true,
-}: WriteFilesParams): void {
+}: WriteFilesParams): Promise<void> {
   const eslint = disableEslint ? '/* eslint-disable */\n' : '';
-  forEach((folderPath) => {
-    forEach((locale) => {
+  for (const folderPath of Object.keys(localeData)) {
+    for (const locale of Object.keys(localeData[folderPath].files)) {
       if (locale !== sourceLocale) {
         // write file
         const targetData = localeData[folderPath].files[locale];
@@ -109,24 +108,17 @@ function writeFiles({
           Array.from(targetData.annotations.entries()),
         );
 
-        const output = prettier.format(`${eslint}${code}\n\n${annotations}\n`, {
-          parser: 'typescript',
-          // this copy from integration basic prettier config
-          // TODO: read prettier config by user's project
-          bracketSpacing: true,
-          singleQuote: true,
-          trailingComma: 'all',
-          arrowParens: 'always',
-          bracketSameLine: false,
-          endOfLine: 'auto',
-        });
+        const output = await formatLocaleSource(
+          targetData.file,
+          `${eslint}${code}\n\n${annotations}\n`,
+        );
         fs.writeFileSync(
           path.resolve(sourceFolder, folderPath, targetData.file),
           output,
         );
       }
-    }, Object.keys(localeData[folderPath].files));
-  }, Object.keys(localeData));
+    }
+  }
 }
 
 function formatReason({
@@ -399,7 +391,7 @@ export default async function importLocale({
     interactive,
     silent,
   });
-  writeFiles({
+  await writeFiles({
     localeData: mergedData,
     sourceFolder,
     sourceLocale,

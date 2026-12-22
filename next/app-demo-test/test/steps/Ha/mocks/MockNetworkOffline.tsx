@@ -1,5 +1,6 @@
 import { ConnectivityMonitor } from '@ringcentral-integration/micro-auth/src/app/services';
 import type { StepFunction } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 export const MockNetworkOffline: StepFunction = (_, { app, payload }) => {
   const connectivityMonitor = app.container.got(ConnectivityMonitor)!;
@@ -11,7 +12,7 @@ export const MockNetworkOffline: StepFunction = (_, { app, payload }) => {
     payload._requestSuccessHandler = connectivityMonitor._requestSuccessHandler;
     // Stop API client from bringing it back to online
     connectivityMonitor._unbindHandlers?.();
-    connectivityMonitor._requestSuccessHandler = jest.fn();
+    connectivityMonitor._requestSuccessHandler = vi.fn();
     connectivityMonitor._bindHandlers();
   }
 

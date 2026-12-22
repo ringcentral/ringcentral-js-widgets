@@ -12,6 +12,8 @@ export default {
   NumberPool: 'Conjunto de números',
   BusinessMobileNumber: 'Telemóvel profissional',
   IntegrationNumber: 'Integração',
+  search: 'Pesquisar',
+  noMatchingCallerIds: 'Não há IDs do autor da chamada correspondentes',
 } as const;
 
 // @key: @#@"DirectNumber"@#@ @source: @#@"Direct number"@#@
@@ -26,3 +28,5 @@ export default {
 // @key: @#@"NumberPool"@#@ @source: @#@"Number Pool"@#@
 // @key: @#@"BusinessMobileNumber"@#@ @source: @#@"Business Mobile"@#@
 // @key: @#@"IntegrationNumber"@#@ @source: @#@"Integration"@#@
+// @key: @#@"search"@#@ @source: @#@"Search"@#@
+// @key: @#@"noMatchingCallerIds"@#@ @source: @#@"No matching caller IDs"@#@

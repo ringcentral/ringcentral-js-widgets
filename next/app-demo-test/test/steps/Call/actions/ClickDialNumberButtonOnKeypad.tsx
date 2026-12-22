@@ -1,16 +1,17 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { act } from 'react';
+import { vi } from 'vitest';
 
 export const ClickDialNumberButtonOnKeypad = async (char: string) => {
   if (char === '+') {
     const btn = document.querySelector(`[data-sign=dialPadBtn0] circle`);
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     fireEvent.mouseDown(btn);
     await act(async () => {
-      jest.advanceTimersByTime(1100);
+      vi.advanceTimersByTime(1100);
     });
     fireEvent.mouseUp(btn);
-    jest.useRealTimers();
+    vi.useRealTimers();
   } else {
     const btn = screen.getByTestId(`dialPadBtn${char}`)!;
     fireEvent.mouseDown(btn);

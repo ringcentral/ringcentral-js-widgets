@@ -7,6 +7,7 @@ import {
   Then,
   Step,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import {
   RcModuleV2,
@@ -66,8 +67,8 @@ class ModuleSubscribeCheck extends Step {
         <Given
           desc="Generate RcModuleV2 instance counterInstance of class Counter"
           action={(_: any, context: any) => {
-            context.subscribeFn = jest.fn();
-            context.watchFn = jest.fn();
+            context.subscribeFn = vi.fn();
+            context.watchFn = vi.fn();
             context.Counter = generateModule(
               context.subscribeFn,
               context.watchFn,

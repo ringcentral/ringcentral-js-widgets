@@ -1,4 +1,4 @@
-jest.mock(
+vi.mock(
   '@ringcentral-integration/micro-phone/src/app/services/VolumeInspector/utils/createAudioElement',
   () => ({
     createAudioElement: () => ({
@@ -6,10 +6,10 @@ jest.mock(
       srcObject: '',
       volume: 0,
       currentTime: 0,
-      captureStream: jest.fn(),
-      play: jest.fn(),
-      pause: jest.fn(),
-      setSinkId: jest.fn(),
+      captureStream: vi.fn(),
+      play: vi.fn(),
+      pause: vi.fn(),
+      setSinkId: vi.fn(),
     }),
   }),
 );

@@ -1,4 +1,5 @@
 import type { StepFunction } from '@ringcentral-integration/test-utils';
+import { type MockInstance, vi } from 'vitest';
 
 import { CheckContainsAlertMessage } from '../../Alert';
 import { CheckCallButtonDisabled } from '../../Dialer';
@@ -10,7 +11,7 @@ interface CheckConnectionBrokenProps {
   badge?: boolean;
   badgeText?: string;
   alertMessage?: string;
-  checkConnectionSpy?: jest.Spied;
+  checkConnectionSpy?: MockInstance;
   advanceTimersTime?: number;
 }
 
@@ -47,8 +48,8 @@ export const CheckConnectionBroken: StepFunction<
         if (checkConnectionSpy) {
           if (advanceTimersTime > 0) {
             checkConnectionSpy.mockReset();
-            jest.advanceTimersByTime(advanceTimersTime);
-            jest.useRealTimers();
+            vi.advanceTimersByTime(advanceTimersTime);
+            vi.useRealTimers();
           }
           expect(checkConnectionSpy).toHaveBeenCalledTimes(1);
         }

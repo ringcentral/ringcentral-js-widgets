@@ -27,7 +27,7 @@ export default {
   skins_4: '중간',
   skins_5: '중간 어두운',
   skins_6: '어두운',
-} as const;
+};
 
 // @key: @#@"search"@#@ @source: @#@"Search"@#@
 // @key: @#@"search_no_results_1"@#@ @source: @#@"Oh no!"@#@

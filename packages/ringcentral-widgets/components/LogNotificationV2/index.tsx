@@ -10,13 +10,13 @@ import clsx from 'clsx';
 import PropTypes from 'prop-types';
 import React from 'react';
 
-import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import EndIcon from '../../assets/images/Hangup.svg';
 import LogClickIcon from '../../assets/images/LogClick.svg';
 import LogUnclickIcon from '../../assets/images/LogUnclick.svg';
 import VoicemailRed from '../../assets/images/VoicemailRed.svg';
 import { Button } from '../Button';
 
+import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import i18n from './i18n';
 import styles from './styles.scss';
 
@@ -169,7 +169,12 @@ const LogNotification = ({
           />
         </div>
         <div className={styles.contactInfo}>
-          <p className={styles.contactName} data-sign="logNotificationContactName">{logName}</p>
+          <p
+            className={styles.contactName}
+            data-sign="logNotificationContactName"
+          >
+            {logName}
+          </p>
           <p
             className={styles.phoneNumber}
             data-sign="logNotificationPhoneNumber"

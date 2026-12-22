@@ -198,9 +198,8 @@ export class MessageSender extends RcModuleV2<Deps> {
       return result;
     }
     if (isEDPEnabled) {
-      const parsedNumbers = await this._deps.numberValidate.parseNumbers(
-        recipientNumbers,
-      );
+      const parsedNumbers =
+        await this._deps.numberValidate.parseNumbers(recipientNumbers);
       if (parsedNumbers) {
         result.result = true;
         parsedNumbers.forEach((item) => {

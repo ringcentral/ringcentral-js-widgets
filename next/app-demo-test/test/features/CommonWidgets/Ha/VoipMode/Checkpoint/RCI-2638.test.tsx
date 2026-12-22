@@ -1,5 +1,4 @@
 import { AvailabilityMonitor } from '@ringcentral-integration/micro-auth/src/app/services';
-
 /**
  * RCI-2638: Verify the app enter Voip mode when token API returns >=500 in the limited mode
  * https://test_it_domain/test-cases/RCI-2638
@@ -7,14 +6,14 @@ import { AvailabilityMonitor } from '@ringcentral-integration/micro-auth/src/app
  * Open the Charles
  * Turn on the read-only mode then the app enter the limited mode
  * API Request:
- * API RequestRequest URL1(Token API)https://api-rcapps-xmnup.lab.nordigy.ru/restapi/oauth/token2(Health check request)https://api-rcapps-xmnup.lab.nordigy.ru/restapi/v1.0/status
+ * API RequestRequest URL1(Token API)https://labs_domain/restapi/oauth/token2(Health check request)https://labs_domain/restapi/v1.0/status
  *
   | API Request |Request URL |
-  | 1(Token API) |https://api-rcapps-xmnup.lab.nordigy.ru/restapi/oauth/token |
-	| 2(Health check request) |https://api-rcapps-xmnup.lab.nordigy.ru/restapi/v1.0/status |
+  | 1(Token API) |https://labs_domain/restapi/oauth/token |
+	| 2(Health check request) |https://labs_domain/restapi/v1.0/status |
 
- * https://api-rcapps-xmnup.lab.nordigy.ru/restapi/oauth/token
- * https://api-rcapps-xmnup.lab.nordigy.ru/restapi/v1.0/status
+ * https://labs_domain/restapi/oauth/token
+ * https://labs_domain/restapi/v1.0/status
  * Account type(/s):
  * RC US/CA/UK/EU/AU
  * Extension type(/s):

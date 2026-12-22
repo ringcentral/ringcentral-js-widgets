@@ -4,9 +4,9 @@
 
 `RingCentral Coworker` is used to solve the following three issue:
 
--   Concurrent requests limit
--   Contact searching performance
--   Contact matching performance
+- Concurrent requests limit
+- Contact searching performance
+- Contact matching performance
 
 The API `createAppWithCoworker` has built-in `AddressBook`, `CompanyContacts`,`ContactMatcher` and `ContactSearch` related modules.
 
@@ -22,15 +22,15 @@ In main process:
 import { createAppWithCoworker } from '@ringcentral-integration/micro-coworker/src/bootstrap';
 
 createAppWithCoworker({
-    // ...app options
-    share: {
-        name: 'app-demo',
-        type: 'Base',
-        coworker: {
-            isCoworker: false,
-            worker,
-        },
+  // ...app options
+  share: {
+    name: 'app-demo',
+    type: 'Base',
+    coworker: {
+      isCoworker: false,
+      worker,
     },
+  },
 });
 ```
 
@@ -40,14 +40,14 @@ In coworker process:
 import { createAppWithCoworker } from '@ringcentral-integration/micro-coworker/src/bootstrap';
 
 createAppWithCoworker({
-    // ...app options
-    share: {
-        name: 'app-demo',
-        type: 'Base',
-        coworker: {
-            isCoworker: true,
-        },
+  // ...app options
+  share: {
+    name: 'app-demo',
+    type: 'Base',
+    coworker: {
+      isCoworker: true,
     },
+  },
 });
 ```
 

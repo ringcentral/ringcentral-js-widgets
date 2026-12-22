@@ -19,6 +19,7 @@ import {
 import dayjs from 'dayjs';
 import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
+import { vi } from 'vitest';
 
 import { Client } from '../../src/app/services/Client';
 import { ExtensionInfo } from '../../src/app/services/ExtensionInfo';
@@ -124,7 +125,7 @@ class CleanOnReset extends Step {
       this.example;
 
     // Mock dayjs.tz.guess to return the PC timezone name
-    jest.spyOn(dayjs.tz, 'guess').mockReturnValue(pcTimezone.name || '');
+    vi.spyOn(dayjs.tz, 'guess').mockReturnValue(pcTimezone.name || '');
 
     const app = await createSharedApp({
       modules: [

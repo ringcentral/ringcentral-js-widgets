@@ -19,6 +19,10 @@ export type SpringSpinnerOverlayProps = {
    * @default true
    */
   backdrop?: boolean;
+  /**
+   * class name merged into the backdrop, e.g. to change the mask color
+   */
+  backdropClassName?: string;
 } & HTMLAttributes<HTMLDivElement>;
 
 export const SpringSpinnerOverlay: FunctionComponent<
@@ -28,6 +32,7 @@ export const SpringSpinnerOverlay: FunctionComponent<
   children = null,
   className,
   backdrop = true,
+  backdropClassName,
   keepMounted = true,
   ...rest
 }) => {
@@ -46,7 +51,13 @@ export const SpringSpinnerOverlay: FunctionComponent<
             {...rest}
           >
             {backdrop ? (
-              <div className="bg-neutral-b3/40 h-full w-full absolute left-0 top-0" />
+              <div
+                className={twMerge(
+                  'bg-neutral-b3/40 h-full w-full absolute left-0 top-0',
+                  backdropClassName,
+                )}
+                data-sign="spinnerOverlayBackdrop"
+              />
             ) : null}
             <CircularProgressIndicator />
           </div>

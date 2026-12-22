@@ -48,9 +48,8 @@ export default {
   text: 'Text',
   consentManagement: 'Einwilligungsverwaltung',
   log: 'Protokoll',
+  ai: 'KI',
   general: 'Allgemein',
-  showMatches: 'Übereinstimmungen für eingehende Anrufe anzeigen',
-  popUpAppForInboundCall: 'Bei eingehenden Anrufen die App als Pop-up anzeigen',
   theme: 'Thema',
   syncSettings: 'Neueste Administratoreinstellungen synchronisieren',
 } as const;
@@ -102,8 +101,7 @@ export default {
 // @key: @#@"text"@#@ @source: @#@"Text"@#@
 // @key: @#@"consentManagement"@#@ @source: @#@"Consent management"@#@
 // @key: @#@"log"@#@ @source: @#@"Log"@#@
+// @key: @#@"ai"@#@ @source: @#@"AI"@#@
 // @key: @#@"general"@#@ @source: @#@"General"@#@
-// @key: @#@"showMatches"@#@ @source: @#@"Show matches for inbound calls"@#@
-// @key: @#@"popUpAppForInboundCall"@#@ @source: @#@"Pop up the app for inbound calls"@#@
 // @key: @#@"theme"@#@ @source: @#@"Theme"@#@
 // @key: @#@"syncSettings"@#@ @source: @#@"Sync latest admin settings"@#@

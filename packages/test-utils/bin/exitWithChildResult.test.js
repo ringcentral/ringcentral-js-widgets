@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const test = require('node:test');
+import { test } from 'vitest';
 
 const {
   exitWithChildResult,

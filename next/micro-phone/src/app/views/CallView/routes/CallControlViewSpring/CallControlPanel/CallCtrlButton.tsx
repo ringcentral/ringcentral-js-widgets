@@ -10,6 +10,7 @@ import React, { ReactNode, useState } from 'react';
 export interface CallCtrlButtonProps extends DialPadButtonProps {
   menuList?: ReactNode;
   menuPlacement: MenuProps['placement'];
+  tooltip?: string;
 }
 
 export const CallCtrlButton: React.FC<CallCtrlButtonProps> = ({
@@ -18,6 +19,8 @@ export const CallCtrlButton: React.FC<CallCtrlButtonProps> = ({
   onClick,
   label,
   className,
+  tooltip,
+  TooltipProps,
   ...rest
 }) => {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
@@ -30,6 +33,15 @@ export const CallCtrlButton: React.FC<CallCtrlButtonProps> = ({
           size="xxlarge"
           color="secondary"
           variant="outlined"
+          TooltipProps={
+            TooltipProps ??
+            (tooltip
+              ? {
+                  title: tooltip,
+                  triggerWhenDisabled: true,
+                }
+              : undefined)
+          }
           {...rest}
           onClick={
             menuList

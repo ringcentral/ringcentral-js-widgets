@@ -77,24 +77,15 @@ const MediaObject: React.FC<MediaObjectProps> = ({
   );
 };
 MediaObject.defaultProps = {
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  containerCls: null,
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'Element | u... Remove this comment to see the full error message
-  mediaLeft: null,
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | El... Remove this comment to see the full error message
-  mediaBody: null,
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'Element | u... Remove this comment to see the full error message
-  mediaRight: null,
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  mediaHeading: null,
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  leftCls: null,
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  bodyCls: null,
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  rightCls: null,
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  headingCls: null,
+  containerCls: undefined,
+  mediaLeft: undefined,
+  mediaBody: undefined,
+  mediaRight: undefined,
+  mediaHeading: undefined,
+  leftCls: undefined,
+  bodyCls: undefined,
+  rightCls: undefined,
+  headingCls: undefined,
   leftAlignment: 'middle',
   bodyAlignment: 'middle',
   rightAlignment: 'middle',

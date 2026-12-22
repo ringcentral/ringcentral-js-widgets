@@ -4,31 +4,31 @@ The Auth MFE provides complete Auth business features, including WSG subscriptio
 
 ## Services
 
--   AccountInfo
--   Analytics
--   Auth
--   AvailabilityMonitor
--   Client
--   ConnectivityMonitor
--   DataFetcher
--   Environment
--   ExtensionFeatures
--   ExtensionInfo
--   OAuth
--   OAuthBase
--   RateLimiter
--   RingCentralExtensions
--   TierChecker
--   WebSocketSubscription
--   AppFeatures
--   Presence
--   ExtensionPhoneNumber
--   ExtensionDevice
--   ExtensionNumberAreaCode
+- AccountInfo
+- Analytics
+- Auth
+- AvailabilityMonitor
+- Client
+- ConnectivityMonitor
+- DataFetcher
+- Environment
+- ExtensionFeatures
+- ExtensionInfo
+- OAuth
+- OAuthBase
+- RateLimiter
+- RingCentralExtensions
+- TierChecker
+- WebSocketSubscription
+- AppFeatures
+- Presence
+- ExtensionPhoneNumber
+- ExtensionDevice
+- ExtensionNumberAreaCode
 
 ## Pages
 
--   LoginView
+- LoginView
 
 ## Interface Types
 

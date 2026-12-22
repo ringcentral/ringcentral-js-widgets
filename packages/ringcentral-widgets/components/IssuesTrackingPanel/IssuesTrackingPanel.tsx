@@ -17,11 +17,11 @@ import {
 } from '../BackHeader/PageHeader';
 import { Tooltip } from '../Rcui/Tooltip';
 
+import i18n from './i18n';
 import {
   IssuesTrackingCloseConfirmPanel,
   IssuesTrackingCloseConfirmPanelProps,
 } from './IssuesTrackingConfirmPanel';
-import i18n from './i18n';
 
 type IssuesTrackingPanelProps = {
   currentLocale: string;

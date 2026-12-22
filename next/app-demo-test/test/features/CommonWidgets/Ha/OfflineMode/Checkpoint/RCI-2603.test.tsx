@@ -1,16 +1,3 @@
-/**
- * RCI-2603: Verify the app should recover normal from offline mode when connected network
- * https://test_it_domain/test-cases/RCI-2603
- * Preconditions:
- * User login CTI app
- * The user has entered the offline mode
- * Note(/s):OpenBackground > Network >  Network conditions > 'Network throttling > 'Select 'Offline'
- * Account type(/s):
- * RC US/CA/UK/EU/AU
- * Extension type(/s):
- * Entry point(/s):
- *
- */
 import { ConnectivityMonitor } from '@ringcentral-integration/micro-auth/src/app/services';
 import {
   autorun,
@@ -25,6 +12,20 @@ import {
   UseFakeTimers,
   When,
 } from '@ringcentral-integration/test-utils';
+/**
+ * RCI-2603: Verify the app should recover normal from offline mode when connected network
+ * https://test_it_domain/test-cases/RCI-2603
+ * Preconditions:
+ * User login CTI app
+ * The user has entered the offline mode
+ * Note(/s):OpenBackground > Network >  Network conditions > 'Network throttling > 'Select 'Offline'
+ * Account type(/s):
+ * RC US/CA/UK/EU/AU
+ * Extension type(/s):
+ * Entry point(/s):
+ *
+ */
+import { type MockInstance, vi } from 'vitest';
 
 import {
   CheckCallControlPage,
@@ -58,7 +59,7 @@ export class RCI2603 extends Step {
   );
   run() {
     const { CreateMock, Login } = this;
-    let checkConnectionFuncSpy: jest.Spied;
+    let checkConnectionFuncSpy: MockInstance;
     return (
       <Scenario
         desc="Verify the app should recover normal from offline mode when connected network"
@@ -72,9 +73,9 @@ export class RCI2603 extends Step {
               const connectivityMonitor =
                 app.container.got(ConnectivityMonitor)!;
               // spy on request GET https://apps.ringcentral.com/integration/ping
-              checkConnectionFuncSpy = jest
+              checkConnectionFuncSpy = vi
                 .spyOn(connectivityMonitor, '_checkConnectionFunc')
-                .mockImplementation(jest.fn());
+                .mockImplementation(vi.fn());
             }) as StepFunction,
             <UseFakeTimers />,
             <MockNetworkOnline />,
@@ -91,8 +92,8 @@ export class RCI2603 extends Step {
             <CheckCallButtonActive />,
             () => {
               checkConnectionFuncSpy.mockReset();
-              jest.advanceTimersByTime(5000 + 1000);
-              jest.useRealTimers();
+              vi.advanceTimersByTime(5000 + 1000);
+              vi.useRealTimers();
               expect(checkConnectionFuncSpy).not.toHaveBeenCalled();
             },
             <MakeOutboundCall phoneNumber={'+18882556247'} />,

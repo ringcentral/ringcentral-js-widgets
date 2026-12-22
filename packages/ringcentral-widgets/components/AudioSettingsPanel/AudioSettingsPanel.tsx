@@ -27,9 +27,9 @@ import Panel from '../Panel';
 import { SaveButton } from '../SaveButton';
 
 import { AudioSettingsPanelProps } from './AudioSettingsPanel.interface';
-import { VolumeSlider } from './VolumeSlider';
 import i18n from './i18n';
 import styles from './styles.scss';
+import { VolumeSlider } from './VolumeSlider';
 
 // TODO: find a better tooltip solution?
 const Tooltip =

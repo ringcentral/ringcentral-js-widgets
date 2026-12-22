@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { getRef } from 'reactant';
 /* eslint-disable func-names */
 import { delegate } from 'reactant-share';
-import { getRef } from 'reactant';
 
 import type { PortManager } from '../../modules/PortManager';
 import { handleMainClientOnServer } from '../handleMainClient';

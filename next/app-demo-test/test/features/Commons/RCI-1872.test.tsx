@@ -7,10 +7,7 @@
  * 1. The microphone setting in Site settings is 'Ask', and the microphone settings in Chrome is 'Ask'
  */
 import { mockDevice } from '@ringcentral-integration/commons/integration-test/utils/SimulateWindowObject';
-import {
-  connectionStatus,
-  Webphone,
-} from '@ringcentral-integration/micro-phone/src/app/services';
+import { connectionStatus } from '@ringcentral-integration/micro-phone/src/app/services';
 import {
   And,
   autorun,
@@ -87,7 +84,7 @@ export class CheckMicrophonePermission extends Step {
             mockDevice();
             fireEvent.click(screen.getByTestId('checkMicPermission'));
             context.app.container
-              .get(Webphone)
+              .get('Webphone')
               .setConnectionStatus(connectionStatus.connected);
           }}
         />

@@ -20,6 +20,7 @@ import {
   action,
   computed,
   fromWatchValue,
+  inject,
   injectable,
   optional,
   RcModule,
@@ -53,7 +54,7 @@ import {
 import type { ToNumberMatched } from '../Call';
 import { Call } from '../Call';
 import { PreinsertCall } from '../PreinsertCall';
-import { Webphone } from '../Webphone';
+import type { WebphoneLike } from '../Webphone';
 
 import { type CallEvent, callEvents } from './callEvents';
 import type {
@@ -100,7 +101,7 @@ export class CallMonitor extends RcModule {
     protected _numberFormatter: NumberFormatter,
     protected _activeCallControl: ActiveCallControl,
     protected _preInsertCall: PreinsertCall,
-    protected _webphone: Webphone,
+    @inject('Webphone') protected _webphone: WebphoneLike,
     @optional() protected _contactMatcher?: ContactMatcher,
     @optional() protected _call?: Call,
     @optional() protected _activityMatcher?: ActivityMatcher,
@@ -589,6 +590,15 @@ export class CallMonitor extends RcModule {
 
   getCallBySessionId(sessionId: string): ICall | undefined {
     return this.callsInfo.map[sessionId];
+  }
+
+  isCallEnded(call: ICall) {
+    return (
+      call &&
+      Boolean(call?.duration) &&
+      // not inside monitor means the call be ended
+      !this.getCallBySessionId(call?.sessionId)
+    );
   }
 
   @computed

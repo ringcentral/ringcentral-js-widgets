@@ -34,8 +34,8 @@ import {
   CallingSettings,
   CallLogger,
   CallMonitor,
-  Webphone,
 } from '../../services';
+import type { WebphoneLike } from '../../services/Webphone';
 import type {
   ActiveCallsViewOptions,
   ActiveCallsViewProps,
@@ -71,7 +71,7 @@ export class CallsOnholdView extends ActiveCallsView {
     protected override _extensionInfo: ExtensionInfo,
     protected override _portManager: PortManager,
     protected override _modalView: ModalView,
-    @optional() protected override _webphone?: Webphone,
+    @optional('Webphone') protected override _webphone?: WebphoneLike,
     @optional() protected override _callLogger?: CallLogger,
     @optional() protected override _composeText?: ComposeText,
     @optional() protected override _mergeCallConfirmView?: MergeCallConfirmView,

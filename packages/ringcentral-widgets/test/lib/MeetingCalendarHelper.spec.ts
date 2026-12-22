@@ -1,4 +1,5 @@
 import { getRcvDialInInfo } from '../../lib/MeetingCalendarHelper';
+import i18n from '../../lib/MeetingCalendarHelper/i18n';
 
 const expected = `
 
@@ -14,6 +15,10 @@ Dial-in password: 3893596796
 International numbers available: https://v.ringcentral.com/teleconference `;
 
 describe('getRcvDialInInfo', () => {
+  beforeAll(async () => {
+    await i18n.load();
+  });
+
   test('password length should be 10', () => {
     const result = getRcvDialInInfo({
       dialInNumber: [

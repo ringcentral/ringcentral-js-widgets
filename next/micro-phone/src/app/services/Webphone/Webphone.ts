@@ -53,7 +53,6 @@ import {
   merge,
   of,
   race,
-  share,
   Subject,
   switchMap,
   timer,
@@ -75,26 +74,28 @@ import type {
   CallResumeHandler,
   CallRingHandler,
   CallStartHandler,
-  IncomingRequest,
   OffEventHandler,
   SessionReplyOptions,
   SwitchCallActiveCallParams,
   TPickupInboundCall,
   WebphoneOptions,
 } from './Webphone.interface';
+import type { WebphoneCallEvent } from './WebphoneApi.interface';
 import { WebphoneBase } from './WebphoneBase';
 import {
   extractHeadersData,
   isOnHold,
-  isPickupReason,
   isRing,
   normalizeSession,
   sortByLastActiveTimeDesc,
+  validateForwardTarget,
 } from './webphoneHelper';
 import {
   formatTransportEventSummary,
   formatWebphoneSessionSummary,
 } from './webphoneLogSanitizer';
+
+type PublishableSession = NormalizedSession | null | undefined;
 
 export const INCOMING_CALL_INVALID_STATE_ERROR_CODE = 2;
 const customClientDelegateName = 'customClientDelegateName';
@@ -112,6 +113,7 @@ export class NumberValidError extends Error {
 })
 export class Webphone extends WebphoneBase {
   private _noiseReductionBoundHandlers = new WeakSet<object>();
+  private readonly _forwardingSessions = new WeakSet<WebphoneSession>();
 
   @dynamic('NoiseReduction')
   protected _noiseReduction?: NoiseReductionLike;
@@ -122,18 +124,24 @@ export class Webphone extends WebphoneBase {
 
   readonly invite$ = new Subject<WebphoneSession>();
 
-  private readonly _end$ = new Subject<
-    [WebphoneSession, IncomingRequest | undefined]
-  >();
-  /**
-   * # this event only work in main tab
-   */
-  readonly end$ = this._end$.pipe(
-    // when have p-rc-reason, that means that call be switch to other device, should not emit the event
-    filter(([_, e]) => !isPickupReason(e)),
-    map(([session]) => session),
-    share(),
-  );
+  readonly sessions$ = fromWatchValue(this, () => this.sessions);
+
+  private readonly _callEventsSubject = new Subject<WebphoneCallEvent>();
+
+  readonly callEvents$ = this._callEventsSubject.asObservable();
+
+  private _publishCallEvent(
+    type: WebphoneCallEvent['type'],
+    session: PublishableSession,
+  ) {
+    if (!session) return;
+    this._callEventsSubject.next({
+      type,
+      session: session as WebphoneCallEvent['session'],
+      activeSession: this.activeSession as WebphoneCallEvent['activeSession'],
+      ringSession: this.ringSession as WebphoneCallEvent['ringSession'],
+    });
+  }
 
   private _ignore$ = new Subject<string>();
 
@@ -339,6 +347,16 @@ export class Webphone extends WebphoneBase {
 
   protected override initialize(): void {
     super.initialize();
+    watch(
+      this,
+      () => this._audioSettings.inputDeviceId,
+      (deviceId) => {
+        if (!deviceId) return;
+        void this.changeInputDevice(deviceId).catch((error) => {
+          this.logger.error('Webphone input device change failed', error);
+        });
+      },
+    );
     if (typeof this._webphoneOptions?.onCallEnd === 'function') {
       this._eventEmitter.on(EVENTS.callEnd, this._webphoneOptions?.onCallEnd);
     }
@@ -384,9 +402,6 @@ export class Webphone extends WebphoneBase {
 
   @state
   ringSessionId?: string | null = null;
-
-  @state
-  lastEndedSessions: NormalizedSession[] = [];
 
   @state
   sessions: NormalizedSession[] = [];
@@ -451,22 +466,6 @@ export class Webphone extends WebphoneBase {
       const ringSessions = this.sessions.filter((x) => isRing(x));
       this.ringSessionId = (ringSessions[0] && ringSessions[0].id) || null;
     }
-    if (
-      /**
-       * don't add incoming call that isn't relied by current app
-       *   to end sessions. this call can be answered by other apps
-       */
-      !session.startTime &&
-      !session.isToVoicemail &&
-      !session.isForwarded &&
-      !session.isReplied
-    ) {
-      return;
-    }
-    const lastSessions = [session].concat(
-      this.lastEndedSessions.filter((x) => x.id !== session.id),
-    );
-    this.lastEndedSessions = lastSessions.slice(0, 5);
   }
 
   @delegate('server')
@@ -506,6 +505,8 @@ export class Webphone extends WebphoneBase {
       extractHeadersData(session, incomingResponse.headers);
       this.invite$.next(session);
       await this._updateSessions();
+      const normalizedSession = this._getNormalizedSession(session);
+      this._publishCallEvent('callProgress', normalizedSession);
     });
     session.on('rejected', async () => {
       this.logger.log('rejected');
@@ -519,7 +520,6 @@ export class Webphone extends WebphoneBase {
     });
     session.on('terminated', async (e) => {
       this.logger.log(formatTransportEventSummary('Terminated', e));
-      this._end$.next([session, e]);
       session.__rc_callStatus = sessionStatus.finished;
       await this._onCallEnd(session);
     });
@@ -597,7 +597,6 @@ export class Webphone extends WebphoneBase {
     });
     session.on('terminated', async (e) => {
       this.logger.log(formatTransportEventSummary('Ringing Terminated', e));
-      this._end$.next([session, e]);
       await this._onCallEnd(session);
     });
     await this._onCallRing(session);
@@ -684,51 +683,40 @@ export class Webphone extends WebphoneBase {
     await this.unhold(sessionId);
   }
 
+  private async _validateForwardNumber(forwardNumber: string) {
+    if (!this._permissionCheck) {
+      return validateNumbers({
+        allowRegionSettings: !!this._brand.brandConfig.allowRegionSettings,
+        areaCode: this._regionSettings.areaCode,
+        countryCode: this._regionSettings.countryCode,
+        phoneNumbers: [forwardNumber],
+      })[0];
+    }
+
+    return validateForwardTarget(
+      forwardNumber,
+      this._numberValidate,
+      this._appFeatures.isEDPEnabled,
+    );
+  }
+
   @delegate('mainClient')
   async forward(sessionId: string, forwardNumber: string) {
     const session = this.originalSessions[sessionId];
-    if (!session) {
+    if (!session || this._forwardingSessions.has(session)) {
       return false;
     }
+    this._forwardingSessions.add(session);
     try {
-      let validatedResult;
-      let validPhoneNumber;
-      if (!this._permissionCheck) {
-        validatedResult = validateNumbers({
-          allowRegionSettings: !!this._brand.brandConfig.allowRegionSettings,
-          areaCode: this._regionSettings.areaCode,
-          countryCode: this._regionSettings.countryCode,
-          phoneNumbers: [forwardNumber],
-        });
-        validPhoneNumber = validatedResult[0];
-      } else {
-        const isEDPEnabled = this._appFeatures.isEDPEnabled;
-        validatedResult = isEDPEnabled
-          ? this._numberValidate.validate([forwardNumber])
-          : await this._numberValidate.validateNumbers([forwardNumber]);
-
-        if (!validatedResult.result) {
-          this._numberValidate.handleValidateToasts(validatedResult);
-          return false;
-        }
-        if (isEDPEnabled) {
-          const parsedNumbers = await this._numberValidate.parseNumbers([
-            forwardNumber,
-          ]);
-          if (parsedNumbers) {
-            validPhoneNumber =
-              parsedNumbers[0].availableExtension ??
-              parsedNumbers[0].parsedNumber;
-          }
-        } else {
-          // TODO: fix type
-          // @ts-ignore
-          validPhoneNumber = validatedResult.numbers?.[0]?.e164;
-        }
-      }
+      await this._updateSessions();
+      const validPhoneNumber = await this._validateForwardNumber(forwardNumber);
+      if (validPhoneNumber === false) return false;
+      if (validPhoneNumber === undefined)
+        throw new Error('Unable to resolve the forward number');
       session.__rc_isForwarded = true;
       await session.forward(
-        validPhoneNumber,
+        // The legacy SDK passes the destination to SIP blindTransfer, which accepts a number string.
+        validPhoneNumber as unknown as Parameters<typeof session.forward>[0],
         await this.getAcceptOptions(),
         {},
       );
@@ -737,6 +725,7 @@ export class Webphone extends WebphoneBase {
       this._addTrackAfterForward();
       return true;
     } catch (e) {
+      session.__rc_isForwarded = false;
       this.logger.error(`forward fail`, e);
       this._toast.warning({
         message: t('failWithoutStatusCode', {
@@ -745,6 +734,11 @@ export class Webphone extends WebphoneBase {
       });
       this._addTrackAfterForward();
       return false;
+    } finally {
+      this._forwardingSessions.delete(session);
+      if (this.originalSessions[sessionId] === session) {
+        await this._updateSessions();
+      }
     }
   }
 
@@ -821,26 +815,29 @@ export class Webphone extends WebphoneBase {
   }
 
   async _holdOtherSession(currentSessionId: string | null) {
-    await Promise.all(
-      Object.values(this.originalSessions).map(
-        async (session: WebphoneSession) => {
-          if (currentSessionId === session.id) {
-            return;
-          }
-          if (session.localHold) {
-            return;
-          }
-          if (session.__rc_callStatus === sessionStatus.connecting) {
-            return;
-          }
+    const heldSessions = (
+      await Promise.all(
+        Object.values(this.originalSessions).map(
+          async (session: WebphoneSession) => {
+            if (currentSessionId === session.id) {
+              return null;
+            }
+            if (session.localHold) {
+              return null;
+            }
+            if (session.__rc_callStatus === sessionStatus.connecting) {
+              return null;
+            }
 
-          await session.hold();
-          session.__rc_callStatus = sessionStatus.onHold;
-          this._onCallHold(session);
-        },
-      ),
-    );
+            await session.hold();
+            session.__rc_callStatus = sessionStatus.onHold;
+            return session;
+          },
+        ),
+      )
+    ).filter((session): session is WebphoneSession => !!session);
     await this._updateSessions();
+    heldSessions.forEach((session) => this._onCallHold(session));
   }
 
   @delegate('mainClient')
@@ -1161,23 +1158,25 @@ export class Webphone extends WebphoneBase {
   }
 
   @delegate('mainClient')
-  async replyWithMessage(
-    sessionId: string,
-    replyOptions: SessionReplyOptions,
-    errorHandler?: (error: any) => void | Promise<void>,
-  ) {
+  async replyWithMessage(sessionId: string, replyOptions: SessionReplyOptions) {
     const session = this.originalSessions[sessionId];
     if (!session) {
       return;
     }
     try {
       session.__rc_isReplied = true;
-      await session.replyWithMessage(replyOptions);
+      await session.replyWithMessage({
+        replyType: replyOptions.replyType,
+        replyText: replyOptions.replyText ?? '',
+        timeValue: String(replyOptions.timeValue ?? ''),
+        timeUnits: replyOptions.timeUnits ?? '',
+        callbackDirection: replyOptions.callbackDirection ?? '',
+      });
       return true;
     } catch (e) {
       this.logger.log('replyWithMessage fail', e);
       await this._onCallEnd(session);
-      errorHandler?.(e);
+      throw e;
     }
   }
 
@@ -1427,6 +1426,45 @@ export class Webphone extends WebphoneBase {
   }
 
   @delegate('mainClient')
+  async changeInputDevice(deviceId: string, _sessionIds?: readonly string[]) {
+    const targets = this.sessions.map((session) => session.id);
+    if (!targets.length) return;
+    const constraints = {
+      audio: await this._audioSettings.getInputDeviceOptions(deviceId),
+      video: false,
+    };
+
+    await Promise.all(
+      targets.map(async (sessionId) => {
+        const session = this.originalSessions[sessionId];
+        const peerConnection =
+          session?.sessionDescriptionHandler?.peerConnection;
+        const sender = peerConnection
+          ?.getSenders()
+          .find((item) => item.track?.kind === 'audio');
+        if (!sender?.track) return;
+
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        const audioTrack = stream.getAudioTracks()[0];
+        if (!audioTrack) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+
+        const oldTrack = sender.track;
+        audioTrack.enabled = oldTrack.enabled;
+        try {
+          await sender.replaceTrack(audioTrack);
+          oldTrack.stop();
+        } catch (error) {
+          audioTrack.stop();
+          throw error;
+        }
+      }),
+    );
+  }
+
+  @delegate('mainClient')
   async updateSessionMatchedContact(
     sessionId: string,
     contact: { id: string },
@@ -1440,9 +1478,10 @@ export class Webphone extends WebphoneBase {
   @delegate('mainClient')
   async _updateSessions() {
     await this.updateSessionsState(
-      [...Object.values(this.originalSessions)].map(
-        normalizeSession,
-      ) as NormalizedSession[],
+      Object.values(this.originalSessions).map((session) => ({
+        ...normalizeSession(session)!,
+        isForwarding: this._forwardingSessions.has(session),
+      })),
     );
   }
 
@@ -1466,6 +1505,7 @@ export class Webphone extends WebphoneBase {
       normalizedSession,
       this.activeSession,
     );
+    this._publishCallEvent('callInit', normalizedSession);
   }
 
   async _onCallStart(session: WebphoneSession) {
@@ -1479,6 +1519,7 @@ export class Webphone extends WebphoneBase {
       normalizedSession,
       this.activeSession,
     );
+    this._publishCallEvent('callStart', normalizedSession);
   }
 
   async _onCallRing(session: WebphoneSession) {
@@ -1496,6 +1537,7 @@ export class Webphone extends WebphoneBase {
       normalizedSession,
       this.ringSession,
     );
+    this._publishCallEvent('callRing', normalizedSession);
   }
 
   _onBeforeCallEnd(session: WebphoneSession) {
@@ -1566,6 +1608,7 @@ export class Webphone extends WebphoneBase {
       this.activeSession,
       this.ringSession,
     );
+    this._publishCallEvent('callEnd', normalizeSession(session)!);
     this._releaseVideoElementsOnSessionsEmpty();
     this._reconnectWebphoneIfNecessaryOnSessionsEmpty();
   }
@@ -1588,6 +1631,7 @@ export class Webphone extends WebphoneBase {
       normalizedSession,
       this.activeSession,
     );
+    this._publishCallEvent('callResume', normalizedSession);
   }
 
   _onCallHold(session: WebphoneSession) {
@@ -1597,38 +1641,47 @@ export class Webphone extends WebphoneBase {
       normalizedSession,
       this.activeSession,
     );
+    this._publishCallEvent('callHold', normalizedSession);
   }
 
-  onCallStart(handler: CallStartHandler) {
+  onCallStart(handler: CallStartHandler): OffEventHandler {
     this._eventEmitter.on(EVENTS.callStart, handler);
+    return () => this._eventEmitter.off(EVENTS.callStart, handler);
   }
 
-  onCallInit(handler: CallInitHandler) {
+  onCallInit(handler: CallInitHandler): OffEventHandler {
     this._eventEmitter.on(EVENTS.callInit, handler);
+    return () => this._eventEmitter.off(EVENTS.callInit, handler);
   }
 
-  onCallRing(handler: CallRingHandler) {
+  onCallRing(handler: CallRingHandler): OffEventHandler {
     this._eventEmitter.on(EVENTS.callRing, handler);
+    return () => this._eventEmitter.off(EVENTS.callRing, handler);
   }
 
-  onCallEnd(handler: CallEndHandler) {
+  onCallEnd(handler: CallEndHandler): OffEventHandler {
     this._eventEmitter.on(EVENTS.callEnd, handler);
+    return () => this._eventEmitter.off(EVENTS.callEnd, handler);
   }
 
-  onBeforeCallResume(handler: BeforeCallResumeHandler) {
+  onBeforeCallResume(handler: BeforeCallResumeHandler): OffEventHandler {
     this._eventEmitter.on(EVENTS.beforeCallResume, handler);
+    return () => this._eventEmitter.off(EVENTS.beforeCallResume, handler);
   }
 
-  onCallResume(handler: CallResumeHandler) {
+  onCallResume(handler: CallResumeHandler): OffEventHandler {
     this._eventEmitter.on(EVENTS.callResume, handler);
+    return () => this._eventEmitter.off(EVENTS.callResume, handler);
   }
 
-  onCallHold(handler: CallHoldHandler) {
+  onCallHold(handler: CallHoldHandler): OffEventHandler {
     this._eventEmitter.on(EVENTS.callHold, handler);
+    return () => this._eventEmitter.off(EVENTS.callHold, handler);
   }
 
-  onBeforeCallEnd(handler: BeforeCallEndHandler) {
+  onBeforeCallEnd(handler: BeforeCallEndHandler): OffEventHandler {
     this._eventEmitter.on(EVENTS.beforeCallEnd, handler);
+    return () => this._eventEmitter.off(EVENTS.beforeCallEnd, handler);
   }
 
   onWebphoneRegistered(handler: () => void): OffEventHandler {

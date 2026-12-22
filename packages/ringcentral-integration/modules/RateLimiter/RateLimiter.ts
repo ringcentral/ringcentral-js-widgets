@@ -10,8 +10,8 @@ import type { ApiError } from '@ringcentral/sdk';
 import { Module } from '../../lib/di';
 import { proxify } from '../../lib/proxy/proxify';
 
-import type { Deps } from './RateLimiter.interface';
 import { errorMessages } from './errorMessages';
+import type { Deps } from './RateLimiter.interface';
 
 const DEFAULT_THROTTLE_DURATION = 61 * 1000;
 

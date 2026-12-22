@@ -7,6 +7,7 @@ import {
   waitForRenderReady,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { WebphoneAudioHelper as AudioHelper } from '../../modules/Webphone/AudioHelper';
 
@@ -149,11 +150,13 @@ export class NoPlaySoundAtNoDeviceId extends Step {
       src: '',
       loop: false,
       volume: 0,
-      setSinkId: jest.fn().mockResolvedValue(null),
-      play: jest.fn().mockResolvedValue(null),
+      setSinkId: vi.fn().mockResolvedValue(null),
+      play: vi.fn().mockResolvedValue(null),
       playPromise: Promise.resolve(),
     };
-    global.Audio = jest.fn(() => mockAudio);
+    global.Audio = vi.fn(function Audio(this: any) {
+      return mockAudio;
+    });
     return (
       <Scenario desc="should not play sound at no device id">
         <When
@@ -182,18 +185,20 @@ export class NoPlaySoundAtNoDeviceId extends Step {
 @title('AudioHelper::setSinkId error')
 export class HandelSetSinkIdError extends Step {
   run() {
-    const consoleErrorSpy = jest
+    const consoleErrorSpy = vi
       .spyOn(console, 'error')
       .mockImplementation(() => {});
     const mockAudio: any = {
       src: '',
       loop: false,
       volume: 0,
-      setSinkId: jest.fn().mockResolvedValue(null),
-      play: jest.fn().mockResolvedValue(null),
+      setSinkId: vi.fn().mockResolvedValue(null),
+      play: vi.fn().mockResolvedValue(null),
       playPromise: Promise.resolve(),
     };
-    global.Audio = jest.fn(() => mockAudio);
+    global.Audio = vi.fn(function Audio(this: any) {
+      return mockAudio;
+    });
     return (
       <Scenario desc="should not play sound at no device id">
         <When
@@ -226,18 +231,20 @@ export class HandelSetSinkIdError extends Step {
 @title('AudioHelper::playAudio error')
 export class HandelPlayAudioError extends Step {
   run() {
-    const consoleErrorSpy = jest
+    const consoleErrorSpy = vi
       .spyOn(console, 'error')
       .mockImplementation(() => {});
     const mockAudio: any = {
       src: '',
       loop: false,
       volume: 0,
-      setSinkId: jest.fn().mockResolvedValue(null),
-      play: jest.fn().mockResolvedValue(null),
+      setSinkId: vi.fn().mockResolvedValue(null),
+      play: vi.fn().mockResolvedValue(null),
       playPromise: Promise.resolve(),
     };
-    global.Audio = jest.fn(() => mockAudio);
+    global.Audio = vi.fn(function Audio(this: any) {
+      return mockAudio;
+    });
     return (
       <Scenario desc="should not play sound at no device id">
         <When

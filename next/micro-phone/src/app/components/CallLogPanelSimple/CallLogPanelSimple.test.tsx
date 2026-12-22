@@ -1,27 +1,34 @@
 import React from 'react';
 import TestRenderer, { ReactTestRenderer } from 'react-test-renderer';
+import { vi } from 'vitest';
 
 import CallLogPanelSimple from './CallLogPanelSimple';
 
-jest.mock('@ringcentral-integration/widgets/components/BackHeaderV2', () => {
-  const ReactModule = jest.requireActual('react');
-  return {
-    __esModule: true,
-    default: (props: Record<string, unknown>) => (
-      <div data-testid="back-header" {...props} />
-    ),
-  };
-});
+vi.mock(
+  '@ringcentral-integration/widgets/components/BackHeaderV2',
+  async () => {
+    const ReactModule = await vi.importActual<typeof import('react')>('react');
+    return {
+      __esModule: true,
+      default: (props: Record<string, unknown>) => (
+        <div data-testid="back-header" {...props} />
+      ),
+    };
+  },
+);
 
-jest.mock('@ringcentral-integration/widgets/components/SpinnerOverlay', () => {
-  const ReactModule = jest.requireActual('react');
-  return {
-    __esModule: true,
-    SpinnerOverlay: (props: Record<string, unknown>) => (
-      <div data-testid="spinner-overlay" {...props} />
-    ),
-  };
-});
+vi.mock(
+  '@ringcentral-integration/widgets/components/SpinnerOverlay',
+  async () => {
+    const ReactModule = await vi.importActual<typeof import('react')>('react');
+    return {
+      __esModule: true,
+      SpinnerOverlay: (props: Record<string, unknown>) => (
+        <div data-testid="spinner-overlay" {...props} />
+      ),
+    };
+  },
+);
 
 describe('CallLogPanelSimple root layout', () => {
   let renderer: ReactTestRenderer | undefined;
@@ -37,7 +44,7 @@ describe('CallLogPanelSimple root layout', () => {
         <CallLogPanelSimple
           {...(props as any)}
           header={false}
-          renderSaveLogButton={jest.fn(() => null)}
+          renderSaveLogButton={vi.fn(() => null)}
         />,
       );
     });

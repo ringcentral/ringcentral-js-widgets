@@ -70,13 +70,47 @@ export type CallEndHandler = (
   ringSession: NormalizedSession,
 ) => void;
 
-export interface SessionReplyOptions {
+interface CustomReplyOptions {
+  replyType: 0;
+  replyText: string;
+  timeValue?: string | number;
+  timeUnits?: string;
+  callbackDirection?: string;
+}
+
+interface CallbackReplyOptions {
+  replyType: 1 | 4;
+  replyText?: string;
+  timeValue: string | number;
+  timeUnits: string;
+  callbackDirection: string;
+}
+
+interface PresetReplyOptions {
+  replyType: 2 | 5;
+  replyText?: string;
+  timeValue?: string | number;
+  timeUnits?: string;
+  callbackDirection?: string;
+}
+
+interface LegacySessionReplyOptions {
   replyType: number;
   replyText: string;
   timeValue: string;
   timeUnits: string;
   callbackDirection: string;
 }
+
+/**
+ * Public V1/V2 reply input. The legacy branch keeps callers that still pass
+ * the SDK-shaped five-field object source-compatible.
+ */
+export type SessionReplyOptions =
+  | CustomReplyOptions
+  | CallbackReplyOptions
+  | PresetReplyOptions
+  | LegacySessionReplyOptions;
 
 export type WebphoneSessionRequestHeader = {
   raw: string;

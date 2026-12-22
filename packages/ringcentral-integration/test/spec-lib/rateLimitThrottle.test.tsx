@@ -9,6 +9,7 @@ import {
   When,
 } from '@ringcentral-integration/test-utils';
 import { sleep } from '@ringcentral-integration/utils';
+import { vi } from 'vitest';
 
 import { rateLimitThrottle } from '../../lib/rateLimitThrottle';
 
@@ -21,7 +22,7 @@ export class ThrottleBasics extends Step {
         <Given
           desc="Basic rate limit throttle"
           action={(_: any, context: any) => {
-            context.fn = jest.fn();
+            context.fn = vi.fn();
             context.pool = 3;
             context.poolWindow = 50;
             context.throttled = rateLimitThrottle({
@@ -84,7 +85,7 @@ export class ThrottleQueue extends Step {
         <Given
           desc="Basic rate limit throttle"
           action={(_: any, context: any) => {
-            context.fn = jest.fn();
+            context.fn = vi.fn();
             context.pool = 3;
             context.poolWindow = 50;
             context.throttled = rateLimitThrottle({

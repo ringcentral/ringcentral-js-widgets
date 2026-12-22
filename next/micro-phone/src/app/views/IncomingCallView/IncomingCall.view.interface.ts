@@ -5,7 +5,7 @@ import type { NormalizedSession } from '@ringcentral-integration/commons/interfa
 import type { IncomingCallView } from '@ringcentral-integration/widgets/components/IncomingCallView';
 import type { ComponentType, ReactElement, ReactNode } from 'react';
 
-import type { Webphone } from '../../services';
+import type { WebphoneLike } from '../../services/Webphone';
 
 export interface IncomingCallViewOptions {
   component?: typeof IncomingCallView;
@@ -49,14 +49,14 @@ export interface IncomingCallViewPanelProps {
   showCallQueueName: boolean;
   formatPhone: (phoneNumber: string) => string | undefined;
   answer: (sessionId: string) => void;
-  reject: Webphone['reject'];
-  toVoiceMail: Webphone['toVoiceMail'];
-  onForward: Webphone['forward'];
-  replyWithMessage: Webphone['replyWithMessage'];
-  toggleMinimized: Webphone['toggleMinimized'];
-  updateSessionMatchedContact: Webphone['updateSessionMatchedContact'];
+  reject: WebphoneLike['reject'];
+  toVoiceMail: WebphoneLike['toVoiceMail'];
+  onForward: WebphoneLike['forward'];
+  replyWithMessage: WebphoneLike['replyWithMessage'];
+  toggleMinimized: WebphoneLike['toggleMinimized'];
+  updateSessionMatchedContact: WebphoneLike['updateSessionMatchedContact'];
   getAvatarUrl: (contact: IContact) => Promise<string | null> | null;
-  hangup: Webphone['hangup'];
-  onHold: Webphone['hold'];
+  hangup: WebphoneLike['hangup'];
+  onHold: WebphoneLike['hold'];
   searchContact: (pattern: string) => Promise<void>;
 }

@@ -8,8 +8,8 @@ import {
   ModuleStatus,
 } from '../constant';
 
-import { RcModule } from './RcModule';
 import { logger } from './logger';
+import { RcModule } from './RcModule';
 import { fromWatchValue } from './rxjs';
 
 export interface RcViewModule {

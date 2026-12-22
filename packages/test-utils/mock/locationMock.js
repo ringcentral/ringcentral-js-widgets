@@ -1,3 +1,5 @@
+const { getTestRunnerMock } = require('../lib/testRunnerMock');
+
 const originalLocationImplRef = { current: null };
 
 function cloneUrlRecord(urlRecord) {
@@ -39,8 +41,8 @@ function createUrlRecord(url, baseHref) {
       scheme === 'about'
         ? resolved.pathname.replace(/^\//, '')
         : resolved.pathname === '/'
-        ? ['']
-        : resolved.pathname.split('/').slice(1),
+          ? ['']
+          : resolved.pathname.split('/').slice(1),
     query: resolved.search ? resolved.search.slice(1) : null,
     fragment: resolved.hash ? resolved.hash.slice(1) : null,
   };
@@ -91,18 +93,18 @@ function mockWindowLocation(href = 'http://localhost/') {
       };
     }
 
-    const reload = jest.isMockFunction(location.reload)
+    const reload = getTestRunnerMock().isMockFunction(location.reload)
       ? location.reload
-      : jest.fn();
+      : getTestRunnerMock().fn();
 
-    if (!jest.isMockFunction(location.reload)) {
+    if (!getTestRunnerMock().isMockFunction(location.reload)) {
       location.reload = reload;
     }
 
-    const navigate = jest.fn((url) => {
+    const navigate = getTestRunnerMock().fn((url) => {
       location.href = normalizeFallbackUrl(url, location.href);
     });
-    const setterNavigate = jest.fn((url) => {
+    const setterNavigate = getTestRunnerMock().fn((url) => {
       location.href = normalizeFallbackUrl(url, location.href);
     });
 
@@ -129,11 +131,11 @@ function mockWindowLocation(href = 'http://localhost/') {
     };
   }
 
-  const reload = jest.fn();
-  const navigate = jest.fn((url) => {
+  const reload = getTestRunnerMock().fn();
+  const navigate = getTestRunnerMock().fn((url) => {
     setDocumentUrl(impl, url);
   });
-  const setterNavigate = jest.fn((url) => {
+  const setterNavigate = getTestRunnerMock().fn((url) => {
     setDocumentUrl(impl, url);
   });
 

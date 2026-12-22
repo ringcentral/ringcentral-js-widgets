@@ -1,5 +1,6 @@
 import { Softphone } from '@ringcentral-integration/micro-phone/src/app/services';
 import type { StepFunction } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 export const CheckCallWithJupiterLink: StepFunction<{
   link: string;
@@ -12,7 +13,7 @@ export const CheckCallWithJupiterLink: StepFunction<{
     return `\\${match}`;
   });
   const reg = new RegExp(`${callNumber}$`);
-  const mockOpen = jest.mocked(window.open);
+  const mockOpen = vi.mocked(window.open);
   expect(mockOpen.mock.calls[0][0]).toMatch(universal ? universalLink : link);
   expect(mockOpen.mock.calls[0][0]).toMatch(reg);
 };

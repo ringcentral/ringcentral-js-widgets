@@ -9,11 +9,8 @@ import { getBlobURL } from '@ringcentral-integration/utils';
 import { Module } from '../../lib/di';
 import { proxify } from '../../lib/proxy/proxify';
 
-import { AudioDetector } from './AudioDetector';
-import { MediaRecorderHelper } from './MediaRecorderHelper';
-import { MicLevelHelper } from './MicLevelHelper';
-import type { AUDIO_TYPE, Deps } from './VolumeInspector.interface';
 import soundBreakMp3 from './audio/break.mp3';
+import { AudioDetector } from './AudioDetector';
 import {
   LEVEL_CHECK_INTERVAL,
   MAX_RECORDING_SECS,
@@ -21,8 +18,11 @@ import {
   TEST_STATE,
   TEST_TYPE,
 } from './const';
+import { MediaRecorderHelper } from './MediaRecorderHelper';
+import { MicLevelHelper } from './MicLevelHelper';
 import { createAudioElement } from './utils/createAudioElement';
 import { stopStream } from './utils/stream';
+import type { AUDIO_TYPE, Deps } from './VolumeInspector.interface';
 
 @Module({
   name: 'VolumeInspector',

@@ -25,6 +25,7 @@ import { executeRoleMethod } from '../lib/decorators/delegateRole';
 import { handleAllPortsOnServer } from '../lib/decorators/parallel';
 import { handleParallelClientsOnServer } from '../lib/decorators/parallelClients';
 import { handleMainClientOnServer } from '../lib/handleMainClient';
+import { logger } from '../lib/logger';
 import {
   roleDeadline,
   RoleAggregateError,
@@ -91,6 +92,25 @@ type SystemRolePolicy = {
   readonly allowsEmpty: boolean;
 };
 
+const serializeRoleErrorDetails = (error: Error) => {
+  const details = (error as Error & { details?: unknown }).details;
+  if (!details || typeof details !== 'object' || Array.isArray(details)) {
+    return undefined;
+  }
+  const serializableDetails = Object.fromEntries(
+    Object.entries(details).filter(
+      ([, value]) =>
+        value === null ||
+        typeof value === 'string' ||
+        typeof value === 'boolean' ||
+        (typeof value === 'number' && Number.isFinite(value)),
+    ),
+  );
+  return Object.keys(serializableDetails).length
+    ? serializableDetails
+    : undefined;
+};
+
 const systemRolePolicies = new Map<RoleId, SystemRolePolicy>([
   [
     systemRoles.server.role,
@@ -138,6 +158,7 @@ const serverRoleOwner = '__SERVER__';
 
 type RoleControlMethod =
   | 'register'
+  | 'registerAndClaim'
   | 'registerSystemClient'
   | 'claim'
   | 'release'
@@ -192,10 +213,41 @@ type RoleInvocationRequest = {
   revision: number;
 };
 
+type CollectRoleResultsOptions = {
+  role: RoleId;
+  module: string;
+  method: string;
+  options: InvokeRoleOptions;
+  ownerIds: string[];
+  revision: number;
+  invokeOwner: (clientId: string) => Promise<unknown>;
+  returnsOwnerValue: boolean;
+};
+
+type InvokeRoleOwnerOptions = {
+  clientId: string;
+  moduleInstance: object;
+  module: string;
+  method: string;
+  args: unknown[];
+  role: RoleId;
+  revision: number;
+  deadline: number;
+};
+
+type InvokeResolvedRoleOptions = {
+  role: RoleId;
+  ownerIds: string[];
+  options: InvokeRoleOptions;
+  sourceClientId: string | undefined;
+};
+
 @injectable({
   name: 'PortManager',
 })
 export class PortManager {
+  private logger = logger.create(this);
+
   private localRoles = new Map<RoleId, LocalRole>();
 
   private localRoleRevisions = new Map<RoleId, number>();
@@ -275,7 +327,7 @@ export class PortManager {
       resolveSystemRoles = resolve;
       rejectSystemRoles = reject;
     });
-    void this.systemRolesReady.catch(() => undefined);
+    this.systemRolesReady.catch(() => undefined);
     watch(
       this,
       () => this.roleSnapshots,
@@ -297,137 +349,11 @@ export class PortManager {
     this.promiseMainTabClient = new Promise((resolve) => {
       this.resolveMainTabClient = resolve;
     });
-    this.onClient(
-      (
-        transport: ClientTransport<{
-          emit: ClientToServer;
-          listen: ServerToClient;
-        }>,
-      ) => {
-        transport.listen(mainTabClientReload, async () => {
-          reloadRuntimeLocation();
-        });
-        this.portType$.next(PortType.Client);
-        // non-main tab will sync full state
-        this.mainTabSyncStore = true;
-        if (!this.isWorkerMode) return;
-
-        const initMainClient = () => {
-          const sharedWorkerUrl = globalThis.__rc_shared_worker__?.url ?? '';
-          const lockName = `${mainClient}-${this.prefix ?? ''}-${
-            this.portDetector.name
-          }-${sharedWorkerUrl}`;
-          // eslint-disable-next-line react-hooks/rules-of-hooks
-          return useLock(lockName, async () => {
-            this.mainTabSyncStore = false;
-            this.portType$.next(PortType.MainClient);
-            transport.listen(mainTabClientDelegate, async (options) => {
-              const module = getRef(this).modules![options.module];
-              const result = await applyMethod(module, options);
-              return result;
-            });
-            for (const callback of this.mainTabCallbacks) {
-              try {
-                callback(transport);
-              } catch (e) {
-                // eslint-disable-next-line no-console
-                console.error(e);
-              }
-            }
-            transport.emit(
-              { name: mainTabClientChange, respond: false },
-              { clientId: this.clientId! },
-            );
-            return new Promise(() => {
-              // never end promise for all this client hold this lock and never release it
-              // until that client be closed or refreshed
-            });
-          });
-        };
-        if (!this.portManagerOptions?.disableAutoPickMainTab) {
-          return initMainClient();
-        } else {
-          this.initMainClient$
-            .pipe(
-              filter(Boolean),
-              take(1),
-              tap(() => initMainClient()),
-            )
-            .subscribe();
-        }
-      },
-    );
-
-    this.onServer(
-      (
-        transport: ServerTransport<{
-          listen: ClientToServer;
-          emit: ServerToClient;
-        }>,
-      ) => {
-        this.portType$.next(PortType.Server);
-        if (!this.isWorkerMode) {
-          // workaround: in safari, main tab will close and other tabs will reload
-          globalThis.window.addEventListener('pagehide', () => {
-            transport.emit(mainTabClientReload);
-          });
-          for (const callback of this.mainTabCallbacks) {
-            try {
-              callback(transport);
-            } catch (e) {
-              // eslint-disable-next-line no-console
-              console.error(e);
-            }
-          }
-          return;
-        }
-        return transport.listen(mainTabClientChange, async ({ clientId }) => {
-          const oldClient = this.mainClientId;
-          this.mainClientId = clientId;
-          this.resolveMainTabClient?.();
-          if (oldClient) {
-            for (const callback of this.changeClientCallbacks) {
-              try {
-                callback(transport);
-              } catch (e) {
-                // eslint-disable-next-line no-console
-                console.error(e);
-              }
-            }
-          }
-        });
-      },
-    );
-
-    this.portDetector.onClientDestroy((clientId) => {
-      const portManager = getRef(this).container?.got(PortManager) ?? this;
-      if (portManager.mainClientId === clientId) {
-        portManager.mainClientId = null;
-      }
-      portManager.systemClientIds.delete(clientId);
-      portManager._publishDerivedSystemRoleStates();
-      for (const [role, record] of portManager.serverRoles) {
-        void portManager._enqueueRoleOperation(role, async () => {
-          record.candidates.delete(clientId);
-          record.mismatchedCandidates.delete(clientId);
-          if (!record.owners.delete(clientId)) return;
-          record.revision += 1;
-          portManager._removeUnsyncedOwners(
-            record,
-            await portManager._syncRoleRevisions(role, record),
-          );
-          portManager._publishRoleState(role, record);
-          if (record.definition.autoElect) {
-            await portManager._electRole(role, record);
-          }
-        });
-      }
-    });
-
+    this._setupClientPort();
+    this._setupServerPort();
+    this._setupClientDestroyHandler();
     this.onMainTab(() => {
-      if (this.isWorkerMode) {
-        this.setAsMainClient();
-      }
+      if (this.isWorkerMode) this.setAsMainClient();
     });
 
     if (globalThis.document && this.shared) {
@@ -445,14 +371,148 @@ export class PortManager {
       this.checkVisibleTabInAllClient();
     });
 
+    this._setupSystemRoleInitialization(resolveSystemRoles, rejectSystemRoles);
+  }
+
+  private _setupClientPort() {
+    this.onClient(
+      (
+        transport: ClientTransport<{
+          emit: ClientToServer;
+          listen: ServerToClient;
+        }>,
+      ) => {
+        transport.listen(mainTabClientReload, async () =>
+          reloadRuntimeLocation(),
+        );
+        this.portType$.next(PortType.Client);
+        this.mainTabSyncStore = true;
+        if (!this.isWorkerMode) return;
+        const initMainClient = () => {
+          const clientId = this.clientId;
+          if (!clientId) return;
+          const sharedWorkerUrl = globalThis.__rc_shared_worker__?.url ?? '';
+          const lockName = `${mainClient}-${this.prefix ?? ''}-${
+            this.portDetector.name
+          }-${sharedWorkerUrl}`;
+          // eslint-disable-next-line react-hooks/rules-of-hooks
+          return useLock(lockName, async () => {
+            this.mainTabSyncStore = false;
+            this.portType$.next(PortType.MainClient);
+            transport.listen(mainTabClientDelegate, async (options) => {
+              return applyMethod(
+                getRef(this).modules![options.module],
+                options,
+              );
+            });
+            for (const callback of this.mainTabCallbacks) {
+              try {
+                callback(transport);
+              } catch (error) {
+                console.error(error);
+              }
+            }
+            transport.emit(
+              { name: mainTabClientChange, respond: false },
+              { clientId },
+            );
+            return new Promise(() => undefined);
+          });
+        };
+        if (!this.portManagerOptions?.disableAutoPickMainTab) {
+          return initMainClient();
+        }
+        this.initMainClient$
+          .pipe(
+            filter(Boolean),
+            take(1),
+            tap(() => initMainClient()),
+          )
+          .subscribe();
+      },
+    );
+  }
+
+  private _setupServerPort() {
+    this.onServer(
+      (
+        transport: ServerTransport<{
+          listen: ClientToServer;
+          emit: ServerToClient;
+        }>,
+      ) => {
+        this.portType$.next(PortType.Server);
+        if (!this.isWorkerMode) {
+          globalThis.window.addEventListener('pagehide', () => {
+            transport.emit(mainTabClientReload);
+          });
+          for (const callback of this.mainTabCallbacks) {
+            try {
+              callback(transport);
+            } catch (error) {
+              console.error(error);
+            }
+          }
+          return;
+        }
+        return transport.listen(mainTabClientChange, async ({ clientId }) => {
+          const oldClient = this.mainClientId;
+          this.mainClientId = clientId;
+          this.resolveMainTabClient?.();
+          if (!oldClient) return;
+          for (const callback of this.changeClientCallbacks) {
+            try {
+              callback(transport);
+            } catch (error) {
+              console.error(error);
+            }
+          }
+        });
+      },
+    );
+  }
+
+  private _setupClientDestroyHandler() {
+    this.portDetector.onClientDestroy((clientId) => {
+      const portManager = getRef(this).container?.got(PortManager) ?? this;
+      portManager.systemClientIds.delete(clientId);
+      portManager._publishDerivedSystemRoleStates();
+      for (const [role, record] of portManager.serverRoles) {
+        portManager
+          ._enqueueRoleOperation(role, async () => {
+            record.candidates.delete(clientId);
+            record.mismatchedCandidates.delete(clientId);
+            if (!record.owners.delete(clientId)) return;
+            record.revision += 1;
+            portManager._removeUnsyncedOwners(
+              record,
+              await portManager._syncRoleRevisions(role, record),
+            );
+            if (record.definition.autoElect)
+              await portManager._electRole(role, record);
+            if (!record.definition.autoElect || !record.owners.size) {
+              portManager._publishRoleState(role, record);
+            }
+          })
+          .catch((error) =>
+            console.error('[PortManager] client cleanup failed', error),
+          );
+      }
+    });
+  }
+
+  private _setupSystemRoleInitialization(
+    resolveSystemRoles: () => void,
+    rejectSystemRoles: (error: unknown) => void,
+  ) {
     const initializeSystemRoles = () => {
       const portManager = getRef(this).container?.got(PortManager) ?? this;
-      void portManager
+      portManager
         ._initializeSystemRoles()
         .then(resolveSystemRoles, rejectSystemRoles);
     };
     const scheduleSystemRoleInitialization = () => {
-      void Promise.resolve().then(initializeSystemRoles);
+      Promise.resolve().then(initializeSystemRoles);
     };
     this.onClient(() => {
       this.previousLocalClientId = this.clientId ?? undefined;
@@ -597,6 +657,16 @@ export class PortManager {
     return this.portDetector.clientId;
   }
 
+  /** Return whether a role state is owned by this runtime. */
+  isLocalRoleOwner(state: RoleState) {
+    const ownerId = this.isClient ? this.clientId : serverRoleOwner;
+    return (
+      state.phase === 'owned' &&
+      !!ownerId &&
+      state.owners.some((owner) => owner.clientId === ownerId)
+    );
+  }
+
   get transports() {
     return this.portDetector.transports;
   }
@@ -655,19 +725,75 @@ export class PortManager {
     }
   }
 
-  /** Claim a locally available role. Repeating a claim is a no-op. */
-  async claimRole(role: RoleId): Promise<RoleRegistrationResult> {
+  /** Claim a role, optionally declaring it locally from its definition. */
+  async claimRole(
+    roleOrDefinition: RoleId | RoleDefinition,
+  ): Promise<RoleRegistrationResult> {
+    const definition =
+      typeof roleOrDefinition === 'string' ? undefined : roleOrDefinition;
+    const role = definition?.role ?? (roleOrDefinition as RoleId);
+    if (definition) {
+      this._validateRoleDefinition(definition);
+      this._validateDomainRole(role);
+      const existingRole = this.localRoles.get(role);
+      if (
+        existingRole &&
+        !this._definitionsMatch(existingRole.definition, definition)
+      ) {
+        throw new RoleDefinitionMismatchError(role);
+      }
+      if (!existingRole) {
+        this.localRoles.set(role, {
+          definition,
+          lifecycle: {},
+          registrationUncertain: false,
+        });
+      }
+    }
     if (systemRolePolicies.has(role)) await this.systemRolesReady;
     const systemPolicy = systemRolePolicies.get(role);
-    if (!this.localRoles.has(role) && !systemPolicy?.claimable) {
+    const localRole = this.localRoles.get(role);
+    if (!localRole && !systemPolicy?.claimable) {
       throw new RoleNotRegisteredError(role);
     }
-    if (this.isClient)
+    if (this.isClient) {
+      if (localRole) {
+        return this._claimLocalRoleOnClient(localRole);
+      }
       return delegateRoleControl<RoleRegistrationResult>(this, 'claim', [
         role,
         this.clientId!,
       ]);
+    }
+    if (localRole) {
+      return this._registerAndClaimRole(localRole.definition, serverRoleOwner);
+    }
     return this._claimRole(role, serverRoleOwner);
+  }
+
+  private async _claimLocalRoleOnClient(
+    localRole: LocalRole,
+  ): Promise<RoleRegistrationResult> {
+    const { definition } = localRole;
+    while (this.isClient) {
+      const clientId = this.clientId;
+      if (!clientId) throw new RoleFencedError(definition.role);
+      try {
+        const result = await delegateRoleControl<RoleRegistrationResult>(
+          this,
+          'registerAndClaim',
+          [definition, clientId],
+        );
+        if (this.isClient && this.clientId === clientId) {
+          localRole.registrationUncertain = false;
+          return result;
+        }
+      } catch (error) {
+        if (!this.isClient) throw new RoleFencedError(definition.role);
+        if (this.clientId === clientId) throw error;
+      }
+    }
+    throw new RoleFencedError(definition.role);
   }
 
   /** Release a locally owned domain role. Repeating a release is a no-op. */
@@ -689,6 +815,11 @@ export class PortManager {
     };
   }
 
+  /** Return the current stable ownership snapshot for one role. */
+  getRoleState(role: RoleId): RoleState {
+    return this._getRoleStateSubject(role).value;
+  }
+
   async _handleRoleControl(
     method: RoleControlMethod,
     args: unknown[],
@@ -700,6 +831,13 @@ export class PortManager {
           return {
             ok: true,
             value: await this._registerRole(definition, clientId),
+          };
+        }
+        case 'registerAndClaim': {
+          const [definition, clientId] = args as [RoleDefinition, string];
+          return {
+            ok: true,
+            value: await this._registerAndClaimRole(definition, clientId),
           };
         }
         case 'registerSystemClient': {
@@ -774,6 +912,100 @@ export class PortManager {
       throw new RoleUnavailableError(role);
     }
     const ownerIds = await this._resolveRoleOwners(role);
+    return this._invokeResolvedRole(
+      role,
+      module,
+      method,
+      args,
+      options,
+      sourceClientId,
+      ownerIds,
+    );
+  }
+
+  private async _invokeResolvedRole(
+    role: RoleId,
+    module: string,
+    method: string,
+    args: unknown[],
+    options: InvokeRoleOptions,
+    sourceClientId: string | undefined,
+    ownerIds: string[],
+  ): Promise<unknown> {
+    const roleDefinition =
+      systemRolePolicies.get(role)?.definition ??
+      this.serverRoles.get(role)?.definition;
+    const returnsOwnerValue = roleDefinition?.allowMultiple === false;
+    this.logger.debug('role invocation resolved owners', {
+      role,
+      module,
+      method,
+      owners: ownerIds,
+      revision: this._getRoleRevision(role),
+    });
+    this._validateResolvedRoleInvocation({
+      role,
+      ownerIds,
+      options,
+      sourceClientId,
+    });
+    const moduleInstance = getRef(this).modules?.[module];
+    if (!moduleInstance)
+      throw new Error(`Module '${module}' is not registered.`);
+    const deadline = Date.now() + roleDeadline;
+    const revision = this._getRoleRevision(role);
+    const invokeOwner = (clientId: string) =>
+      this._invokeRoleOwner({
+        clientId,
+        moduleInstance,
+        module,
+        method,
+        args,
+        role,
+        revision,
+        deadline,
+      });
+    if (options.completion === 'local') {
+      return this._invokeRoleLocally(
+        role,
+        ownerIds,
+        sourceClientId,
+        invokeOwner,
+      );
+    }
+    if (options.firstFailure && !options.collectResults) {
+      return this._invokeRoleFirstFailure(
+        ownerIds,
+        invokeOwner,
+        returnsOwnerValue,
+      );
+    }
+    return this._collectRoleResults({
+      role,
+      module,
+      method,
+      options,
+      ownerIds,
+      revision,
+      invokeOwner,
+      returnsOwnerValue,
+    });
+  }
+
+  private _validateResolvedRoleInvocation({
+    role,
+    ownerIds,
+    options,
+    sourceClientId,
+  }: Pick<
+    InvokeResolvedRoleOptions,
+    'role' | 'ownerIds' | 'options' | 'sourceClientId'
+  >) {
+    const unavailableOwner = ownerIds.find(
+      (clientId) =>
+        clientId !== serverRoleOwner && !this.systemClientIds.has(clientId),
+    );
+    if (unavailableOwner) throw new RoleUnavailableError(role);
     if (!ownerIds.length && !systemRolePolicies.get(role)?.allowsEmpty) {
       throw new RoleUnavailableError(role);
     }
@@ -786,62 +1018,80 @@ export class PortManager {
     ) {
       throw new RoleSourceNotOwnerError(role);
     }
-    const moduleInstance = getRef(this).modules?.[module];
-    if (!moduleInstance)
-      throw new Error(`Module '${module}' is not registered.`);
-    const deadline = Date.now() + roleDeadline;
-    const revision = this._getRoleRevision(role);
-    const invokeOwner = async (clientId: string) => {
-      const value =
-        clientId === serverRoleOwner
-          ? this._executeRoleMethod(moduleInstance, method, args, {
-              role,
-              revision,
-            })
-          : fork(
-              this,
-              '_executeRoleInvocationResult' as never,
-              [
-                {
-                  role,
-                  module,
-                  method,
-                  args,
-                  revision,
-                },
-              ] as never,
-              {
-                clientIds: [clientId],
-              },
-            );
-      const result = await this._withDeadline(
-        Promise.resolve(value),
-        role,
-        deadline,
-      );
-      return clientId === serverRoleOwner
-        ? result
-        : unwrapRoleResult(result as RoleResult<unknown> | undefined);
-    };
-    if (options.completion === 'local') {
-      const sourceOwnerId = sourceClientId ?? serverRoleOwner;
-      const sourceInvocation = invokeOwner(sourceOwnerId);
-      ownerIds.forEach((clientId) => {
-        if (clientId === sourceOwnerId) return;
-        void invokeOwner(clientId).catch((error) => {
-          console.error('[PortManager] role peer invocation failed', {
+  }
+
+  private async _invokeRoleOwner({
+    clientId,
+    moduleInstance,
+    module,
+    method,
+    args,
+    role,
+    revision,
+    deadline,
+  }: InvokeRoleOwnerOptions) {
+    const value =
+      clientId === serverRoleOwner
+        ? this._executeRoleMethod(moduleInstance, method, args, {
             role,
-            clientId,
-            error,
-          });
+            revision,
+          })
+        : fork(
+            this,
+            '_executeRoleInvocationResult' as never,
+            [{ role, module, method, args, revision }] as never,
+            { clientIds: [clientId] },
+          );
+    const result = await this._withDeadline(
+      Promise.resolve(value),
+      role,
+      deadline,
+    );
+    return clientId === serverRoleOwner
+      ? result
+      : unwrapRoleResult(result as RoleResult<unknown> | undefined);
+  }
+
+  private async _invokeRoleLocally(
+    role: RoleId,
+    ownerIds: string[],
+    sourceClientId: string | undefined,
+    invokeOwner: (clientId: string) => Promise<unknown>,
+  ) {
+    const sourceOwnerId = sourceClientId ?? serverRoleOwner;
+    const sourceInvocation = invokeOwner(sourceOwnerId);
+    ownerIds.forEach((clientId) => {
+      if (clientId === sourceOwnerId) return;
+      invokeOwner(clientId).catch((error) => {
+        console.error('[PortManager] role peer invocation failed', {
+          role,
+          clientId,
+          error,
         });
       });
-      return sourceInvocation;
-    }
-    if (options.firstFailure && !options.collectResults) {
-      await Promise.all(ownerIds.map(invokeOwner));
-      return;
-    }
+    });
+    return sourceInvocation;
+  }
+
+  private async _invokeRoleFirstFailure(
+    ownerIds: string[],
+    invokeOwner: (clientId: string) => Promise<unknown>,
+    returnsOwnerValue: boolean,
+  ) {
+    const values = await Promise.all(ownerIds.map(invokeOwner));
+    return returnsOwnerValue ? values[0] : undefined;
+  }
+
+  private async _collectRoleResults({
+    role,
+    module,
+    method,
+    options,
+    ownerIds,
+    revision,
+    invokeOwner,
+    returnsOwnerValue,
+  }: CollectRoleResultsOptions) {
     const results = await Promise.all(
       ownerIds.map(async (clientId): Promise<RoleInvocationResult> => {
         try {
@@ -859,6 +1109,22 @@ export class PortManager {
       .filter((result) => result.status === 'rejected')
       .map((result) => result.reason);
     if (errors.length) {
+      this.logger.warn('role invocation failed', {
+        role,
+        module,
+        method,
+        owners: ownerIds,
+        revision,
+        errors: errors.map((error) => this._serializeRoleError(error)),
+        results: results.map((result) => ({
+          clientId: result.clientId,
+          status: result.status,
+          reason:
+            result.status === 'rejected'
+              ? this._serializeRoleError(result.reason)
+              : undefined,
+        })),
+      });
       if (
         ownerIds.length === 1 &&
         errors[0] instanceof RoleInvocationTimeoutError
@@ -867,7 +1133,8 @@ export class PortManager {
       }
       throw new RoleAggregateError(errors, results);
     }
-    return options.collectResults ? results : undefined;
+    if (options.collectResults) return results;
+    return returnsOwnerValue ? results[0]?.value : undefined;
   }
 
   async _registerRole(
@@ -880,9 +1147,21 @@ export class PortManager {
     );
   }
 
+  async _registerAndClaimRole(
+    definition: RoleDefinition,
+    clientId: string,
+  ): Promise<RoleRegistrationResult> {
+    this._validateRoleDefinition(definition);
+    return this._enqueueRoleOperation(definition.role, async () => {
+      await this._registerRoleUnsafe(definition, clientId, false);
+      return this._claimRoleWithRecoveryUnsafe(definition.role, clientId);
+    });
+  }
+
   private async _registerRoleUnsafe(
     definition: RoleDefinition,
     clientId: string,
+    autoElect = true,
   ): Promise<RoleRegistrationResult> {
     this._validateRoleDefinition(definition);
     const { role } = definition;
@@ -931,7 +1210,13 @@ export class PortManager {
     };
     next.candidates.add(clientId);
     this.serverRoles.set(role, next);
-    if (definition.autoElect && !next.owners.size) {
+    this.logger.debug('role candidate registered', {
+      role,
+      clientId,
+      autoElect: definition.autoElect,
+      candidates: [...next.candidates],
+    });
+    if (autoElect && definition.autoElect && !next.owners.size) {
       await this._electRole(role, next);
     }
     return this._roleResult(role, next);
@@ -939,9 +1224,9 @@ export class PortManager {
 
   private async _initializeSystemRoles() {
     if (this.isClient) {
-      await delegateRoleControl<void>(this, 'registerSystemClient', [
-        this.clientId!,
-      ]);
+      const clientId = this.clientId;
+      if (!clientId) return;
+      await delegateRoleControl<void>(this, 'registerSystemClient', [clientId]);
       return;
     }
     this._restoreSystemClientsFromSnapshot();
@@ -1017,23 +1302,35 @@ export class PortManager {
     role: RoleId,
     clientId: string,
   ): Promise<RoleRegistrationResult> {
-    return this._enqueueRoleOperation(role, async () => {
-      try {
-        return await this._claimRoleUnsafe(role, clientId);
-      } catch (error) {
-        const record = this.serverRoles.get(role);
-        if (
-          record?.definition.autoElect &&
-          !record.definition.allowMultiple &&
-          record.candidates.has(clientId) &&
-          !record.owners.size &&
-          !this._isRoleReleaseRejected(error)
-        ) {
-          await this._electRole(role, record, new Set([clientId]));
-        }
-        throw error;
+    return this._enqueueRoleOperation(role, () =>
+      this._claimRoleWithRecoveryUnsafe(role, clientId),
+    );
+  }
+
+  private async _claimRoleWithRecoveryUnsafe(
+    role: RoleId,
+    clientId: string,
+  ): Promise<RoleRegistrationResult> {
+    try {
+      return await this._claimRoleUnsafe(role, clientId);
+    } catch (error) {
+      this.logger.warn('role claim request failed', {
+        role,
+        clientId,
+        error,
+      });
+      const record = this.serverRoles.get(role);
+      if (
+        record?.definition.autoElect &&
+        !record.definition.allowMultiple &&
+        record.candidates.has(clientId) &&
+        !record.owners.size &&
+        !this._isRoleReleaseRejected(error)
+      ) {
+        await this._electRole(role, record, new Set([clientId]));
       }
-    });
+      throw error;
+    }
   }
 
   private async _claimRoleUnsafe(
@@ -1042,6 +1339,12 @@ export class PortManager {
   ): Promise<RoleRegistrationResult> {
     const record = this.serverRoles.get(role);
     if (!record) throw new RoleNotRegisteredError(role);
+    this.logger.info('role claim started', {
+      role,
+      clientId,
+      revision: record.revision,
+      owners: [...record.owners],
+    });
     if (record.mismatchedCandidates.has(clientId)) {
       throw new RoleDefinitionMismatchError(role);
     }
@@ -1085,6 +1388,12 @@ export class PortManager {
       }
       this.transitioningRoles.delete(role);
       this._publishRoleState(role, record);
+      this.logger.warn('role claim failed during lifecycle', {
+        role,
+        clientId,
+        revision: record.revision,
+        error,
+      });
       throw error;
     }
     record.owners.add(clientId);
@@ -1093,6 +1402,12 @@ export class PortManager {
     this._removeUnsyncedOwners(record, syncFailures);
     this.transitioningRoles.delete(role);
     this._publishRoleState(role, record);
+    this.logger.info('role claim completed', {
+      role,
+      clientId,
+      revision: record.revision,
+      owners: [...record.owners],
+    });
     const claimantFailure = syncFailures.find(
       (failure) => failure.clientId === clientId,
     );
@@ -1116,6 +1431,12 @@ export class PortManager {
     const record = this.serverRoles.get(role);
     if (!record || !record.owners.has(clientId))
       return this._roleResult(role, record);
+    this.logger.info('role release started', {
+      role,
+      clientId,
+      revision: record.revision,
+      owners: [...record.owners],
+    });
     this.transitioningRoles.add(role);
     this._publishTransition(role, record, 'draining', []);
     try {
@@ -1128,6 +1449,12 @@ export class PortManager {
     } catch (error) {
       this.transitioningRoles.delete(role);
       this._publishRoleState(role, record);
+      this.logger.warn('role release failed during lifecycle', {
+        role,
+        clientId,
+        revision: record.revision,
+        error,
+      });
       throw error;
     }
     record.owners.delete(clientId);
@@ -1138,6 +1465,12 @@ export class PortManager {
     );
     this.transitioningRoles.delete(role);
     this._publishRoleState(role, record);
+    this.logger.info('role release completed', {
+      role,
+      clientId,
+      revision: record.revision,
+      owners: [...record.owners],
+    });
     return this._roleResult(role, record);
   }
 
@@ -1187,7 +1520,12 @@ export class PortManager {
       } satisfies RoleError;
     }
     if (error instanceof Error) {
-      return { name: error.name, message: error.message };
+      const details = serializeRoleErrorDetails(error);
+      return {
+        name: error.name,
+        message: error.message,
+        ...(details ? { details } : {}),
+      };
     }
     return { name: 'Error', message: String(error) };
   }
@@ -1539,6 +1877,13 @@ export class PortManager {
     phase: 'acquiring' | 'draining',
     pendingOwnerIds: string[],
   ) {
+    this.logger.debug('role transition', {
+      role,
+      phase,
+      revision: record.revision,
+      owners: [...record.owners],
+      pendingOwnerIds,
+    });
     const state = {
       phase,
       role,
@@ -1561,6 +1906,7 @@ export class PortManager {
           owners: [...record.owners].map((clientId) => ({ clientId })),
         }
       : { phase: 'unavailable', role, revision: record.revision, owners: [] };
+    this.logger.debug('role state published', state);
     this._setRoleSnapshot(state);
   }
 

@@ -3,6 +3,8 @@
  * cyclic JSON serialization, and to keep message type + partial data for troubleshooting.
  */
 
+import { maskCallId } from '@ringcentral-integration/core/lib/logger/piiSanitizer';
+
 /** Maximum length for a single log message string in application logs. */
 export const MAX_SIP_TRANSPORT_LOG_LENGTH = 2000;
 
@@ -46,9 +48,17 @@ function pickSafeSummary(payload: unknown): Record<string, unknown> {
     'reason',
     'statusCode',
     'status_code',
+    'type',
+    'statusText',
     'status',
     'callStatus',
     'method',
+    'cseq',
+    'contentType',
+    'bodyLength',
+    'hasAuthorization',
+    'hasProxyAuthenticate',
+    'hasWwwAuthenticate',
     'id',
     'callId',
     'sessionId',
@@ -75,6 +85,8 @@ function pickSafeSummary(payload: unknown): Record<string, unknown> {
       }
     } else if (Array.isArray(v)) {
       out[k] = `[${v.length} items]`;
+    } else if (k === 'callId' && typeof v === 'string') {
+      out[k] = maskCallId(v);
     } else {
       out[k] = v;
     }

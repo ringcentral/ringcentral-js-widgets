@@ -194,35 +194,38 @@ export const createRepeatTrackingManager = <T extends Record<any, any>>({
         return list.length > 0
           ? of(null).pipe(
               map(() =>
-                list.reduce((acc, [groupValue, itemSet]) => {
-                  const validExtensionIds = Array.from(itemSet).filter(
-                    (item) => {
-                      const prevTimestamp = cacheMap.get(item);
+                list.reduce(
+                  (acc, [groupValue, itemSet]) => {
+                    const validExtensionIds = Array.from(itemSet).filter(
+                      (item) => {
+                        const prevTimestamp = cacheMap.get(item);
 
-                      return (
-                        isNever ||
-                        !prevTimestamp ||
-                        Date.now() - prevTimestamp >= ttl
-                      );
-                    },
-                  );
+                        return (
+                          isNever ||
+                          !prevTimestamp ||
+                          Date.now() - prevTimestamp >= ttl
+                        );
+                      },
+                    );
 
-                  if (validExtensionIds.length > 0) {
-                    if (validExtensionIds.length > maxBatchRequestCount) {
-                      const splitItems = chunk(
-                        validExtensionIds,
-                        maxBatchRequestCount,
-                      );
+                    if (validExtensionIds.length > 0) {
+                      if (validExtensionIds.length > maxBatchRequestCount) {
+                        const splitItems = chunk(
+                          validExtensionIds,
+                          maxBatchRequestCount,
+                        );
 
-                      splitItems.forEach((splitItem) => {
-                        acc.push([groupValue, splitItem]);
-                      });
-                    } else {
-                      acc.push([groupValue, validExtensionIds]);
+                        splitItems.forEach((splitItem) => {
+                          acc.push([groupValue, splitItem]);
+                        });
+                      } else {
+                        acc.push([groupValue, validExtensionIds]);
+                      }
                     }
-                  }
-                  return acc;
-                }, [] as [string, string[]][]),
+                    return acc;
+                  },
+                  [] as [string, string[]][],
+                ),
               ),
               filter((list) => list.length > 0),
               switchMap((data) => sendRequest(data)),

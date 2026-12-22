@@ -31,11 +31,11 @@ import { tap } from 'rxjs';
 
 import { useLocale } from '../../hooks';
 
+import i18n from './i18n';
 import type {
   SyncTabProps,
   SyncTabViewOptions,
 } from './SyncTab.view.interface';
-import i18n from './i18n';
 
 const DEFAULT_STATE = {};
 
@@ -189,10 +189,13 @@ export class SyncTabView extends RcViewModule {
 
     const tabMap = useMemo(
       () =>
-        tabs.reduce((acc, { id: tabKey, component }) => {
-          acc[tabKey] = component;
-          return acc;
-        }, {} as Record<string, React.ReactNode>),
+        tabs.reduce(
+          (acc, { id: tabKey, component }) => {
+            acc[tabKey] = component;
+            return acc;
+          },
+          {} as Record<string, React.ReactNode>,
+        ),
       [tabs],
     );
 
@@ -292,6 +295,7 @@ export enum SyncTabId {
 export enum CallLogSyncTabId {
   LOG = 'callLog',
   AI_NOTE = 'aiNote',
+  TRANSCRIPTION = 'transcription',
 }
 
 export enum ConversationsSyncTabId {

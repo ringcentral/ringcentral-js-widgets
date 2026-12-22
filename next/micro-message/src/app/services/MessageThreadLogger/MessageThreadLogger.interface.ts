@@ -2,8 +2,8 @@ import type { LogOptions as BaseLogOptions } from '@ringcentral-integration/micr
 
 import type { ConversationLogItem } from '../ConversationLogger/ConversationLogger.interface';
 
-export interface MessageThreadLoggerOptions {
-  logFunction: <P, S>(options: BaseLogOptions<P, S>) => Promise<void>;
+export interface MessageThreadLoggerOptions<TResult = void> {
+  logFunction: <P, S>(options: BaseLogOptions<P, S>) => Promise<TResult>;
   readyCheckFunction: () => boolean;
 }
 

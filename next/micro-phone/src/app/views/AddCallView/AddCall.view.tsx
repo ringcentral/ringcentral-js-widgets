@@ -26,8 +26,8 @@ import {
   Call,
   CallingSettings,
   CallMonitor,
-  Webphone,
 } from '../../services';
+import type { WebphoneLike } from '../../services/Webphone';
 import { DialerView } from '../DialerView';
 
 import type {
@@ -53,7 +53,7 @@ export class AddCallView extends RcViewModule {
     private _contactSearchView: ContactSearchView,
     @optional() protected _audioSettings?: AudioSettings,
     @optional() protected _contactSearch?: ContactSearch,
-    @optional() protected _webphone?: Webphone,
+    @optional('Webphone') protected _webphone?: WebphoneLike,
     @optional() protected _activeCallControl?: ActiveCallControl,
     @optional() protected _companyContacts?: CompanyContacts,
     @optional('AddCallViewOptions')

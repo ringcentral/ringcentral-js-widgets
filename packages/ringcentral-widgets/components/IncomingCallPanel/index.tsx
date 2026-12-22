@@ -2,11 +2,11 @@ import clsx from 'clsx';
 import type { FunctionComponent } from 'react';
 import React, { memo } from 'react';
 
-import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import { CallAvatar } from '../CallAvatar';
 import ContactDisplay from '../ContactDisplay';
 import IncomingCallPad from '../IncomingCallPad';
 
+import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import styles from './styles.scss';
 
 // TODO: fix that props type when full refactor ready

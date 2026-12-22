@@ -14,13 +14,13 @@ import clsx from 'clsx';
 import type { FunctionComponent } from 'react';
 import React, { useState } from 'react';
 
-import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import { getPresenceStatusName } from '../../lib/getPresenceStatusName';
 import IconLine from '../IconLine';
 import { LinkLine } from '../LinkLine';
 import { usePresenceItems } from '../PresenceDropdown/usePresenceItems';
 import { SwitchLineItem } from '../SettingsPanel/SwitchLineItem';
 
+import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import i18n from './i18n';
 import styles from './styles.scss';
 

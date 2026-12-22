@@ -2,7 +2,7 @@ import format, {
   formatSameSiteExtension,
   formatTypes,
   formatWithParserResult,
-} from './index';
+} from '.';
 
 describe('format', () => {
   test('should return a string', () => {

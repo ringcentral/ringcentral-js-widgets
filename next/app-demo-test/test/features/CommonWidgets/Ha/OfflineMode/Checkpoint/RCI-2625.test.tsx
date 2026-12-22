@@ -1,27 +1,3 @@
-/**
- * RCI-2625: Verify the app should recover normal mode when API return 200 in the Ringout mode
- * https://test_it_domain/test-cases/RCI-2625
- * Preconditions:
- * Open the Charles
- * Change the calling setting to Ring out types
- * API Request:
- *
-  | API Request |Request URL |
-  | 1 |https://api-rcapps-xmnup.lab.nordigy.ru/restapi/v1.0/account/~/extension/~/sms |
-	| 2 |https://api-rcapps-xmnup.lab.nordigy.ru/restapi/oauth/token |
-	| 3 |https://api-rcapps-xmnup.lab.nordigy.ru/restapi/v1.0/status |
-
- * Account type(/s):
- * RC US/CA/UK/EU/AU
- * Extension type(/s):
- * Entry point(/s):
- * > Login app
- * > Change the valid time of accessToken by Charles or change some API{API Request1}response status to 401
- * Entry point(/s):
- * > Login app
- * > Change the valid time of accessToken by Charles or change some API{API Request1}response status to 401
- * > Simulate Refresh token API{API Request2}returns 503 use Charles
- */
 import { AvailabilityMonitor } from '@ringcentral-integration/micro-auth/src/app/services';
 import { Ringout } from '@ringcentral-integration/micro-phone/src/app/services';
 import {
@@ -38,6 +14,31 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+/**
+ * RCI-2625: Verify the app should recover normal mode when API return 200 in the Ringout mode
+ * https://test_it_domain/test-cases/RCI-2625
+ * Preconditions:
+ * Open the Charles
+ * Change the calling setting to Ring out types
+ * API Request:
+ *
+  | API Request |Request URL |
+  | 1 |https://labs_domain/restapi/v1.0/account/~/extension/~/sms |
+	| 2 |https://labs_domain/restapi/oauth/token |
+	| 3 |https://labs_domain/restapi/v1.0/status |
+
+ * Account type(/s):
+ * RC US/CA/UK/EU/AU
+ * Extension type(/s):
+ * Entry point(/s):
+ * > Login app
+ * > Change the valid time of accessToken by Charles or change some API{API Request1}response status to 401
+ * Entry point(/s):
+ * > Login app
+ * > Change the valid time of accessToken by Charles or change some API{API Request1}response status to 401
+ * > Simulate Refresh token API{API Request2}returns 503 use Charles
+ */
+import { type MockInstance, vi } from 'vitest';
 
 import { MakeOutboundCall } from '../../../../../steps/Call';
 import { RefreshToken } from '../../../../../steps/Common';
@@ -74,9 +75,9 @@ export class RCI2625 extends Step {
   run() {
     const { CreateMock, Login } = this;
     let ringout: Ringout;
-    let fetchRingoutStatusSpy: jest.Spied;
-    const checkConnectionFuncSpy = jest.fn();
-    let retrySpy: jest.Spied;
+    let fetchRingoutStatusSpy: MockInstance;
+    const checkConnectionFuncSpy = vi.fn();
+    let retrySpy: MockInstance;
     return (
       <Scenario desc="Verify the app should recover normal mode when API return 200 in the Ringout mode">
         <Given
@@ -108,14 +109,11 @@ export class RCI2625 extends Step {
               const availabilityMonitor =
                 app.container.got(AvailabilityMonitor)!;
               expect(availabilityMonitor).toBeTruthy();
-              retrySpy = jest.spyOn(availabilityMonitor, '_retry');
+              retrySpy = vi.spyOn(availabilityMonitor, '_retry');
               // Ringout module
               ringout = app.container.got(Ringout)!;
               expect(ringout).toBeTruthy();
-              fetchRingoutStatusSpy = jest.spyOn(
-                ringout,
-                '_fetchRingoutStatus',
-              );
+              fetchRingoutStatusSpy = vi.spyOn(ringout, '_fetchRingoutStatus');
             }) as StepFunction,
           ]}
         />

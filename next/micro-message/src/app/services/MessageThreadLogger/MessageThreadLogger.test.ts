@@ -1,12 +1,15 @@
+import { vi } from 'vitest';
+
 import { MessageThreadLogger } from './MessageThreadLogger';
 
-const createLogger = ({
+const createLogger = <TResult = void>({
   ready = true,
   conversations = [],
   conversationLogIds = ['thread-1'],
   uniqueNumbers = ['+16505550101'],
   messagesByThreadId = {},
   withMessageThread = true,
+  logResult,
 }: {
   ready?: boolean;
   conversations?: any[];
@@ -14,11 +17,12 @@ const createLogger = ({
   uniqueNumbers?: string[];
   messagesByThreadId?: Record<string, any[]>;
   withMessageThread?: boolean;
+  logResult?: TResult;
 } = {}) => {
-  const logFunction = jest.fn().mockResolvedValue(undefined);
-  const readyCheckFunction = jest.fn(() => ready);
+  const logFunction = vi.fn().mockResolvedValue(logResult);
+  const readyCheckFunction = vi.fn(() => ready);
   const storage = {
-    enable: jest.fn(),
+    enable: vi.fn(),
   };
   const messageThread = withMessageThread
     ? {
@@ -27,15 +31,15 @@ const createLogger = ({
         },
         conversationLogIds,
         uniqueNumbers,
-        getThreadLogMessages: jest.fn(
+        getThreadLogMessages: vi.fn(
           (threadId: string) => messagesByThreadId[threadId] ?? [],
         ),
       }
     : undefined;
   const contactMatcher = {
-    addQuerySource: jest.fn(),
+    addQuerySource: vi.fn(),
   };
-  const logger = new MessageThreadLogger(
+  const logger = new MessageThreadLogger<TResult>(
     messageThread as any,
     {
       logFunction,
@@ -198,7 +202,7 @@ describe('MessageThreadLogger', () => {
         },
       ],
     });
-    const logSpy = jest.spyOn(logger, 'log').mockResolvedValue(undefined);
+    const logSpy = vi.spyOn(logger, 'log').mockResolvedValue(undefined);
 
     await logger.logConversation({
       conversationId: 'thread-1',
@@ -218,9 +222,33 @@ describe('MessageThreadLogger', () => {
     });
   });
 
+  it('returns the result from logging a thread conversation', async () => {
+    const logResult = { success: false } as const;
+    const { logger } = createLogger({
+      conversations: [
+        {
+          conversationLogId: 'thread-1',
+          conversationId: 'conversation-1',
+          creationTime: Date.UTC(2026, 4, 31),
+        },
+      ],
+      logResult,
+    });
+    Object.defineProperty(logger, 'ready', { value: true });
+    vi.spyOn(logger, '_log').mockResolvedValue(logResult);
+
+    await expect(
+      logger.logConversation({
+        conversationId: 'thread-1',
+        correspondentEntity: { id: 'contact-1' },
+        redirect: false,
+      }),
+    ).resolves.toEqual(logResult);
+  });
+
   it('does not log when the thread conversation is missing', async () => {
     const { logger } = createLogger();
-    const logSpy = jest.spyOn(logger, 'log').mockResolvedValue(undefined);
+    const logSpy = vi.spyOn(logger, 'log').mockResolvedValue(undefined);
 
     await logger.logConversation({
       conversationId: 'missing-thread',

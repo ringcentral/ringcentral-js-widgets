@@ -6,8 +6,8 @@ import formatPhoneNumber, {
 import { format } from '@ringcentral-integration/utils';
 import { pick } from 'ramda';
 
-import type { RcMMeetingModel } from '../modules/Meeting/Meeting.interface';
 import i18n from '../modules/Meeting/i18n';
+import type { RcMMeetingModel } from '../modules/Meeting/Meeting.interface';
 
 import type { MeetingTypeV } from './meetingHelper.interface';
 import { MeetingType } from './meetingHelper.interface';

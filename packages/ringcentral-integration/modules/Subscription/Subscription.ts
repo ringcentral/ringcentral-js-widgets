@@ -19,12 +19,12 @@ import { debounce, promisedDebounce } from '../../lib/debounce-throttle';
 import { Module } from '../../lib/di';
 import { proxify } from '../../lib/proxy/proxify';
 
+import { normalizeEventFilter } from './normalizeEventFilter';
 import type {
   Deps,
   MessageBase,
   SubscriptionMetadata,
 } from './Subscription.interface';
-import { normalizeEventFilter } from './normalizeEventFilter';
 import { subscriptionStatus } from './subscriptionStatus';
 
 const DEFAULT_TIME_TO_RETRY = 20 * 1000;

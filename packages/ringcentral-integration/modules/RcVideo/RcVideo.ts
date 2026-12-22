@@ -33,12 +33,6 @@ import { Module } from '../../lib/di';
 import { proxify } from '../../lib/proxy/proxify';
 import { MeetingErrors, meetingStatus } from '../Meeting';
 
-import type {
-  Deps,
-  InvitationBridgesResponse,
-  RcvDelegator,
-  RcVideoResponse,
-} from './RcVideo.interface';
 import type { RcvWaitingRoomModeProps } from './constants';
 import {
   ASSISTED_USERS_MYSELF,
@@ -47,6 +41,12 @@ import {
   RCV_WAITING_ROOM_API_KEYS,
 } from './constants';
 import i18n from './i18n';
+import type {
+  Deps,
+  InvitationBridgesResponse,
+  RcvDelegator,
+  RcVideoResponse,
+} from './RcVideo.interface';
 import {
   assignObject,
   comparePreferences,

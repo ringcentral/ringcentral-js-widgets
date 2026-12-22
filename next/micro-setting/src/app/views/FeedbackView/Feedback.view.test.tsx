@@ -20,16 +20,17 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
+import { vi } from 'vitest';
 
 import { FeedbackView } from './Feedback.view';
 
 function createFeedbackView() {
   const userpilotService = {
-    track: jest.fn(),
-    sendGuideData: jest.fn(),
+    track: vi.fn(),
+    sendGuideData: vi.fn(),
   };
   const toast = {
-    success: jest.fn(),
+    success: vi.fn(),
   };
 
   const app = testBed({

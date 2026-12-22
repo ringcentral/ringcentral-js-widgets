@@ -67,4 +67,6 @@ export type SupportMessageType = GetMessageInfoResponse['type'];
 
 export interface MessageSyncQuery {
   messageType?: SupportMessageType[] | SupportMessageType;
+  /** Filters messages by personal/shared ownership or owner extension IDs. */
+  owner?: 'Any' | 'Personal' | 'Shared' | string[];
 }

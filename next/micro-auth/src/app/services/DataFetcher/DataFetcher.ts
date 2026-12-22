@@ -106,6 +106,32 @@ export class DataFetcher extends RcModule {
     this._setData(source.key, source.disableCache, data, timestamp);
   }
 
+  /**
+   * Clears a source as a permission/scope invalidation.
+   *
+   * Timestamp `0` is intentional: `_processSources` uses it to distinguish
+   * data cleared because permission was unavailable from an ordinary empty
+   * value, and fetches again when permission becomes available.
+   *
+   * When `refetch` is enabled, the source is fetched after being cleared if it
+   * is currently ready and permitted. Callers must invoke this on the server
+   * in shared mode.
+   */
+  async resetData<T>(
+    source: DataSource<T>,
+    { refetch = false }: { refetch?: boolean } = {},
+  ): Promise<void> {
+    this._setData(source.key, source.disableCache, null as T, 0);
+
+    if (
+      refetch &&
+      source.readyCheckFunction() &&
+      source.permissionCheckFunction()
+    ) {
+      await this.fetchData(source);
+    }
+  }
+
   @delegate('server')
   protected async _fetchData<T>(source: DataSource<T>): Promise<void> {
     this._setFetching(source.key, true);
@@ -205,7 +231,12 @@ export class DataFetcher extends RcModule {
   @delegate('server')
   async fetchData<T>(source: DataSource<T>): Promise<void> {
     if (!this._promises.get(source.key)) {
-      this._promises.set(source.key, this._fetchData(source));
+      // Reserve the request before _fetchData dispatches synchronous state
+      // changes, which can re-enter fetchData after a permission reset.
+      this._promises.set(
+        source.key,
+        Promise.resolve().then(() => this._fetchData(source)),
+      );
     }
     return this._promises.get(source.key);
   }

@@ -1,15 +1,3 @@
-/**
- * RCI-2602: Verify the app enter offline mode when disconnect network
- * https://test_it_domain/test-cases/RCI-2602
- * Preconditions:
- * User login CTI app
- * Account type(/s):
- * RC US/CA/UK/EU/AU
- * Extension type(/s):
- * Entry point(/s):
- * Entry point(/s):
- * The user is making an inbound /outbound call
- */
 import { ConnectivityMonitor } from '@ringcentral-integration/micro-auth/src/app/services';
 import {
   autorun,
@@ -24,6 +12,19 @@ import {
   UseFakeTimers,
   When,
 } from '@ringcentral-integration/test-utils';
+/**
+ * RCI-2602: Verify the app enter offline mode when disconnect network
+ * https://test_it_domain/test-cases/RCI-2602
+ * Preconditions:
+ * User login CTI app
+ * Account type(/s):
+ * RC US/CA/UK/EU/AU
+ * Extension type(/s):
+ * Entry point(/s):
+ * Entry point(/s):
+ * The user is making an inbound /outbound call
+ */
+import { type MockInstance, vi } from 'vitest';
 
 import { CheckContainsAlertMessage } from '../../../../../steps/Alert';
 import { CommonLogin } from '../../../../../steps/CommonLogin';
@@ -51,7 +52,7 @@ export class RCI2602 extends Step {
   );
   run() {
     const { CreateMock, Login } = this;
-    let checkConnectionFuncSpy: jest.Spied;
+    let checkConnectionFuncSpy: MockInstance;
     return (
       <Scenario
         desc="The user is making an inbound /outbound call"
@@ -65,7 +66,7 @@ export class RCI2602 extends Step {
               const connectivityMonitor =
                 app.container.got(ConnectivityMonitor)!;
               // spy on request GET https://apps.ringcentral.com/integration/ping
-              checkConnectionFuncSpy = jest
+              checkConnectionFuncSpy = vi
                 .spyOn(connectivityMonitor, '_checkConnectionFunc')
                 .mockImplementation(() => {
                   throw new Error();
@@ -91,9 +92,9 @@ export class RCI2602 extends Step {
             <NavigateTo path="/dialer" />,
             <CheckCallButtonDisabled />,
             () => {
-              checkConnectionFuncSpy.mockReset();
-              jest.advanceTimersByTime(5000 + 1000);
-              jest.useRealTimers();
+              checkConnectionFuncSpy.mockReset().mockImplementation(vi.fn());
+              vi.advanceTimersByTime(5000 + 1000);
+              vi.useRealTimers();
               expect(checkConnectionFuncSpy).toHaveBeenCalledTimes(1);
             },
           ]}

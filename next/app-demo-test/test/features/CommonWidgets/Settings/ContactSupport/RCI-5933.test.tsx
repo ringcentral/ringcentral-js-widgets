@@ -107,7 +107,7 @@ export class RCI5933 extends Step {
               expect(createCaseBtn).toBeInTheDocument();
               expect(createCaseBtn).toHaveTextContent('Create support case');
               expect(createCaseBtn).toBeEnabled();
-              const openSpy = jest
+              const openSpy = vi
                 .spyOn(window, 'open')
                 .mockImplementation(() => null);
               await userEvent.click(createCaseBtn);
