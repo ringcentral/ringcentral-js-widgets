@@ -57,7 +57,13 @@ export async function releaseClean() {
 
 export function releaseCopy() {
   return gulp
-    .src([`${BUILD_PATH}/**`, `${__dirname}/README.md`, `${__dirname}/LICENSE`])
+    .src([
+      `${BUILD_PATH}/**`,
+      `${__dirname}/README.md`,
+      `${__dirname}/LICENSE`,
+      // read at runtime by lib/formatLocaleSource
+      `${__dirname}/oxfmt.config.json`,
+    ])
     .pipe(gulp.dest(RELEASE_PATH));
 }
 
