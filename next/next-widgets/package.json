@@ -29,7 +29,7 @@
     "@ringcentral-integration/next-core": "*",
     "@ringcentral-integration/i18n": "*",
     "@ringcentral-integration/next-integration": "*",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.0",
     "emoji-mart": "^5.2.2",
     "runes": "^0.4.3",
     "use-file-upload": "^1.0.11"
