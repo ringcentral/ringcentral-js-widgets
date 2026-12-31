@@ -44,7 +44,7 @@
     "@typescript/typescript6": "6.0.2",
     "@vitest/coverage-istanbul": "5.0.1",
     "@vitest/coverage-v8": "5.0.1",
-    "@vitest/ui": "5.0.1",
+    "@vitest/ui": "5.0.5",
     "commitizen": "^4.3.1",
     "core-js": "^3.9.1",
     "cz-conventional-changelog": "^2.1.0",
