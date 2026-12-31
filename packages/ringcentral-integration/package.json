@@ -36,7 +36,7 @@
     "libphonenumber-js": "^1.12.42",
     "localforage": "^1.10.0",
     "mixpanel-browser": "^2.49.0",
-    "pubnub": "^4.29.11",
+    "pubnub": "^7.4.0",
     "ramda": "^0.28.0",
     "redux": "^4.2.0",
     "reselect": "^2.5.4",
