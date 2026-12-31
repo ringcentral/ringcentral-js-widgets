@@ -119,7 +119,7 @@ export const createApp = (
       AvailabilityMonitor,
       RouterPlugin,
       ThemePlugin,
-      Webphone,
+      { provide: 'Webphone', useClass: Webphone },
       ContactDetailsView,
       CallingSettings,
       Presence,

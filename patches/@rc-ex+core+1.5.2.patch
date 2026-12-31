@@ -1,5 +1,26 @@
+diff --git a/node_modules/@rc-ex/core/lib/FormData.ts b/node_modules/@rc-ex/core/lib/FormData.ts
+index 0e36228..68148c9 100644
+--- a/node_modules/@rc-ex/core/lib/FormData.ts
++++ b/node_modules/@rc-ex/core/lib/FormData.ts
+@@ -27,14 +27,14 @@ class FormData {
+   }
+ 
+   public async getBody() {
+-    let buffer = Buffer.alloc(0);
++    let buffer: Buffer = Buffer.alloc(0);
+     for (const formFile of this.files) {
+       let temp = `--${boundary}\r\n`;
+       temp += `Content-Type: ${formFile.contentType}\r\n`;
+       temp +=
+         `Content-Disposition: form-data; name="${formFile.name}"; filename="${formFile.filename}"\r\n\r\n`;
+       buffer = Buffer.concat([buffer, Buffer.from(temp, "utf-8")]);
+-      let fileBuffer = Buffer.alloc(0);
++      let fileBuffer: Buffer = Buffer.alloc(0);
+       if (typeof formFile.content === "string") {
+         fileBuffer = Buffer.from(`${formFile.content}\r\n`, "utf-8");
+       } else if (Buffer.isBuffer(formFile.content)) {
 diff --git a/node_modules/@rc-ex/core/lib/RestException.ts b/node_modules/@rc-ex/core/lib/RestException.ts
-index e803e772e..e904e1b36 100644
+index e803e77..e904e1b 100644
 --- a/node_modules/@rc-ex/core/lib/RestException.ts
 +++ b/node_modules/@rc-ex/core/lib/RestException.ts
 @@ -4,7 +4,7 @@ import Utils from "./Utils";
@@ -11,8 +32,29 @@ index e803e772e..e904e1b36 100644
  
    public constructor(r: RestResponse) {
      const message = Utils.formatTraffic(r);
+diff --git a/node_modules/@rc-ex/core/src/FormData.ts b/node_modules/@rc-ex/core/src/FormData.ts
+index 0e36228..68148c9 100644
+--- a/node_modules/@rc-ex/core/src/FormData.ts
++++ b/node_modules/@rc-ex/core/src/FormData.ts
+@@ -27,14 +27,14 @@ class FormData {
+   }
+ 
+   public async getBody() {
+-    let buffer = Buffer.alloc(0);
++    let buffer: Buffer = Buffer.alloc(0);
+     for (const formFile of this.files) {
+       let temp = `--${boundary}\r\n`;
+       temp += `Content-Type: ${formFile.contentType}\r\n`;
+       temp +=
+         `Content-Disposition: form-data; name="${formFile.name}"; filename="${formFile.filename}"\r\n\r\n`;
+       buffer = Buffer.concat([buffer, Buffer.from(temp, "utf-8")]);
+-      let fileBuffer = Buffer.alloc(0);
++      let fileBuffer: Buffer = Buffer.alloc(0);
+       if (typeof formFile.content === "string") {
+         fileBuffer = Buffer.from(`${formFile.content}\r\n`, "utf-8");
+       } else if (Buffer.isBuffer(formFile.content)) {
 diff --git a/node_modules/@rc-ex/core/src/RestException.ts b/node_modules/@rc-ex/core/src/RestException.ts
-index e803e772e..e904e1b36 100644
+index e803e77..e904e1b 100644
 --- a/node_modules/@rc-ex/core/src/RestException.ts
 +++ b/node_modules/@rc-ex/core/src/RestException.ts
 @@ -4,7 +4,7 @@ import Utils from "./Utils";
