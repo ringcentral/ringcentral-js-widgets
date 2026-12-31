@@ -85,5 +85,8 @@
   "dependencies": {
     "execa": "^9.6.1",
     "fs-extra": "^10.1.0"
+  },
+  "overrides": {
+    "websocket-driver": "^0.8.3"
   }
 }
