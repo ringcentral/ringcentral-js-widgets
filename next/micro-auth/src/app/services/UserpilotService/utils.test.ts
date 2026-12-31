@@ -1,4 +1,5 @@
 import { logger } from '@ringcentral-integration/next-core';
+import { vi } from 'vitest';
 
 import { registerGuideDataListener } from './utils';
 
@@ -38,19 +39,19 @@ function dispatchGuideMessage({
 describe('registerGuideDataListener', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
-    jest.spyOn(logger, 'log').mockImplementation();
-    jest.spyOn(logger, 'warn').mockImplementation();
-    jest.spyOn(logger, 'error').mockImplementation();
+    vi.spyOn(logger, 'log').mockImplementation(() => undefined);
+    vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('emits guide data events from the guide iframe and logs response metadata', () => {
     const iframe = createGuideIframe();
-    const postMessageSpy = jest.spyOn(iframe.contentWindow!, 'postMessage');
-    const next = jest.fn();
+    const postMessageSpy = vi.spyOn(iframe.contentWindow!, 'postMessage');
+    const next = vi.fn();
     const subscription = registerGuideDataListener().subscribe(next);
 
     dispatchGuideMessage({ source: iframe.contentWindow });
@@ -105,7 +106,7 @@ describe('registerGuideDataListener', () => {
   });
 
   it('logs and ignores guide data requests without a message source', () => {
-    const next = jest.fn();
+    const next = vi.fn();
     const subscription = registerGuideDataListener().subscribe(next);
 
     dispatchGuideMessage({ source: null });
@@ -123,7 +124,7 @@ describe('registerGuideDataListener', () => {
 
   it('logs and ignores messages that are not from the guide iframe', () => {
     createGuideIframe();
-    const next = jest.fn();
+    const next = vi.fn();
     const subscription = registerGuideDataListener().subscribe(next);
 
     dispatchGuideMessage({ source: window });
@@ -143,7 +144,7 @@ describe('registerGuideDataListener', () => {
 
   it('emits a null sender and logs when the source window is closed', () => {
     const iframe = createGuideIframe();
-    const next = jest.fn();
+    const next = vi.fn();
     const subscription = registerGuideDataListener().subscribe(next);
 
     dispatchGuideMessage({ source: iframe.contentWindow });
@@ -170,10 +171,10 @@ describe('registerGuideDataListener', () => {
   it('logs errors thrown while handling a guide data request', () => {
     const iframe = createGuideIframe();
     const error = new Error('style injection failed');
-    jest.spyOn(document, 'createElement').mockImplementationOnce(() => {
+    vi.spyOn(document, 'createElement').mockImplementationOnce(() => {
       throw error;
     });
-    const subscription = registerGuideDataListener().subscribe(jest.fn());
+    const subscription = registerGuideDataListener().subscribe(vi.fn());
 
     dispatchGuideMessage({ source: iframe.contentWindow });
 

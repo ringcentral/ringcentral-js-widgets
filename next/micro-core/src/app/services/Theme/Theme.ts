@@ -29,8 +29,8 @@ import {
 import { Brand, BrandThemeMap } from '../Brand';
 import type { CssModuleVariable } from '../Brand/BrandConfig.interface';
 
-import type { ThemeOptions, ThemeType } from './Theme.interface';
 import { defaultCssVariable } from './defaultCssVariable';
+import type { ThemeOptions, ThemeType } from './Theme.interface';
 
 export const THEME_TYPE_STORAGE_KEY = '__rc_theme_type';
 const THEME_PRIMARY_COLOR_STORAGE_KEY = '__rc_theme_primary_color';

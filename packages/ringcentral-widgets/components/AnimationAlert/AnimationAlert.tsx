@@ -1,4 +1,5 @@
 import { sleep } from '@ringcentral-integration/commons/utils';
+
 import 'animate.css/animate.min.css';
 import { includes } from 'ramda';
 import React, { Component } from 'react';

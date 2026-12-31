@@ -8,8 +8,8 @@ import IconLine from '../IconLine';
 import { Tooltip } from '../Rcui/Tooltip';
 import Switch from '../Switch';
 
-import type { SwitchLineItemProps } from './SettingsPanel.interface';
 import i18n from './i18n';
+import type { SwitchLineItemProps } from './SettingsPanel.interface';
 import styles from './styles.scss';
 
 export const SwitchLineItem: FunctionComponent<SwitchLineItemProps> = ({

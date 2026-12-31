@@ -14,6 +14,7 @@ import {
   restoreWindowLocation,
 } from '@ringcentral-integration/test-utils/mock/locationMock.js';
 import { firstValueFrom, Subject } from 'rxjs';
+import { vi } from 'vitest';
 
 import { logger, SharedAppOptions, testBed } from '../../';
 import { Reload } from '../../src/modules/Reload';
@@ -24,14 +25,14 @@ let locationMock: ReturnType<typeof mockWindowLocation>;
 beforeEach(() => {
   locationMock = mockWindowLocation();
 
-  jest.spyOn(logger, 'log').mockImplementation((...args) => {
+  vi.spyOn(logger, 'log').mockImplementation((...args) => {
     console.log(...args);
   });
 });
 
 afterEach(() => {
   restoreWindowLocation();
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
 });
 
 @autorun(test)
@@ -121,7 +122,7 @@ class ReloadGuardTest extends Step {
           desc="Add reload guard"
           action={async () => {
             const reload = app.container.got(Reload)!;
-            const guard = jest.fn(() => {
+            const guard = vi.fn(() => {
               return firstValueFrom(wait$);
             });
             reload.addReloadGuard(guard);
@@ -184,12 +185,12 @@ class ReloadGuardMultipleTest extends Step {
           desc="Add multiple reload guard, and one of them throw error"
           action={async () => {
             const reload = app.container.got(Reload)!;
-            const guard = jest.fn(() => {
+            const guard = vi.fn(() => {
               return firstValueFrom(wait$);
             });
             reload.addReloadGuard(guard);
 
-            const guard2 = jest.fn(() => {
+            const guard2 = vi.fn(() => {
               return Promise.reject();
             });
             reload.addReloadGuard(guard2);

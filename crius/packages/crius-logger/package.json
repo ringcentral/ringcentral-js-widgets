@@ -6,7 +6,7 @@
   "module": "dist/index.js",
   "typings": "dist/index.d.ts",
   "scripts": {
-    "test": "echo \"Error: no test specified\""
+    "test": "yarn run-test"
   },
   "author": "unadlib",
   "license": "MIT",

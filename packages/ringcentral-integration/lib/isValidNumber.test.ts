@@ -1,5 +1,3 @@
-import { expect } from 'chai';
-
 import { isValidNumber } from './isValidNumber';
 
 describe('isValidNumber', () => {
@@ -9,7 +7,7 @@ describe('isValidNumber', () => {
       countryCode: 'US',
     };
     const result = isValidNumber(isValidNumberOptions);
-    expect(result).to.equal(false);
+    expect(result).toBe(false);
   });
 
   it('should return false if cleanNumber is blank', () => {
@@ -18,7 +16,7 @@ describe('isValidNumber', () => {
       input: "iamn%@onedi!@$%^&()_=\\][';/.,~nu><.,,?/mber",
     };
     const result = isValidNumber(isValidNumberOptions);
-    expect(result).to.equal(false);
+    expect(result).toBe(false);
   });
 
   it('should return true if phoneNumber is extensionNumber', () => {
@@ -27,7 +25,7 @@ describe('isValidNumber', () => {
       input: '1234',
     };
     const result = isValidNumber(isValidNumberOptions);
-    expect(result).to.equal(true);
+    expect(result).toBe(true);
   });
 
   it('should return true if phoneNumber is valid', () => {
@@ -36,7 +34,7 @@ describe('isValidNumber', () => {
       input: '(999) 1234 567',
     };
     const result = isValidNumber(isValidNumberOptions);
-    expect(result).to.equal(true);
+    expect(result).toBe(true);
   });
 
   it('should return true if phoneNumber is e164 format', () => {
@@ -45,6 +43,6 @@ describe('isValidNumber', () => {
       input: '+1234567890',
     };
     const result = isValidNumber(isValidNumberOptions);
-    expect(result).to.equal(true);
+    expect(result).toBe(true);
   });
 });

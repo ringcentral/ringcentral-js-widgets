@@ -1,21 +1,22 @@
 import { render, screen } from '@ringcentral-integration/test-utils';
-import '@testing-library/jest-dom';
 import { fireEvent } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
 import React from 'react';
+import { vi } from 'vitest';
 
 import InputSelect from '../../components/InputSelect/InputSelect';
 
 describe('InputSelect', () => {
   beforeEach(() => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('updates the input value and debounces onChange', () => {
-    const onChange = jest.fn().mockResolvedValue(undefined);
+    const onChange = vi.fn().mockResolvedValue(undefined);
     render(<InputSelect subject="" onChange={onChange} label="Subject" />);
 
     const input = screen.getByRole('textbox');
@@ -23,7 +24,7 @@ describe('InputSelect', () => {
 
     expect((input as HTMLInputElement).value).toBe('hello');
 
-    jest.advanceTimersByTime(500);
+    vi.advanceTimersByTime(500);
 
     expect(onChange).toHaveBeenCalledWith('hello');
   });

@@ -1,12 +1,15 @@
 import { render } from '@testing-library/react';
 import React from 'react';
+import { vi } from 'vitest';
 
 import { PageHeader } from './PageHeader';
 
-const mockUseResizeObserver = jest.fn();
+const mockUseResizeObserver = vi.fn();
 
-jest.mock('@ringcentral/spring-ui', () => {
-  const actual = jest.requireActual('@ringcentral/spring-ui');
+vi.mock('@ringcentral/spring-ui', async () => {
+  const actual = await vi.importActual<typeof import('@ringcentral/spring-ui')>(
+    '@ringcentral/spring-ui',
+  );
 
   return {
     ...actual,

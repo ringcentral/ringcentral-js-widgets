@@ -14,12 +14,6 @@ export interface CallActionOptions {
    * @param sessionId - The session ID of the call being closed (used for call logging)
    */
   onBeforeClose?: (sessionId: string) => Promise<void> | void;
-
-  /**
-   * If true, the smart notes feature will be enabled for the brand.
-   *
-   */
-  brandAllowsSmartNotes?: boolean;
 }
 
 export type CallMetaInfo = {

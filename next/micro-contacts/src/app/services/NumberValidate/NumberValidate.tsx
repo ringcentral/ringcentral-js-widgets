@@ -6,10 +6,7 @@ import type {
 } from '@ringcentral-integration/commons/interfaces/NumberParserResponse.interface';
 import { Category } from '@ringcentral-integration/commons/interfaces/NumberParserResponse.interface';
 import cleanNumber from '@ringcentral-integration/commons/lib/cleanNumber';
-import {
-  isAnExtension,
-  isExtensionExist,
-} from '@ringcentral-integration/commons/lib/contactHelper';
+import { isAnExtension } from '@ringcentral-integration/commons/lib/contactHelper';
 import { hasNoAreaCode } from '@ringcentral-integration/commons/lib/hasNoAreaCode';
 import { isBlank } from '@ringcentral-integration/commons/lib/isBlank';
 import { normalizeNumber } from '@ringcentral-integration/commons/lib/normalizeNumber';
@@ -27,6 +24,7 @@ import {
 } from '@ringcentral-integration/micro-core/src/app/services';
 import { useToastItemView } from '@ringcentral-integration/micro-core/src/app/views';
 import {
+  computed,
   delegate,
   injectable,
   optional,
@@ -46,6 +44,7 @@ import type { PartyToFrom } from 'ringcentral-call-control/lib/Session';
 
 import { CompanyContacts } from '../CompanyContacts';
 
+import i18n, { t } from './i18n';
 import type {
   NumberValidateOptions,
   ParsePhoneNumberAPIParam,
@@ -58,7 +57,28 @@ import type {
   ValidateResult,
 } from './NumberValidate.interface';
 import { contextSourceOption } from './NumberValidate.interface';
-import i18n, { t } from './i18n';
+
+function createExtensionMap(extensions: string[], siteCode?: string) {
+  const extensionMap = new Map<string, string>();
+
+  extensions.forEach((extensionNumber) => {
+    extensionMap.set(extensionNumber, extensionNumber);
+  });
+
+  if (siteCode) {
+    extensions.forEach((extensionNumber) => {
+      if (!extensionNumber.startsWith(siteCode)) return;
+      const suffix = extensionNumber.slice(siteCode.length);
+      if (!/^\d+$/.test(suffix)) return;
+      const shortExtension = suffix.replace(/^0+/, '') || '0';
+      if (!extensionMap.has(shortExtension)) {
+        extensionMap.set(shortExtension, extensionNumber);
+      }
+    });
+  }
+
+  return extensionMap;
+}
 
 @injectable({
   name: 'NumberValidate',
@@ -128,34 +148,63 @@ export class NumberValidate extends RcModule {
     return isAnExtension(number, this._accountInfo.maxExtensionNumberLength);
   }
 
+  @computed((that: NumberValidate) => [
+    that._companyContacts.allContacts,
+    that._extensionInfo?.isMultipleSiteEnabled,
+    that._extensionInfo?.site?.code,
+  ])
+  private get availableExtensionNumbers(): ReadonlyMap<string, string> {
+    const extensions = this._companyContacts.allContacts
+      .map(({ extensionNumber }) => extensionNumber)
+      .filter(
+        (extensionNumber): extensionNumber is string => !!extensionNumber,
+      );
+
+    const { isMultipleSiteEnabled, site } = this._extensionInfo ?? {};
+    return createExtensionMap(
+      extensions,
+      isMultipleSiteEnabled ? site?.code : undefined,
+    );
+  }
+
   /**
    * TODO: Currently we don't have clearly defined business rule on
    * what extension numbers are considered available for dialing.
    */
   getAvailableExtension(extensionNumber: string) {
-    if (!this.isAnExtensionNumber(extensionNumber) || !this._extensionInfo) {
-      return null;
-    }
-    const { isMultipleSiteEnabled, site } = this._extensionInfo;
-    const { allContacts } = this._companyContacts;
-
-    // TODO: that performance is not good, need to optimize will map or other way
-    return (
-      allContacts.find((item) =>
-        isExtensionExist({
-          extensionNumber,
-          extensionFromContacts: item.extensionNumber ?? '',
-          options: {
-            isMultipleSiteEnabled,
-            siteCode: site?.code,
-          },
-        }),
-      )?.extensionNumber ?? null
-    );
+    return this.availableExtensionNumbers.get(extensionNumber) ?? null;
   }
 
   isAvailableExtension(extensionNumber: string) {
     return !!this.getAvailableExtension(extensionNumber);
+  }
+
+  @computed((that: NumberValidate) => [
+    that._companyContacts.data,
+    that._extensionInfo?.isMultipleSiteEnabled,
+    that._extensionInfo?.site?.code,
+  ])
+  private get knownExtensionNumbers(): ReadonlyMap<string, string> {
+    const extensions = (this._companyContacts.data ?? [])
+      .map(({ extensionNumber }) => extensionNumber)
+      .filter(
+        (extensionNumber): extensionNumber is string => !!extensionNumber,
+      );
+    const { isMultipleSiteEnabled, site } = this._extensionInfo ?? {};
+    return createExtensionMap(
+      extensions,
+      isMultipleSiteEnabled ? site?.code : undefined,
+    );
+  }
+
+  /** Returns whether the raw directory data identifies the number as an extension. */
+  isKnownExtension(extensionNumber: string) {
+    return this.knownExtensionNumbers.has(extensionNumber);
+  }
+
+  /** Returns whether the account extension collection has finished loading. */
+  get isExtensionListReady() {
+    return this._companyContacts.ready && this._companyContacts.data != null;
   }
 
   isNotAnExtension(extensionNumber: string, maxExtensionLength = 6) {

@@ -1,10 +1,7 @@
 import { whenStateOrTimerChange } from '@ringcentral-integration/next-core/test';
-import {
-  act,
-  StepFunction,
-  waitForRenderReady,
-} from '@ringcentral-integration/test-utils';
+import type { StepFunction } from '@ringcentral-integration/test-utils';
 import { fireEvent, queryByTestId, screen } from '@testing-library/react';
+import { vi } from 'vitest';
 
 export const CloseAlertMessage: StepFunction<{
   message?: string;
@@ -14,7 +11,6 @@ export const CloseAlertMessage: StepFunction<{
     return;
   }
 
-  jest.useFakeTimers();
   try {
     if (toasts.length > 1 && message) {
       // handle when there are multiple alert messages
@@ -31,25 +27,20 @@ export const CloseAlertMessage: StepFunction<{
       });
     }
 
-    await waitForRenderReady();
-    // some timer be very long, we only want all toast be dismissed
-    await act(async () => {
-      jest.advanceTimersByTime(200);
+    // Keep the current scheduler until exit animations complete. Switching to
+    // real timers earlier discards pending fake animation callbacks.
+    await whenStateOrTimerChange(() => {
+      const alerts = screen.queryAllByTestId('Toast');
+      if (message) {
+        expect(
+          alerts.some((alert) => alert.textContent?.includes(message)),
+        ).toBeFalsy();
+        return;
+      }
+
+      expect(alerts.map((alert) => alert.textContent)).toEqual([]);
     });
-    await waitForRenderReady();
   } finally {
-    jest.useRealTimers();
+    vi.useRealTimers();
   }
-
-  await whenStateOrTimerChange(() => {
-    const alerts = screen.queryAllByTestId('Toast');
-    if (message) {
-      expect(
-        alerts.some((alert) => alert.textContent?.includes(message)),
-      ).toBeFalsy();
-      return;
-    }
-
-    expect(alerts).toHaveLength(0);
-  });
 };

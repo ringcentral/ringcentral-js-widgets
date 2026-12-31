@@ -7,6 +7,7 @@ import {
   ut,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { Channel } from '../../lib/channel';
 
@@ -16,27 +17,27 @@ import { Channel } from '../../lib/channel';
 export class ChannelTest extends Step {
   run() {
     let channel: Channel;
-    let sendRuntimeMessage: jest.Spied;
-    let sendTabMessageSpy: jest.Spied;
+    let sendRuntimeMessage: import('vitest').MockInstance;
+    let sendTabMessageSpy: import('vitest').MockInstance;
     let onMessageHandler: (
       message: any,
       sender: chrome.runtime.MessageSender,
       sendResponse: (response?: any) => void,
     ) => void;
-    const fakeActionHandler = jest.fn();
+    const fakeActionHandler = vi.fn();
     return (
       <Scenario
         desc="Channel Test"
         action={() => {
-          sendRuntimeMessage = jest.spyOn(chrome.runtime, 'sendMessage');
-          jest
-            .spyOn(chrome.runtime.onMessage, 'addListener')
-            .mockImplementation((handler) => {
+          sendRuntimeMessage = vi.spyOn(chrome.runtime, 'sendMessage');
+          vi.spyOn(chrome.runtime.onMessage, 'addListener').mockImplementation(
+            (handler) => {
               onMessageHandler = handler;
-            });
+            },
+          );
           const tab: chrome.tabs.Tab = { id: 123 } as any;
-          jest.spyOn(chrome.tabs, 'query').mockResolvedValue([tab]);
-          sendTabMessageSpy = jest.spyOn(chrome.tabs, 'sendMessage');
+          vi.spyOn(chrome.tabs, 'query').mockResolvedValue([tab]);
+          sendTabMessageSpy = vi.spyOn(chrome.tabs, 'sendMessage');
         }}
       >
         <When

@@ -7,7 +7,7 @@
  * 3. Set the{Intercepted Health Check Url}response status to 200
  *
   | Intercepted Health Check Url |
-  |  p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Helvetica Neue'; color: #dca10d} p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Helvetica Neue'}https://api-rcapps-xmnup.lab.nordigy.ru/restapi/v1.0/status |
+  |  p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Helvetica Neue'; color: #dca10d} p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Helvetica Neue'}https://labs_domain/restapi/v1.0/status |
 
  * Entry point(/s):
  *

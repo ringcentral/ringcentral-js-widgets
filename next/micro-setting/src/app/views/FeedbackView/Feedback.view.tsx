@@ -175,8 +175,8 @@ export class FeedbackView extends RcViewModule {
       value === 1
         ? t('starLabelOne')
         : value != null
-        ? t('starLabelMany', { count: value })
-        : t('emptyRating');
+          ? t('starLabelMany', { count: value })
+          : t('emptyRating');
 
     const tagLabelMap: Record<string, string> = {
       'Call log failure': t('tagCallLogFailure'),

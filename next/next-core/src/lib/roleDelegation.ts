@@ -49,6 +49,7 @@ export interface RoleInvocation {
 export type RoleError = {
   readonly name: string;
   readonly message: string;
+  readonly details?: Record<string, string | number | boolean | null>;
   readonly errors?: RoleError[];
   readonly results?: RoleErrorResult[];
 };
@@ -114,6 +115,7 @@ export interface RoleRegistrationResult {
 
 export interface InvokeRoleOptions {
   readonly completion?: 'all' | 'local';
+  /** Return per-owner result envelopes instead of the default role result. */
   readonly collectResults?: boolean;
   readonly firstFailure?: boolean;
 }
@@ -202,7 +204,10 @@ export const createRoleError = (error: RoleError): Error => {
       );
     }
     default:
-      return Object.assign(new Error(message), { name });
+      return Object.assign(new Error(message), {
+        name,
+        ...(error.details ? { details: error.details } : {}),
+      });
   }
 };
 
@@ -213,7 +218,10 @@ export const unwrapRoleResult = <T>(result: RoleResult<T> | undefined): T => {
 };
 
 export class RoleAggregateError extends AggregateError {
-  constructor(errors: unknown[], readonly results: RoleInvocationResult[]) {
+  constructor(
+    errors: unknown[],
+    readonly results: RoleInvocationResult[],
+  ) {
     super(errors, 'One or more role invocations failed.');
     this.name = 'RoleAggregateError';
   }

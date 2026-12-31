@@ -20,8 +20,7 @@ import type { ContactSearchPanelProps as BaseContactSearchPanelProps } from '../
 import i18n from './i18n';
 import { useContactSearchView } from './useContactSearchView';
 
-export interface DialerContactSearchPanelProps
-  extends BaseContactSearchPanelProps {
+export interface DialerContactSearchPanelProps extends BaseContactSearchPanelProps {
   open: boolean;
   inputValue: string;
   source?: 'dial' | 'transfer';

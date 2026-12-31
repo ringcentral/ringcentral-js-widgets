@@ -1,13 +1,4 @@
-/**
- * RCI-808: Single/second incoming Call_ Send to voicemail
- * https://test_it_domain/test-cases/RCI-808
- * Preconditions:
- *
- * Entry point(/s):
- * 1. Make an inbound call
- * 2. Make a call and keep in call control page, then make an inbound call
- */
-import { Webphone } from '@ringcentral-integration/micro-phone/src/app/services';
+import { spyOnWebphone } from '@ringcentral-integration/micro-phone/test/utils/spyOnWebphone';
 import type { StepFunction } from '@ringcentral-integration/test-utils';
 import {
   autorun,
@@ -21,6 +12,15 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+/**
+ * RCI-808: Single/second incoming Call_ Send to voicemail
+ * https://test_it_domain/test-cases/RCI-808
+ * Preconditions:
+ *
+ * Entry point(/s):
+ * 1. Make an inbound call
+ * 2. Make a call and keep in call control page, then make an inbound call
+ */
 
 import {
   CallItemButtonBehavior,
@@ -72,8 +72,8 @@ export class RCI808 extends Step {
             ),
             TriggerActiveCallChanged,
             ((_, { app, payload }) => {
-              const webphone = app.container.got(Webphone)!;
-              jest.spyOn(webphone, 'toVoiceMail');
+              const webphone = app.container.got('Webphone')!;
+              spyOnWebphone(app, 'toVoiceMail');
               payload.toVoiceMailCallId = webphone.sessions.find(
                 (item) => item.to === voiceMailCall,
               )?.id;
@@ -99,7 +99,7 @@ export class RCI808 extends Step {
                 User goes back to last page he/she is viewing."
           action={async ({ actionType }: any) => [
             (async (_, { app, payload }) => {
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
               expect(webphone.toVoiceMail).toHaveBeenCalled();
               expect(webphone.toVoiceMail).toHaveBeenCalledWith(
                 payload.toVoiceMailCallId,

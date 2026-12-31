@@ -58,7 +58,7 @@ export const Entry: StepFunction<EntryProps> = async ({
           ...process.env,
           APP_CONFIG: JSON.parse(JSON.stringify(appConfig)),
         };
-        const { createAppWithCoworker } = require('../../src/bootstrap');
+        const { createAppWithCoworker } = await import('../../src/bootstrap');
         createAppWithCoworker({
           modules: [],
           main: AppView,

@@ -1,11 +1,14 @@
-import importLocale from '.';
 import { transformSync } from '@babel/core';
 import fs from 'fs-extra';
 import path from 'path';
 
 import exportLocale from '../exportLocale';
 
-// Run a compiled locale module and return its default export.
+import importLocale from '.';
+
+// Run a compiled locale module and return its default export. Newer Babel
+// ends the output with `var _default = exports.default = ...`, so a plain
+// eval() of the code returns undefined.
 function evalLocale(content, filename) {
   const { code } = transformSync(content, { filename });
   const module = { exports: {} };

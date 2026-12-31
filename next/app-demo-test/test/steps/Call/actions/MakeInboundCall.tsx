@@ -1,6 +1,5 @@
 import type { CallDirection } from '@ringcentral-integration/commons/enums/callDirections';
 import type { NumberData } from '@ringcentral-integration/commons/integration-test/mock/telephonySessionBuilder';
-import { Webphone } from '@ringcentral-integration/micro-phone/src/app/services';
 import { whenStateOrTimerChange } from '@ringcentral-integration/next-core/test';
 import {
   type StepFunction,
@@ -34,7 +33,7 @@ export const MakeInboundCall: StepFunction<InitACallProps> = async (
 ) => {
   // No inbound call when webphone register failed
   if (isWebRTC) {
-    const isWebphoneRegisterFailed = !!app.container.got(Webphone)?.errorCode;
+    const isWebphoneRegisterFailed = !!app.container.got('Webphone')?.errorCode;
     if (isWebphoneRegisterFailed) {
       return;
     }
@@ -48,7 +47,7 @@ export const MakeInboundCall: StepFunction<InitACallProps> = async (
     ...props,
   });
   await whenStateOrTimerChange(() => {
-    expect(app.container.got(Webphone)?.ringingCallOnView).toBeTruthy();
+    expect(app.container.got('Webphone')?.ringingCallOnView).toBeTruthy();
   });
   await waitForRenderReady();
 };

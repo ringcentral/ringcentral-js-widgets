@@ -59,6 +59,8 @@ export const useConversationActionButtons = ({
       } else {
         setMenuAnchor(event?.currentTarget as Element);
         setKeepActions(true);
+        // prevent default to avoid the menu be close
+        event?.preventDefault();
       }
       return;
     }

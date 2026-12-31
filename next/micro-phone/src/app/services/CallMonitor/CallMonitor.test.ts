@@ -12,10 +12,10 @@ import {
   StoragePlugin,
   testBed,
 } from '@ringcentral-integration/next-core';
+import { vi } from 'vitest';
 
 import { ActiveCallControl } from '../ActiveCallControl';
 import { PreinsertCall } from '../PreinsertCall';
-import { Webphone } from '../Webphone';
 
 import { CallMonitor } from './CallMonitor';
 import { RECENT_CALL_DIRECTIONS_LIMIT } from './const';
@@ -27,7 +27,7 @@ describe('CallMonitor', () => {
       modules: [
         {
           provide: Initiator,
-          useValue: { beforeInitialize: jest.fn(), shouldActivate: false },
+          useValue: { beforeInitialize: vi.fn(), shouldActivate: false },
         },
         { provide: SharedAppOptions, useValue: {} },
         {
@@ -39,7 +39,7 @@ describe('CallMonitor', () => {
         {
           provide: StoragePlugin,
           useValue: {
-            enable: jest.fn(),
+            enable: vi.fn(),
           },
         },
         {
@@ -61,18 +61,18 @@ describe('CallMonitor', () => {
           useValue: {
             sessions: [],
             transferCallMapping: {},
-            _findWebphoneSession: jest.fn(),
-            cleanCurrentWarmTransferData: jest.fn(),
+            _findWebphoneSession: vi.fn(),
+            cleanCurrentWarmTransferData: vi.fn(),
           },
         },
         {
           provide: PreinsertCall,
           useValue: {
-            isPreinsertStatusEnd: jest.fn(() => false),
-            isPreinsertStatusIgnored: jest.fn(() => false),
+            isPreinsertStatusEnd: vi.fn(() => false),
+            isPreinsertStatusIgnored: vi.fn(() => false),
           },
         },
-        { provide: Webphone, useValue: {} },
+        { provide: 'Webphone', useValue: {} },
       ],
     }).instance;
   }
@@ -170,7 +170,7 @@ describe('CallMonitor', () => {
 
   it('emits answered when only the remote party changes, once across updates and resume', () => {
     const callMonitor = createCallMonitor();
-    const answered = jest.fn();
+    const answered = vi.fn();
     callMonitor.onCallAnswered(answered);
     const ringing = createSessionCall();
     setAllCalls(callMonitor, [ringing]);
@@ -196,7 +196,7 @@ describe('CallMonitor', () => {
 
   it('emits for an initially answered call and clears the record when it ends', () => {
     const callMonitor = createCallMonitor();
-    const answered = jest.fn();
+    const answered = vi.fn();
     callMonitor.onCallAnswered(answered);
     const connected = createSessionCall('Answered');
     setAllCalls(callMonitor, [connected]);

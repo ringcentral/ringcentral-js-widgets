@@ -14,9 +14,11 @@ import React, { forwardRef, useMemo } from 'react';
 import { SearchBarStyle } from './styles';
 import { SearchBarClasses } from './utils';
 
-export type SearchBarProps = PropsWithChildren<{
-  className?: string;
-} & RcClassesProps<'root'>>;
+export type SearchBarProps = PropsWithChildren<
+  {
+    className?: string;
+  } & RcClassesProps<'root'>
+>;
 
 const _SearchBar = forwardRef<any, SearchBarProps>(
   ({ classes: classesProp, className, children, ...rest }, ref) => {

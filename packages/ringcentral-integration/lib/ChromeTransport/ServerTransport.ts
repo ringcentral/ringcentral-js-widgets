@@ -5,8 +5,10 @@ import { CONNECT_PORT_NAME, TRANSPORT_NAME } from './constants';
 
 /* global chrome */
 
-export interface ServerTransportProps
-  extends Omit<TransportBaseProps, 'name'> {}
+export interface ServerTransportProps extends Omit<
+  TransportBaseProps,
+  'name'
+> {}
 
 export class ServerTransport extends TransportBase {
   _activeTabIds = new Set<number>();

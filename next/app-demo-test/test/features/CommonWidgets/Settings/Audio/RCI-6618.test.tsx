@@ -1,13 +1,3 @@
-/**
- * RCI-6618: Upload Ringtone source
- * https://test_it_domain/test-cases/RCI-6618
- * Preconditions:
- * RC CTI app was installed and enabled
- * User has logged in to 3rd party
- * User has logged in to RC CTI
- * Entry point(/s):
- * Go to Settings > Audio >Output > Ringtones, click the dropdown list
- */
 import { RingtoneConfiguration } from '@ringcentral-integration/micro-phone/src/app/services';
 import { whenStateChange } from '@ringcentral-integration/next-core/test';
 import {
@@ -24,6 +14,17 @@ import {
   StepFunction,
   common,
 } from '@ringcentral-integration/test-utils';
+/**
+ * RCI-6618: Upload Ringtone source
+ * https://test_it_domain/test-cases/RCI-6618
+ * Preconditions:
+ * RC CTI app was installed and enabled
+ * User has logged in to 3rd party
+ * User has logged in to RC CTI
+ * Entry point(/s):
+ * Go to Settings > Audio >Output > Ringtones, click the dropdown list
+ */
+import { vi } from 'vitest';
 
 import {
   CheckRingtoneClosedAndSelected,
@@ -35,14 +36,14 @@ import { CommonLogin } from '../../../../steps/CommonLogin';
 import { CreateMock } from '../../../../steps/Mock';
 import { NavigateTo } from '../../../../steps/Router';
 
-jest.mock(
+vi.mock(
   '@ringcentral-integration/widgets/components/RingtoneSelection/helper',
-  () => {
+  async () => {
     return {
       __esModule: true,
-      ...jest.requireActual(
+      ...(await vi.importActual(
         '@ringcentral-integration/widgets/components/RingtoneSelection/helper',
-      ),
+      )),
       isAudioFile: () => true,
     };
   },
@@ -75,7 +76,7 @@ export class UploadRingtoneSource extends Step {
               fireEvent.mouseDown(inputNode!);
               const fileInput = screen.getByTestId('uploadRingtoneInput');
               // Mock the click function of the file input element
-              fileInputClickMock = jest.spyOn(fileInput, 'click');
+              fileInputClickMock = vi.spyOn(fileInput, 'click');
             },
             <DoActionOnRingtoneItem
               value="Add"

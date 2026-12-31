@@ -20,6 +20,7 @@ export default {
   stopPlaybackButton: '停止测试',
   startTestButton: '测试扬声器',
   stopTestDescription: '正在播放音效样本…',
+  noiseReduction: '消除我的背景噪音',
 } as const;
 
 // @key: @#@"title"@#@ @source: @#@"Audio"@#@
@@ -42,3 +43,4 @@ export default {
 // @key: @#@"stopPlaybackButton"@#@ @source: @#@"Stop test"@#@
 // @key: @#@"startTestButton"@#@ @source: @#@"Test speaker"@#@
 // @key: @#@"stopTestDescription"@#@ @source: @#@"Playing sample sound..."@#@
+// @key: @#@"noiseReduction"@#@ @source: @#@"Remove my background noise"@#@

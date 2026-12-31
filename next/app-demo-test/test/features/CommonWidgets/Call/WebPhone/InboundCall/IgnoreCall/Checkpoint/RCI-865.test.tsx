@@ -1,13 +1,4 @@
-/**
- * RCI-865: Second call incoming_Ignore
- * https://test_it_domain/test-cases/RCI-865
- * Preconditions:
- *
- * Entry point(/s):
- * 1. Answer an inbound call, and make another incoming call
- * 2. Make a outbound call, and make another incoming call
- */
-import { Webphone } from '@ringcentral-integration/micro-phone/src/app/services';
+import { spyOnWebphone } from '@ringcentral-integration/micro-phone/test/utils/spyOnWebphone';
 import {
   autorun,
   common,
@@ -21,6 +12,15 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+/**
+ * RCI-865: Second call incoming_Ignore
+ * https://test_it_domain/test-cases/RCI-865
+ * Preconditions:
+ *
+ * Entry point(/s):
+ * 1. Answer an inbound call, and make another incoming call
+ * 2. Make a outbound call, and make another incoming call
+ */
 
 import {
   AnswerCall,
@@ -52,8 +52,8 @@ export class RCI865 extends Step {
           desc="Check the active call page"
           action={({ direction }: any) => [
             ((_, { app }) => {
-              const webphone = app.container.got(Webphone)!;
-              jest.spyOn(webphone, 'reject');
+              const webphone = app.container.got('Webphone')!;
+              spyOnWebphone(app, 'reject');
             }) as StepFunction,
             <MakeCall direction={direction} useUserAgentSession />,
             direction === 'Inbound' ? AnswerCall : () => {},
@@ -74,7 +74,7 @@ export class RCI865 extends Step {
           desc="User should stay on current call and the incoming call is ignored"
           action={
             (async (_, { app }) => {
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
               expect(webphone.reject).toHaveBeenCalled();
             }) as StepFunction
           }

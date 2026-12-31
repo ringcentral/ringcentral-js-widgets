@@ -304,7 +304,7 @@ export class ModalView extends RcViewModule {
     const exitTimeout =
       typeof timeout === 'number'
         ? timeout
-        : timeout?.exit ?? DEFAULT_EXIT_TIMEOUT;
+        : (timeout?.exit ?? DEFAULT_EXIT_TIMEOUT);
 
     // not using onExited, just using timeout for run that timer only inside worker
 

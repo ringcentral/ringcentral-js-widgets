@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   autorun,
   title,
@@ -9,6 +8,8 @@ import {
   Step,
 } from '@ringcentral-integration/test-utils';
 import { act, createElement } from 'react';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { vi } from 'vitest';
 
 import {
   injectable,
@@ -64,11 +65,11 @@ afterEach(async () => {
   clientContainer.remove();
 });
 
-let onClientFn: jest.Mock<any, any>;
-let subscribeOnClientFn: jest.Mock<any, any>;
+let onClientFn: import('vitest').Mock<(...args: any) => any>;
+let subscribeOnClientFn: import('vitest').Mock<(...args: any) => any>;
 
-let onServerFn: jest.Mock<any, any>;
-let subscribeOnServerFn: jest.Mock<any, any>;
+let onServerFn: import('vitest').Mock<(...args: any) => any>;
+let subscribeOnServerFn: import('vitest').Mock<(...args: any) => any>;
 
 @injectable({
   name: 'Counter',
@@ -87,7 +88,10 @@ class Counter extends RcModule {
   name: 'CounterView',
 })
 class CounterView extends RcViewModule {
-  constructor(public portManager: PortManager, public counter: Counter) {
+  constructor(
+    public portManager: PortManager,
+    public counter: Counter,
+  ) {
     super();
     this.portManager.onClient(() => {
       onClientFn?.();
@@ -154,10 +158,10 @@ class AppView extends RcViewModule {
 @title('base server/client port mode with router')
 class BaseMultipleClient extends Step {
   run() {
-    onClientFn = jest.fn();
-    subscribeOnClientFn = jest.fn();
-    onServerFn = jest.fn();
-    subscribeOnServerFn = jest.fn();
+    onClientFn = vi.fn();
+    subscribeOnClientFn = vi.fn();
+    onServerFn = vi.fn();
+    subscribeOnServerFn = vi.fn();
 
     const transports = mockPairTransports();
     return (

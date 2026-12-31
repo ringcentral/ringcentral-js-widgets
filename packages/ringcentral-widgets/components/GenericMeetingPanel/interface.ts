@@ -136,7 +136,8 @@ export interface MeetingPanelProps extends CommonProps {
 }
 
 export interface GenericMeetingPanelProps
-  extends Omit<VideoPanelProps, 'meeting' | 'personalMeeting'>,
+  extends
+    Omit<VideoPanelProps, 'meeting' | 'personalMeeting'>,
     Omit<MeetingPanelProps, 'meeting' | 'personalMeeting'> {
   isRCM: boolean;
   isRCV: boolean;

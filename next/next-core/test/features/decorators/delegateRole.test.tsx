@@ -2,6 +2,7 @@ import {
   removeClientIdToServerName,
   syncClientIdToServerName,
 } from 'reactant-share';
+import { vi } from 'vitest';
 
 import {
   createSharedApp,
@@ -63,9 +64,33 @@ class RoleCounter extends RcModule {
     return this.calls;
   }
 
+  @delegateRole(testOwnerRole)
+  async createOffer() {
+    return 'v=0\r\na=delegated-sdp';
+  }
+
   @delegateRole('test.owner')
   async failInvocation() {
     throw new Error('expected role failure');
+  }
+
+  @delegateRole(testOwnerRole)
+  async failWithDetails() {
+    const circular: Record<string, unknown> = {};
+    circular.self = circular;
+    throw Object.assign(new Error('expected detailed role failure'), {
+      name: 'WebphoneCommandError',
+      code: 'unknown',
+      operation: 'parkToLocation',
+      callId: 'call-1',
+      request: circular,
+      sequence: BigInt(1),
+      details: {
+        code: 'unknown',
+        operation: 'parkToLocation',
+        callId: 'call-1',
+      },
+    });
   }
 
   @delegateRole(testOwnerRole)
@@ -129,7 +154,7 @@ describe('delegateRole', () => {
         type: 'Base',
       },
     });
-    const onAcquire = jest.fn();
+    const onAcquire = vi.fn();
 
     try {
       await app.instance.portManager.registerRole(testOwnerRole, {
@@ -167,9 +192,10 @@ describe('delegateRole', () => {
         transports: { client: transports[1] },
       },
     });
-    jest
-      .spyOn(server.instance.portManager, '_registerRole')
-      .mockRejectedValueOnce(new Error('temporary coordinator failure'));
+    vi.spyOn(
+      server.instance.portManager,
+      '_registerRole',
+    ).mockRejectedValueOnce(new Error('temporary coordinator failure'));
 
     try {
       await expect(
@@ -206,14 +232,12 @@ describe('delegateRole', () => {
         transports: { client: transports[1] },
       },
     });
-    const onAcquire = jest.fn();
+    const onAcquire = vi.fn();
     const originalEmit = transports[1].emit.bind(transports[1]);
-    jest
-      .spyOn(transports[1], 'emit')
-      .mockImplementationOnce(async (...args) => {
-        await originalEmit(...args);
-        throw new Error('registration acknowledgment lost');
-      });
+    vi.spyOn(transports[1], 'emit').mockImplementationOnce(async (...args) => {
+      await originalEmit(...args);
+      throw new Error('registration acknowledgment lost');
+    });
 
     try {
       await expect(
@@ -224,6 +248,159 @@ describe('delegateRole', () => {
       ).resolves.toMatchObject({ role: testOwnerRole.role });
       await client.instance.portManager.claimRole(testOwnerRole.role);
       expect(onAcquire).toHaveBeenCalledTimes(1);
+    } finally {
+      client.destroy();
+      server.destroy();
+    }
+  });
+
+  it('re-registers a locally declared role after client identity changes', async () => {
+    const transports = mockPairTransports();
+    const server = await createSharedApp({
+      main: RoleAppView,
+      modules: [RoleCounter],
+      share: {
+        name: 'delegate-role-client-rebind',
+        type: 'Base',
+        port: 'server',
+        transports: { server: transports[0] },
+      },
+    });
+    const client = await createSharedApp({
+      main: RoleAppView,
+      modules: [RoleCounter],
+      share: {
+        name: 'delegate-role-client-rebind',
+        type: 'Base',
+        port: 'client',
+        transports: { client: transports[1] },
+      },
+    });
+    const reboundClientId = 'rebound-client';
+
+    try {
+      await client.instance.portManager.registerRole(testOwnerRole);
+      client.instance.portManager.portDetector.clientId = reboundClientId;
+
+      await expect(
+        client.instance.portManager.claimRole(testOwnerRole.role),
+      ).resolves.toMatchObject({
+        owners: [{ clientId: reboundClientId }],
+      });
+    } finally {
+      client.destroy();
+      server.destroy();
+    }
+  });
+
+  it('claims without auto-electing another candidate during registration refresh', async () => {
+    const transports = mockPairTransports();
+    const server = await createSharedApp({
+      main: RoleAppView,
+      modules: [RoleCounter],
+      share: {
+        name: 'delegate-role-atomic-claim',
+        type: 'Base',
+        port: 'server',
+        transports: { server: transports[0] },
+      },
+    });
+    const client = await createSharedApp({
+      main: RoleAppView,
+      modules: [RoleCounter],
+      share: {
+        name: 'delegate-role-atomic-claim',
+        type: 'Base',
+        port: 'client',
+        transports: { client: transports[1] },
+      },
+    });
+    const role = autoRole('test.owner');
+    const onAcquire = vi.fn();
+    let rejectRelease = false;
+    const onRelease = vi.fn(() => {
+      if (rejectRelease) throw new RoleReleaseRejectedError(role.role);
+    });
+
+    try {
+      await server.instance.portManager.registerRole(role, {
+        onAcquire,
+        onRelease,
+      });
+      await server.instance.portManager.releaseRole(role.role);
+      rejectRelease = true;
+
+      await expect(
+        client.instance.portManager.claimRole(role),
+      ).resolves.toEqual(
+        expect.objectContaining({
+          owners: [{ clientId: client.instance.portManager.clientId }],
+        }),
+      );
+      expect(onAcquire).toHaveBeenCalledTimes(1);
+      expect(onRelease).toHaveBeenCalledTimes(1);
+    } finally {
+      client.destroy();
+      server.destroy();
+    }
+  });
+
+  it('retries an atomic claim when the client identity changes', async () => {
+    const transports = mockPairTransports();
+    const server = await createSharedApp({
+      main: RoleAppView,
+      modules: [RoleCounter],
+      share: {
+        name: 'delegate-role-claim-identity-fence',
+        type: 'Base',
+        port: 'server',
+        transports: { server: transports[0] },
+      },
+    });
+    const client = await createSharedApp({
+      main: RoleAppView,
+      modules: [RoleCounter],
+      share: {
+        name: 'delegate-role-claim-identity-fence',
+        type: 'Base',
+        port: 'client',
+        transports: { client: transports[1] },
+      },
+    });
+    const coordinator = server.instance.portManager;
+    const originalRegisterAndClaim =
+      coordinator._registerAndClaimRole.bind(coordinator);
+    let notifyFirstRequest!: () => void;
+    const firstRequest = new Promise<void>((resolve) => {
+      notifyFirstRequest = resolve;
+    });
+    let resolveFirstRequest!: () => void;
+    const firstResult = new Promise<void>((resolve) => {
+      resolveFirstRequest = resolve;
+    });
+    const registerAndClaim = vi
+      .spyOn(coordinator, '_registerAndClaimRole')
+      .mockImplementationOnce(async (definition) => {
+        notifyFirstRequest();
+        await firstResult;
+        return { role: definition.role, revision: 0, owners: [] };
+      })
+      .mockImplementation(originalRegisterAndClaim);
+    const initialClientId = client.instance.portManager.clientId!;
+    const reboundClientId = 'rebound-client';
+
+    try {
+      const claim = client.instance.portManager.claimRole(testOwnerRole);
+      await firstRequest;
+      client.instance.portManager.portDetector.clientId = reboundClientId;
+      resolveFirstRequest();
+
+      await expect(claim).resolves.toMatchObject({
+        owners: [{ clientId: reboundClientId }],
+      });
+      expect(
+        registerAndClaim.mock.calls.map(([, clientId]) => clientId),
+      ).toEqual([initialClientId, reboundClientId]);
     } finally {
       client.destroy();
       server.destroy();
@@ -417,6 +594,33 @@ describe('delegateRole', () => {
     }
   });
 
+  it('rejects stale client owners before delegation', async () => {
+    const app = await createSharedApp({
+      main: RoleAppView,
+      modules: [RoleCounter],
+      share: {
+        name: 'delegate-role-stale-owner',
+        type: 'Base',
+      },
+    });
+    await app.instance.portManager.systemRolesReady;
+
+    try {
+      await app.instance.portManager.registerRole(testOwnerRole);
+      await app.instance.portManager.claimRole(testOwnerRole.role);
+      vi.spyOn(
+        app.instance.portManager,
+        '_resolveRoleOwners',
+      ).mockResolvedValue(['closed-client']);
+
+      await expect(
+        app.instance.roleCounter.increment(1),
+      ).rejects.toBeInstanceOf(RoleUnavailableError);
+    } finally {
+      app.destroy();
+    }
+  });
+
   it('emits standalone Base role transitions without mutating prior values', async () => {
     const app = await createSharedApp({
       main: RoleAppView,
@@ -494,14 +698,31 @@ describe('delegateRole', () => {
 
     try {
       await mockLock(client);
-      const registration =
-        await client.instance.portManager.registerRole(
-          autoRole('test.owner'),
-        );
+      const registration = await client.instance.portManager.registerRole(
+        autoRole('test.owner'),
+      );
 
+      await expect(server.instance.roleCounter.increment(2)).resolves.toBe(2);
+      await expect(server.instance.roleCounter.createOffer()).resolves.toBe(
+        'v=0\r\na=delegated-sdp',
+      );
       await expect(
-        server.instance.roleCounter.increment(2),
-      ).resolves.toBeUndefined();
+        invokeRole(server.instance.roleCounter, 'createOffer', [], {
+          role: 'test.owner',
+          collectResults: true,
+        }),
+      ).resolves.toEqual([
+        expect.objectContaining({
+          status: 'fulfilled',
+          value: 'v=0\r\na=delegated-sdp',
+        }),
+      ]);
+      await expect(
+        invokeRole(server.instance.roleCounter, 'createOffer', [], {
+          role: 'test.owner',
+          firstFailure: true,
+        }),
+      ).resolves.toBe('v=0\r\na=delegated-sdp');
       expect(client.instance.roleCounter.calls).toBe(2);
       await server.instance.roleCounter.invokeElectedClient();
       expect(client.instance.roleCounter.systemCalls).toBe(1);
@@ -576,6 +797,10 @@ describe('delegateRole', () => {
       expect(client.instance.roleCounter.calls).toBe(1);
 
       await expect(
+        server.instance.roleCounter.increment(0),
+      ).resolves.toBeUndefined();
+
+      await expect(
         invokeRole(server.instance.roleCounter, 'increment', [1], {
           role: 'test.owner',
           collectResults: true,
@@ -616,6 +841,33 @@ describe('delegateRole', () => {
           expect.objectContaining({ status: 'rejected' }),
         ],
       });
+      const detailedFailure = await client.instance.roleCounter
+        .failWithDetails()
+        .catch((error) => error);
+      expect(detailedFailure.errors).toHaveLength(2);
+      expect(detailedFailure.errors).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            name: 'WebphoneCommandError',
+            details: {
+              code: 'unknown',
+              operation: 'parkToLocation',
+              callId: 'call-1',
+            },
+          }),
+        ]),
+      );
+      expect(
+        detailedFailure.errors?.every(
+          (error) =>
+            (error as Error & { details?: unknown }).details !== undefined,
+        ),
+      ).toBe(true);
+      expect(
+        detailedFailure.errors?.some(
+          (error) => (error as Error & { code?: unknown }).code !== undefined,
+        ),
+      ).toBe(false);
     } finally {
       client.destroy();
       server.destroy();
@@ -677,7 +929,9 @@ describe('delegateRole', () => {
       await peerFinished;
       expect(server.instance.roleCounter.calls).toBe(1);
 
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
       try {
         let notifyPeerAttempted!: () => void;
         const peerAttempted = new Promise<void>((resolve) => {
@@ -748,13 +1002,11 @@ describe('delegateRole', () => {
       await server.instance.portManager.claimRole('test.owner');
       await client.instance.portManager.registerRole(multiRole('test.owner'));
       const coordinator = server.instance.portManager as unknown as {
-        _syncRoleRevisions: jest.Mock;
+        _syncRoleRevisions: import('vitest').Mock;
       };
-      jest
-        .spyOn(coordinator, '_syncRoleRevisions')
-        .mockResolvedValue([
-          { clientId: '__SERVER__', error: new Error('revision sync failed') },
-        ]);
+      vi.spyOn(coordinator, '_syncRoleRevisions').mockResolvedValue([
+        { clientId: '__SERVER__', error: new Error('revision sync failed') },
+      ]);
 
       await expect(
         client.instance.portManager.claimRole('test.owner'),
@@ -808,13 +1060,11 @@ describe('delegateRole', () => {
       await client.instance.portManager.registerRole(multiRole('test.owner'));
       const clientId = client.instance.portManager.clientId!;
       const coordinator = server.instance.portManager as unknown as {
-        _syncRoleRevisions: jest.Mock;
+        _syncRoleRevisions: import('vitest').Mock;
       };
-      jest
-        .spyOn(coordinator, '_syncRoleRevisions')
-        .mockResolvedValue([
-          { clientId, error: new Error('claimant revision sync failed') },
-        ]);
+      vi.spyOn(coordinator, '_syncRoleRevisions').mockResolvedValue([
+        { clientId, error: new Error('claimant revision sync failed') },
+      ]);
 
       await expect(
         client.instance.portManager.claimRole('test.owner'),
@@ -865,9 +1115,9 @@ describe('delegateRole', () => {
       await client.instance.portManager.claimRole('test.owner');
       const clientId = client.instance.portManager.clientId!;
       const coordinator = server.instance.portManager as unknown as {
-        _syncRoleRevisions: jest.Mock;
+        _syncRoleRevisions: import('vitest').Mock;
       };
-      const syncSpy = jest
+      const syncSpy = vi
         .spyOn(coordinator, '_syncRoleRevisions')
         .mockResolvedValue([
           { clientId, error: new Error('survivor revision sync failed') },
@@ -928,9 +1178,9 @@ describe('delegateRole', () => {
       await client.instance.portManager.registerRole(multiRole('test.owner'));
       await client.instance.portManager.claimRole('test.owner');
       const coordinator = server.instance.portManager as unknown as {
-        _syncRoleRevisions: jest.Mock;
+        _syncRoleRevisions: import('vitest').Mock;
       };
-      jest.spyOn(coordinator, '_syncRoleRevisions').mockResolvedValue([
+      vi.spyOn(coordinator, '_syncRoleRevisions').mockResolvedValue([
         {
           clientId: '__SERVER__',
           error: new Error('survivor revision sync failed'),
@@ -1021,9 +1271,7 @@ describe('delegateRole', () => {
       await expect(
         client.instance.portManager.claimRole('test.owner'),
       ).rejects.toBeInstanceOf(RoleReleaseRejectedError);
-      await expect(
-        server.instance.roleCounter.increment(1),
-      ).resolves.toBeUndefined();
+      await expect(server.instance.roleCounter.increment(1)).resolves.toBe(1);
       expect(server.instance.roleCounter.calls).toBe(1);
     } finally {
       client.destroy();
@@ -1130,7 +1378,7 @@ describe('delegateRole', () => {
         server.instance.portManager.registerRole(systemRoles.server),
       ).rejects.toThrow("Role 'server' is reserved.");
       await server.instance.portManager.registerRole(multiRole('test.owner'));
-      const consoleError = jest
+      const consoleError = vi
         .spyOn(console, 'error')
         .mockImplementation(() => undefined);
       await expect(
@@ -1444,7 +1692,7 @@ describe('delegateRole', () => {
   });
 
   it('rejects an incomplete role invocation at the coordinator deadline', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const transports = mockPairTransports();
     const app = await createSharedApp({
       main: RoleAppView,
@@ -1462,11 +1710,11 @@ describe('delegateRole', () => {
       await app.instance.portManager.claimRole('test.owner');
       const invocation = app.instance.roleCounter.neverCompletes();
       const failure = invocation.catch((error) => error);
-      await jest.advanceTimersByTimeAsync(65_000);
+      await vi.advanceTimersByTimeAsync(65_000);
       expect(await failure).toBeInstanceOf(RoleInvocationTimeoutError);
     } finally {
       app.destroy();
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
 

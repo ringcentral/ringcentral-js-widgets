@@ -1,5 +1,6 @@
 // TODO: should use juno animation to do that
 import { useSleep } from '@ringcentral/juno';
+
 import 'animate.css/animate.min.css';
 import clsx from 'clsx';
 import type { FunctionComponent } from 'react';

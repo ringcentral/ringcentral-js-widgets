@@ -9,7 +9,6 @@ import { FakeSession as FakeSipSession } from '@ringcentral-integration/mock';
 import {
   ActiveCallControl,
   CONFERENCE_ORIGIN_TYPE,
-  Webphone,
 } from '@ringcentral-integration/micro-phone/src/app/services';
 import type { StepFunction } from '@ringcentral-integration/test-utils';
 
@@ -39,7 +38,7 @@ export const MockConferenceVoiceCall: StepFunction<
   if (!activeCallControl) {
     throw new Error('ActiveCallControl is mandatory');
   }
-  const webphone = app.container.got(Webphone);
+  const webphone = app.container.got('Webphone');
   if (!webphone) {
     throw new Error('Webphone is mandatory');
   }
@@ -47,13 +46,13 @@ export const MockConferenceVoiceCall: StepFunction<
   const originalInitConferenceVoiceCall =
     activeCallControl._initConferenceVoiceCall;
 
-  jest
-    .spyOn(activeCallControl, '_waitForWebphoneSessionAccepted')
-    .mockImplementation(async () => Promise.resolve());
+  vi.spyOn(
+    activeCallControl,
+    '_waitForWebphoneSessionAccepted',
+  ).mockImplementation(async () => Promise.resolve());
 
-  jest
-    .spyOn(activeCallControl, '_initConferenceVoiceCall')
-    .mockImplementation(async (voiceCallToken) => {
+  vi.spyOn(activeCallControl, '_initConferenceVoiceCall').mockImplementation(
+    async (voiceCallToken) => {
       const webphoneSession = await originalInitConferenceVoiceCall.call(
         activeCallControl,
         voiceCallToken,
@@ -111,5 +110,6 @@ export const MockConferenceVoiceCall: StepFunction<
       newSipSession.trigger('accepted', {});
 
       return webphoneSession;
-    });
+    },
+  );
 };

@@ -59,7 +59,10 @@ export interface Store<T = Record<string, any>> {
 
 export type Subscribe = (module: any, listener: () => void) => Unsubscribe;
 
-export type Watch = <P extends boolean, T extends P extends true ? any[] : any>(
+export type Watch = <
+  P extends boolean,
+  T extends (P extends true ? any[] : any),
+>(
   /**
    *
    */

@@ -7,6 +7,8 @@ export interface FeatureConfiguration {
   CallLog?: boolean;
   ConferenceCall?: boolean;
   Conferencing?: boolean;
+  /** Enables the Company SMS template library and its promotion. */
+  CompanySmsTemplates?: boolean;
   ConsentManagement?: boolean;
   Fax?: boolean;
   Glip?: boolean;
@@ -44,5 +46,4 @@ export interface FeatureConfiguration {
    * TODO: should remove after all projects migrate to spring-ui
    */
   EDP?: boolean;
-  SmartNote?: boolean;
 }

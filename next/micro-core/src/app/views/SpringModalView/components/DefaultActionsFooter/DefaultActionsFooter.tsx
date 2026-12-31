@@ -1,7 +1,10 @@
 import { Button, DialogActions } from '@ringcentral/spring-ui';
-import React, { FunctionComponent } from 'react';
+import React, { type ComponentProps, FunctionComponent } from 'react';
 
 import { useModalItemView } from '../../../ModalView/ModalItemView/contexts';
+
+type SpringButtonProps = ComponentProps<typeof Button>;
+type SpringDialogActionsProps = ComponentProps<typeof DialogActions>;
 
 export const DefaultActionsFooter: FunctionComponent<{}> = () => {
   const {
@@ -20,34 +23,29 @@ export const DefaultActionsFooter: FunctionComponent<{}> = () => {
 
   const isXsmall = childrenSize === 'small';
 
-  // TODO: fix those types issue
   return (
-    // @ts-ignore
-    <DialogActions {...ActionsProps}>
+    <DialogActions {...(ActionsProps as SpringDialogActionsProps)}>
       {cancelButtonText && (
-        // @ts-ignore
         <Button
           data-sign="DialogCancelButton"
           fullWidth={isXsmall}
+          disabled={loading}
+          {...(cancelButtonProps as SpringButtonProps)}
           color="secondary"
           variant="outlined"
-          // @ts-ignore
           onClick={(e) => onCancel?.(e, 'cancelClick')}
-          disabled={loading}
-          {...cancelButtonProps}
         >
           {cancelButtonText}
         </Button>
       )}
       {confirmButtonText && (
-        // @ts-ignore
         <Button
           data-sign="DialogConfirmButton"
           fullWidth={isXsmall}
-          onClick={onConfirm}
           disabled={loading}
           loading={loading}
-          {...confirmButtonProps}
+          {...(confirmButtonProps as SpringButtonProps)}
+          onClick={onConfirm}
         >
           {confirmButtonText}
         </Button>

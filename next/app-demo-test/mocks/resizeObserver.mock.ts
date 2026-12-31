@@ -1,17 +1,18 @@
-jest.mock('lodash/debounce', () => ({
+import { vi } from 'vitest';
+vi.mock('lodash/debounce', () => ({
   __esModule: true,
-  default: jest.fn((fn) => {
-    fn.cancel = jest.fn();
+  default: vi.fn((fn) => {
+    fn.cancel = vi.fn();
     return fn;
   }),
 }));
 
-jest.mock('lodash/throttle', () => ({
+vi.mock('lodash/throttle', () => ({
   __esModule: true,
-  default: jest.fn,
+  default: vi.fn,
 }));
 
-jest.mock('resize-observer-polyfill', () => ({
+vi.mock('resize-observer-polyfill', () => ({
   __esModule: true,
   default: (cb: any) => {
     return {
@@ -25,7 +26,7 @@ jest.mock('resize-observer-polyfill', () => ({
           },
         ]);
       },
-      disconnect: jest.fn,
+      disconnect: vi.fn(),
     };
   },
 }));

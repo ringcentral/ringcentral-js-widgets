@@ -1,5 +1,5 @@
 {
-  "$schema": "../../libs/next-builder/src/projectConfigSchema.json",
+  "$schema": "../../next/next-builder/src/projectConfigSchema.json",
   "distPath": "dist",
   "buildPath": "build",
   "themePath": "src",

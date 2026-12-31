@@ -48,9 +48,8 @@ export default {
   text: 'Text',
   consentManagement: 'Consent management',
   log: 'Log',
+  ai: 'AI',
   general: 'General',
-  showMatches: 'Show matches for inbound calls',
-  popUpAppForInboundCall: 'Pop up the app for inbound calls',
   theme: 'Theme',
   syncSettings: 'Sync latest admin settings',
 } as const;
@@ -102,8 +101,7 @@ export default {
 // @key: @#@"text"@#@ @source: @#@"Text"@#@
 // @key: @#@"consentManagement"@#@ @source: @#@"Consent management"@#@
 // @key: @#@"log"@#@ @source: @#@"Log"@#@
+// @key: @#@"ai"@#@ @source: @#@"AI"@#@
 // @key: @#@"general"@#@ @source: @#@"General"@#@
-// @key: @#@"showMatches"@#@ @source: @#@"Show matches for inbound calls"@#@
-// @key: @#@"popUpAppForInboundCall"@#@ @source: @#@"Pop up the app for inbound calls"@#@
 // @key: @#@"theme"@#@ @source: @#@"Theme"@#@
 // @key: @#@"syncSettings"@#@ @source: @#@"Sync latest admin settings"@#@

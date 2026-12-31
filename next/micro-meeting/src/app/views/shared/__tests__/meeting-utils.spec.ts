@@ -1,3 +1,5 @@
+import { vi } from 'vitest';
+
 import {
   WAITING_ROOM_MODE,
   WHO_CAN_JOIN_OPTIONS,
@@ -33,12 +35,10 @@ describe('Meeting Utilities', () => {
       personalMeetingSettings: {
         meetingPassword: 'personal-password',
       },
-      updateMeetingSettings: jest.fn(),
-      updatePersonalMeetingSettings: jest.fn(),
-      updateHasSettingsChanged: jest.fn(),
-      generateRcvMeetingPassword: jest
-        .fn()
-        .mockReturnValue('generated-password'),
+      updateMeetingSettings: vi.fn(),
+      updatePersonalMeetingSettings: vi.fn(),
+      updateHasSettingsChanged: vi.fn(),
+      generateRcvMeetingPassword: vi.fn().mockReturnValue('generated-password'),
     };
 
     mockBrand = {

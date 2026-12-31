@@ -1,8 +1,12 @@
+import fetchMock from 'fetch-mock-jest';
+import { vi } from 'vitest';
+
 import type { ProblemReportResource } from './CPRClient.interface';
 import { createCPRRequest, CreateCPRRequestParams } from './createCPRRequest';
-import fetchMock = require('fetch-mock-jest');
 
-const mockFetch = fetchMock;
+const mockFetch = fetchMock as unknown as typeof fetchMock & {
+  mock: { calls: unknown[] };
+};
 const cprApiMatcher = /\/cpr-api\/v1\/problem-reports$/;
 
 const mockCprApiResponse = (response: unknown) => {
@@ -24,7 +28,7 @@ describe('createCPRRequest', () => {
   });
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockFetch.mockClear();
     mockFetch.mockReset();
   });
@@ -93,6 +97,9 @@ describe('createCPRRequest', () => {
 
       // Check that problem report request is appended
       expect(formData.has('problemReportRequest')).toBe(true);
+      const problemReportBlob = formData.get('problemReportRequest') as Blob;
+      expect(problemReportBlob).toBeInstanceOf(Blob);
+      expect(problemReportBlob.type).toBe('application/json');
     });
 
     it('should return the response from the API', async () => {
@@ -106,11 +113,9 @@ describe('createCPRRequest', () => {
       expect(result).toEqual(expectedResponse);
     });
 
-    it('should set correct client app type', async () => {
+    it('should send the request successfully', async () => {
       await createCPRRequest(mockUri, mockParams);
 
-      // The function should set clientAppType to 'RCIntegrationAppWeb'
-      // This is verified through the FormData structure
       expect(mockFetch).toHaveBeenCalledTimes(1);
     });
   });
@@ -118,11 +123,7 @@ describe('createCPRRequest', () => {
   describe('error handling', () => {
     it('should propagate fetch errors', async () => {
       const error = new Error('Network error');
-      mockFetch.mock(
-        cprApiMatcher,
-        { throws: error },
-        { method: 'POST' },
-      );
+      mockFetch.mock(cprApiMatcher, { throws: error }, { method: 'POST' });
 
       await expect(createCPRRequest(mockUri, mockParams)).rejects.toThrow(
         'Network error',
@@ -202,6 +203,7 @@ describe('createCPRRequest', () => {
   describe('API endpoint construction', () => {
     it('should use the provided URI correctly', async () => {
       const customUri = 'https://custom-api.example.com';
+
       mockCprApiResponse({ id: 'test-id' });
 
       await createCPRRequest(customUri, mockParams);

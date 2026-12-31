@@ -1,3 +1,17 @@
+import {
+  p2,
+  it,
+  autorun,
+  examples,
+  Scenario,
+  Step,
+  Then,
+  title,
+  When,
+  common,
+  StepFunction,
+  screen,
+} from '@ringcentral-integration/test-utils';
 /**
  * RCI-6704: Hide Select devices and Test volume components when on safari
  * https://test_it_domain/test-cases/RCI-6704
@@ -13,36 +27,23 @@
 	| 2 |The browser is not Safari |Show |
 
  */
-import {
-  p2,
-  it,
-  autorun,
-  examples,
-  Scenario,
-  Step,
-  Then,
-  title,
-  When,
-  common,
-  StepFunction,
-  screen,
-} from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { CommonLogin } from '../../../../steps/CommonLogin';
 import { CreateMock } from '../../../../steps/Mock';
 import { NavigateTo } from '../../../../steps/Router';
 
-jest.mock('@ringcentral-integration/utils', () => ({
-  ...jest.requireActual('@ringcentral-integration/utils'),
+vi.mock('@ringcentral-integration/utils', async () => ({
+  ...(await vi.importActual('@ringcentral-integration/utils')),
   isSafari: () => !!global.isSafari,
 }));
 
-jest.mock(
+vi.mock(
   '@ringcentral-integration/commons/modules/Webphone/webphoneHelper',
-  () => ({
-    ...jest.requireActual(
+  async () => ({
+    ...(await vi.importActual(
       '@ringcentral-integration/commons/modules/Webphone/webphoneHelper',
-    ),
+    )),
     isFirefox: () => !!global.isFirefox,
   }),
 );

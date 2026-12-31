@@ -224,8 +224,11 @@ export class ErrorLogger extends RcModule {
     return eventId;
   }
 
-  logError(error: unknown) {
-    const eventId = Sentry.captureException(error);
+  logError(
+    error: unknown,
+    context?: Parameters<typeof Sentry.captureException>[1],
+  ) {
+    const eventId = Sentry.captureException(error, context);
     return eventId;
   }
 

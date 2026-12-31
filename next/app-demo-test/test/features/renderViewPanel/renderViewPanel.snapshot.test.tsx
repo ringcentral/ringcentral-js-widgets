@@ -2,6 +2,7 @@ import { Locale } from '@ringcentral-integration/micro-core/src/app/services';
 import { screen } from '@ringcentral-integration/test-utils';
 import { getTranslateFn } from '@ringcentral-integration/utils';
 import React from 'react';
+import { vi } from 'vitest';
 
 import { renderViewPanel } from '../../steps/renderView';
 
@@ -127,7 +128,7 @@ describe('renderViewPanel method', () => {
     ).toBe('Hello world John Show message2');
 
     let argResult: any[] = [];
-    const fn = jest.spyOn(console, 'warn').mockImplementation((...args) => {
+    const fn = vi.spyOn(console, 'warn').mockImplementation((...args) => {
       argResult = args;
     });
     // check i18n i18n3

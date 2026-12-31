@@ -17,7 +17,9 @@
     "build": "yarn gulp build",
     "gulp": "gulp --require @ringcentral-integration/babel-settings/lib/register.js",
     "release": "yarn gulp release",
-    "test": "yarn run-test"
+    "test": "yarn run-test",
+    "ut": "yarn test --test-scope=ut",
+    "it": "yarn test --test-scope=it"
   },
   "dependencies": {
     "@ringcentral-integration/next-core": "*",

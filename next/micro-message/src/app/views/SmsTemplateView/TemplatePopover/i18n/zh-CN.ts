@@ -3,6 +3,20 @@ export default {
   useTemplate: '使用模板',
   addTemplate: '新建模板',
   title: '短信模板',
+  personal: '个人',
+  company: '公司',
+  noCompanyTemplatesYet: '暂无公司短信模板。',
+  companyTemplatesHint: '请联系管理员获取公司短信模板。',
+  promotionTitleBefore: '您的',
+  promotionTitleFeature: '短信公司模板',
+  promotionTitleAfter: '抢先体验已结束。',
+  promotionAdminDescriptionBefore: '如需继续使用此功能，请升级您的帐户，添加',
+  promotionAdminDescriptionFeature: '商务短信加强版',
+  promotionAdminDescriptionAfter:
+    '，即可使用模板、公司共享收件箱、分析等功能。',
+  promotionUserDescription:
+    '如果您想继续使用此功能，请让贵公司的管理员购买许可。',
+  learnMore: '了解更多',
   fieldTitle: '模板名称',
   fieldTitlePlaceholder: '输入模板名称',
   fieldContent: '模板内容',
@@ -26,6 +40,18 @@ export default {
 // @key: @#@"useTemplate"@#@ @source: @#@"Use template"@#@
 // @key: @#@"addTemplate"@#@ @source: @#@"New template"@#@
 // @key: @#@"title"@#@ @source: @#@"Text message templates"@#@
+// @key: @#@"personal"@#@ @source: @#@"Personal"@#@
+// @key: @#@"company"@#@ @source: @#@"Company"@#@
+// @key: @#@"noCompanyTemplatesYet"@#@ @source: @#@"No company text message templates yet."@#@
+// @key: @#@"companyTemplatesHint"@#@ @source: @#@"Please contact your administrator for company text template."@#@
+// @key: @#@"promotionTitleBefore"@#@ @source: @#@"Your "@#@
+// @key: @#@"promotionTitleFeature"@#@ @source: @#@"SMS Company Templates"@#@
+// @key: @#@"promotionTitleAfter"@#@ @source: @#@" early access has ended."@#@
+// @key: @#@"promotionAdminDescriptionBefore"@#@ @source: @#@"To keep using this feature, upgrade your account with the "@#@
+// @key: @#@"promotionAdminDescriptionFeature"@#@ @source: @#@"Business SMS Booster"@#@
+// @key: @#@"promotionAdminDescriptionAfter"@#@ @source: @#@" for access to templates, a company shared inbox, analytics, and more."@#@
+// @key: @#@"promotionUserDescription"@#@ @source: @#@"If you’d like to keep using this feature, ask your company admin to buy a license."@#@
+// @key: @#@"learnMore"@#@ @source: @#@"Learn more"@#@
 // @key: @#@"fieldTitle"@#@ @source: @#@"Template name"@#@
 // @key: @#@"fieldTitlePlaceholder"@#@ @source: @#@"Enter template name"@#@
 // @key: @#@"fieldContent"@#@ @source: @#@"Template content"@#@

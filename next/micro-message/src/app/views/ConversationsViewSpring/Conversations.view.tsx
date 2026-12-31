@@ -78,6 +78,7 @@ import { SmsConsentDialogView } from '../SmsConsentDialogView';
 
 import type {
   ConversationsPanelSpringProps,
+  ConversationItemInfoOptions,
   ConversationsViewSpringOptions,
   ConversationsViewSpringProps,
 } from './Conversations.view.interface';
@@ -280,9 +281,7 @@ export class ConversationsViewSpring extends RcViewModule {
 
   useConversationItemInfo = (
     conversation: FilteredConversation,
-    {
-      pageType = 'list',
-    }: { pageType?: 'list' | 'text' | 'voicemail' | 'fax' } = {},
+    { pageType = 'list' }: ConversationItemInfoOptions = {},
   ): {
     info: ReturnType<typeof useContactRenderInfoFromConversation>;
     actions: HistoryAction[];
@@ -758,6 +757,7 @@ export class ConversationsViewSpring extends RcViewModule {
       readStatusFilter,
       showNewButton:
         // do not block new text entry for current stage
+        // eslint-disable-next-line no-nested-ternary
         typeFilter === 'Text'
           ? true
           : typeFilter === 'Fax'

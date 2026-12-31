@@ -10,6 +10,7 @@ import {
   type RepeatTrackingItems,
 } from '@ringcentral-integration/utils';
 import { useEffect } from 'react';
+import { EMPTY, Observable, of, switchMap } from 'rxjs';
 
 interface ViewableManagerOptions<T extends Record<any, any>> {
   /**
@@ -25,6 +26,8 @@ interface ViewableManagerOptions<T extends Record<any, any>> {
   onViewable?: Parameters<
     ReturnType<typeof createRepeatTrackingManager<T>>['fromServerListener']
   >[0];
+  /** Observable that controls whether the client/server listeners are active. */
+  enable?: Observable<boolean>;
 }
 
 /**
@@ -69,16 +72,28 @@ export abstract class ViewableManager<
     if (!onViewable) return;
 
     const subscribeToClientListener = () => {
-      this.viewableManager
-        .fromClientListener()
-        .pipe(takeUntilAppDestroy)
+      (this._options.enable ?? of(true))
+        .pipe(
+          switchMap((enable) =>
+            enable ? this.viewableManager.fromClientListener() : EMPTY,
+          ),
+          takeUntilAppDestroy,
+        )
         .subscribe();
     };
 
     const subscribeToServerListener = () => {
-      this.viewableManager
-        .fromServerListener((distinctMap) => onViewable(distinctMap))
-        .pipe(takeUntilAppDestroy)
+      (this._options.enable ?? of(true))
+        .pipe(
+          switchMap((enable) =>
+            enable
+              ? this.viewableManager.fromServerListener((distinctMap) =>
+                  onViewable(distinctMap),
+                )
+              : EMPTY,
+          ),
+          takeUntilAppDestroy,
+        )
         .subscribe();
     };
 

@@ -2,13 +2,13 @@ import clsx from 'clsx';
 import type { FunctionComponent } from 'react';
 import React from 'react';
 
-import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import { Eula } from '../Eula';
 import IconLine from '../IconLine';
 import Line from '../Line';
 
-import type { FooterProps } from './SettingsPanel.interface';
+import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import i18n from './i18n';
+import type { FooterProps } from './SettingsPanel.interface';
 import styles from './styles.scss';
 
 export const Footer: FunctionComponent<FooterProps> = ({

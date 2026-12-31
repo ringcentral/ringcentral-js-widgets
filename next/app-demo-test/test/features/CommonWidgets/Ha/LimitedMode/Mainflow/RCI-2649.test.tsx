@@ -7,7 +7,7 @@
  * 3. There are call records in the call history
  * Note:
  * Before the test, make a notification in the company group
- * Login tohttps://toolset.lab.nordigy.ru/qatools/ReadOnly-> Go to 'QATools' -> Go to 'Read Only' -> Choose the XMNUP env
+ * Login tohttps://labs_domain/qatools/ReadOnly-> Go to 'QATools' -> Go to 'Read Only' -> Choose the XMNUP env
  * Entry point(/s):
  * > Login to the App
  * > Go to 'History'

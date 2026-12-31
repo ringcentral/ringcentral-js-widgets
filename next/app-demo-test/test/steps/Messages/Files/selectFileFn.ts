@@ -1,1 +1,1 @@
-export const selectFileFn = jest.fn();
+export const selectFileFn = vi.fn();

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   autorun,
   title,
@@ -9,6 +8,8 @@ import {
   Step,
 } from '@ringcentral-integration/test-utils';
 import { act, createElement } from 'react';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { vi } from 'vitest';
 
 import {
   injectable,
@@ -44,10 +45,10 @@ let serverContainer: Element;
 let clientContainer: Element;
 let serverApp: App<AppView, any, any>;
 let clientApp: App<AppView, any, any>;
-let getParamsFn: jest.Mock;
+let getParamsFn: import('vitest').Mock;
 
 beforeEach(() => {
-  getParamsFn = jest.fn();
+  getParamsFn = vi.fn();
   location.href = 'http://localhost/';
   serverContainer = document.createElement('div');
   document.body.appendChild(serverContainer);

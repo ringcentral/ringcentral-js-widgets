@@ -15,6 +15,7 @@ import {
   UseRealTimers,
 } from '@ringcentral-integration/test-utils/steps';
 import { sleep } from '@ringcentral-integration/utils';
+import { vi } from 'vitest';
 
 interface SleepProps {
   ms?: number;
@@ -37,7 +38,7 @@ const WaitForHalfTime: StepFunction<SleepProps, SleepContext> = async (
   { ms },
   context,
 ) => {
-  jest.advanceTimersByTime(ms! / 2);
+  vi.advanceTimersByTime(ms! / 2);
 };
 
 @autorun(test)

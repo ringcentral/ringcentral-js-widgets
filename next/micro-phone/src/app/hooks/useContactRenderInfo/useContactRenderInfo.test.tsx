@@ -1,20 +1,23 @@
 import type { Call } from '@ringcentral-integration/commons/interfaces/Call.interface';
 import { renderHook } from '@testing-library/react';
+import { vi } from 'vitest';
 
 import { useContactRenderInfoFromCall } from './useContactRenderInfo';
 
-jest.mock('@ringcentral-integration/micro-core/src/app/hooks', () => ({
+vi.mock('@ringcentral-integration/micro-core/src/app/hooks', () => ({
   useLocale: () => ({
     t: (key: string) => key,
   }),
 }));
 
-jest.mock('@ringcentral-integration/next-core', () => ({
-  ...jest.requireActual('@ringcentral-integration/next-core'),
+vi.mock('@ringcentral-integration/next-core', async () => ({
+  ...(await vi.importActual<
+    typeof import('@ringcentral-integration/next-core')
+  >('@ringcentral-integration/next-core')),
   useContainer: () => undefined,
 }));
 
-jest.mock('./components', () => ({
+vi.mock('./components', () => ({
   ContactDisplayRender: () => null,
   useFormatExtOrPhoneNumber: (info: { phoneNumber?: string } = {}) =>
     info.phoneNumber || '',

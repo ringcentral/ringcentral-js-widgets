@@ -2,7 +2,6 @@ import clsx from 'clsx';
 import React from 'react';
 
 import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
-
 import styles from './styles.scss';
 
 type BackButtonProps = {

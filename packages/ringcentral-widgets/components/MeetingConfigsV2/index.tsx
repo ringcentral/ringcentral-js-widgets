@@ -50,9 +50,9 @@ import { MigrateToPluginAlert, RemoveMeetingWarn } from '../MeetingAlert';
 import { SpinnerOverlay } from '../SpinnerOverlay';
 
 import { ExtendedTooltip as MeetingOptionLocked } from './ExtendedTooltip';
-import { VideoSettingGroup } from './VideoSettingGroup';
 import i18n, { type I18nKey } from './i18n';
 import styles from './styles.scss';
+import { VideoSettingGroup } from './VideoSettingGroup';
 
 export interface MeetingConfigsProps {
   children?: React.ReactNode;

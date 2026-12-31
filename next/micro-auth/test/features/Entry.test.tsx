@@ -14,6 +14,7 @@ import {
   title,
   ut,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { Auth, loginStatus } from '../../src/app/services';
 import { Entry } from '../steps/Entry';
@@ -21,7 +22,7 @@ import { Entry } from '../steps/Entry';
 beforeEach(() => {
   mockAllLogs();
 
-  jest.spyOn(logger, 'log').mockImplementation((...args) => {
+  vi.spyOn(logger, 'log').mockImplementation((...args) => {
     console.log(...args);
   });
 });
@@ -66,12 +67,12 @@ class AppRender extends Step {
               const platform = client.service.platform();
 
               const origin = platform.get.bind(platform);
-              jest
-                .spyOn(platform, 'get')
-                .mockImplementation((url: string, ...args: any) => {
+              vi.spyOn(platform, 'get').mockImplementation(
+                (url: string, ...args: any) => {
                   if (url === '/restapi/v1.0/client-info') return true;
                   return origin(url, ...args);
-                });
+                },
+              );
               platform['_authProxy'] = true;
               const result = await refreshTokenHelper.loggedIn();
               expect(result).toBeTruthy();

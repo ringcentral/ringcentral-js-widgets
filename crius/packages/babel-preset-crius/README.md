@@ -4,14 +4,14 @@
 
 This preset based on React's JSX always includes the following plugins:
 
--   [@babel/plugin-syntax-jsx](https://babeljs.io/docs/en/babel-plugin-syntax-jsx)
--   [@babel/plugin-transform-react-jsx](https://babeljs.io/docs/en/babel-plugin-transform-react-jsx)
--   [@babel/plugin-transform-react-display-name](https://babeljs.io/docs/en/babel-plugin-transform-react-display-name)
+- [@babel/plugin-syntax-jsx](https://babeljs.io/docs/en/babel-plugin-syntax-jsx)
+- [@babel/plugin-transform-react-jsx](https://babeljs.io/docs/en/babel-plugin-transform-react-jsx)
+- [@babel/plugin-transform-react-display-name](https://babeljs.io/docs/en/babel-plugin-transform-react-display-name)
 
 And with the `development` option:
 
--   [@babel/plugin-transform-react-jsx-self](https://babeljs.io/docs/en/babel-plugin-transform-react-jsx-self)
--   [@babel/plugin-transform-react-jsx-source](https://babeljs.io/docs/en/babel-plugin-transform-react-jsx-source)
+- [@babel/plugin-transform-react-jsx-self](https://babeljs.io/docs/en/babel-plugin-transform-react-jsx-self)
+- [@babel/plugin-transform-react-jsx-source](https://babeljs.io/docs/en/babel-plugin-transform-react-jsx-source)
 
 ## Installation
 
@@ -29,7 +29,7 @@ Without options:
 
 ```json
 {
-    "presets": ["babel-preset-crius"]
+  "presets": ["babel-preset-crius"]
 }
 ```
 
@@ -37,16 +37,16 @@ With options:
 
 ```json
 {
-    "presets": [
-        [
-            "babel-preset-crius",
-            {
-                "pragma": "node", // default pragma is Crius.createStep
-                "pragmaFrag": "nodeFrag", // default is Crius.Flow
-                "throwIfNamespace": false // defaults to true
-            }
-        ]
+  "presets": [
+    [
+      "babel-preset-crius",
+      {
+        "pragma": "node", // default pragma is Crius.createStep
+        "pragmaFrag": "nodeFrag", // default is Crius.Flow
+        "throwIfNamespace": false // defaults to true
+      }
     ]
+  ]
 }
 ```
 
@@ -60,7 +60,7 @@ babel --presets babel-preset-crius script.js
 
 ```javascript
 require('@babel/core').transform('code', {
-    presets: ['babel-preset-crius'],
+  presets: ['babel-preset-crius'],
 });
 ```
 
@@ -106,14 +106,14 @@ Though the JSX spec allows this, it is disabled by default since React's JSX doe
 
 ```js
 module.exports = {
-    presets: [
-        [
-            'babel-preset-crius',
-            {
-                development: process.env.BABEL_ENV === 'development',
-            },
-        ],
+  presets: [
+    [
+      'babel-preset-crius',
+      {
+        development: process.env.BABEL_ENV === 'development',
+      },
     ],
+  ],
 };
 ```
 
@@ -123,12 +123,12 @@ module.exports = {
 
 ```json
 {
-    "presets": ["babel-preset-crius"],
-    "env": {
-        "development": {
-            "presets": [["babel-preset-crius", { "development": true }]]
-        }
+  "presets": ["babel-preset-crius"],
+  "env": {
+    "development": {
+      "presets": [["babel-preset-crius", { "development": true }]]
     }
+  }
 }
 ```
 

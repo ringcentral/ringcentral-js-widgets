@@ -8,6 +8,7 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { callingOptions, CallingSettings } from '../../modules/CallingSettings';
 import { mockModuleGenerator } from '../lib/mockModule';
@@ -220,7 +221,7 @@ export class JapanEmergencyNotification extends Step {
         <When
           desc="Execute '_verifyJPEmergency' method with mockModule"
           action={async (_: any, context: any) => {
-            const mockFn = jest.fn();
+            const mockFn = vi.fn();
             const mockModule = mockModuleGenerator({
               acknowledgeJPMessage: false,
               fromNumbers: [

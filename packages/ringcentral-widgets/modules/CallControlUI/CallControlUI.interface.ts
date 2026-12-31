@@ -4,8 +4,8 @@ import type { NormalizedSession } from '@ringcentral-integration/commons/interfa
 import type { AccountInfo } from '@ringcentral-integration/commons/modules/AccountInfo';
 import type { AppFeatures } from '@ringcentral-integration/commons/modules/AppFeatures/AppFeatures';
 import type { Brand } from '@ringcentral-integration/commons/modules/Brand';
-import type { CallMonitor } from '@ringcentral-integration/commons/modules/CallMonitor';
 import type { CallingSettings } from '@ringcentral-integration/commons/modules/CallingSettings';
+import type { CallMonitor } from '@ringcentral-integration/commons/modules/CallMonitor';
 import type { ConferenceCall } from '@ringcentral-integration/commons/modules/ConferenceCall';
 import type { ContactMatcher } from '@ringcentral-integration/commons/modules/ContactMatcher';
 import type { ContactSearch } from '@ringcentral-integration/commons/modules/ContactSearch';

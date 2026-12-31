@@ -7,9 +7,9 @@ import {
 import clsx from 'clsx';
 import React from 'react';
 
-import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import CallAvatar from '../CallAvatar';
 
+import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import styles from './styles.scss';
 
 const callIconMap = {
@@ -102,8 +102,7 @@ CallIcon.defaultProps = {
   inboundTitle: undefined,
   outboundTitle: undefined,
   showAvatar: false,
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  avatarUrl: null,
+  avatarUrl: undefined,
   newCallIcon: false,
 };
 export default CallIcon;

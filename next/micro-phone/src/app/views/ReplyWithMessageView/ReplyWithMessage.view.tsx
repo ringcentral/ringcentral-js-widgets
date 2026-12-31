@@ -12,7 +12,8 @@ import {
 import { ReplyWithMessagePanel } from '@ringcentral-integration/widgets/components/ReplyWithMessagePanel';
 import React, { useRef } from 'react';
 
-import { ActiveCallControl, Webphone } from '../../services';
+import { ActiveCallControl } from '../../services';
+import type { WebphoneLike } from '../../services/Webphone';
 
 import { t } from './i18n';
 import type {
@@ -31,7 +32,7 @@ export class ReplyWithMessageView extends RcViewModule {
   constructor(
     protected _locale: Locale,
     protected _router: RouterPlugin,
-    @optional() protected _webphone?: Webphone,
+    @optional('Webphone') protected _webphone?: WebphoneLike,
     @optional()
     protected _activeCallControl?: ActiveCallControl,
     @optional('ReplyWithMessageViewOptions')

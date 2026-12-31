@@ -108,7 +108,7 @@ class ErrorChecker extends Step {
           desc="injectable unexpected name module and should throw error"
           action={async () => {
             expect(console.error).toHaveBeenCalledTimes(1);
-            const fn = console.warn as jest.Mock;
+            const fn = console.warn as import('vitest').Mock;
             @injectable({
               name: 'foo',
             })

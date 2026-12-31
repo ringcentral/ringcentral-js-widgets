@@ -1,8 +1,8 @@
 import type { BillingInfo } from './BillingInfo';
 import type { CallLogCallerInfo } from './CallLogCallerInfo';
 import type { CallLogDelegateInfo } from './CallLogDelegateInfo';
-import type { CallLogRecordMessage } from './CallLogRecordMessage';
 import type { CallLogRecordingInfo } from './CallLogRecordingInfo';
+import type { CallLogRecordMessage } from './CallLogRecordMessage';
 import type { ExtensionInfoCallLog } from './ExtensionInfoCallLog';
 
 export interface CallLogRecordLegInfo {

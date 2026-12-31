@@ -102,7 +102,10 @@ class Counter extends RcModule {
   name: 'CounterView',
 })
 class CounterView extends RcViewModule {
-  constructor(public portManager: PortManager, public counter: Counter) {
+  constructor(
+    public portManager: PortManager,
+    public counter: Counter,
+  ) {
     super();
   }
 

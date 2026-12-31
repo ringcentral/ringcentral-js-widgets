@@ -12,7 +12,10 @@ export interface ModalContentProps {
 
 export interface WebphoneButtonsProps {
   currentLocale: string;
-  session?: WebPhoneSession;
+  session?: WebPhoneSession & {
+    callStatus?: string;
+    direction?: string;
+  };
   webphoneReject: (
     webphoneSessionId: string,
     telephonySessionId: string,

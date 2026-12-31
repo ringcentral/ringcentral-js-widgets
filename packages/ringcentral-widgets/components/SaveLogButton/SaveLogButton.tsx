@@ -74,10 +74,8 @@ const SaveLogButton: React.FC<SaveLogButtonProps> = ({
   return SaveButton;
 };
 SaveLogButton.defaultProps = {
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'object | un... Remove this comment to see the full error message
-  currentLog: null,
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  currentLocale: null,
+  currentLog: undefined,
+  currentLocale: undefined,
   onSaveCallLog() {},
   loading: false,
   isWide: true,

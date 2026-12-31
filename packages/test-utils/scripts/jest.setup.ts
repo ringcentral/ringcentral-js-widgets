@@ -27,7 +27,7 @@ if (typeof window !== 'undefined') {
       removeListener: () => {},
       addEventListener: () => {},
       removeEventListener: () => {},
-    } as any);
+    }) as any;
   // @ts-ignore
 
   window.setImmediate = (cb) => setTimeout(cb, 0);

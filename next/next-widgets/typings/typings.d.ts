@@ -1,5 +1,3 @@
-/// <reference path='../../internal-integration/typings/typings.d.ts'/>
-
 declare module '*.svg' {
   const content: any;
   export default content;

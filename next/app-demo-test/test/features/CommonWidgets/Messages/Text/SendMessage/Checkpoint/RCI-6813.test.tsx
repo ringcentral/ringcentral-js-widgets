@@ -1,3 +1,17 @@
+import {
+  p2,
+  it,
+  autorun,
+  examples,
+  Scenario,
+  Step,
+  Then,
+  title,
+  When,
+  common,
+  StepFunction,
+  And,
+} from '@ringcentral-integration/test-utils';
 /**
  * RCI-6813: Remove attach1 supported attachment file
  * https://test_it_domain/test-cases/RCI-6813
@@ -26,20 +40,7 @@
 	| 3 |Expand the history item with{Contacts}, click the Text button |
 
  */
-import {
-  p2,
-  it,
-  autorun,
-  examples,
-  Scenario,
-  Step,
-  Then,
-  title,
-  When,
-  common,
-  StepFunction,
-  And,
-} from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { mockMessageListData } from '../../../../../../__mock__';
 import { GenerateCallHistory } from '../../../../../../steps/CallHistory';
@@ -66,8 +67,8 @@ import {
   NavigateToMessagesTab,
 } from '../../../../../../steps/Navigate';
 
-jest.mock('use-file-upload', () => {
-  const { selectFileFn } = jest.requireActual(
+vi.mock('use-file-upload', async () => {
+  const { selectFileFn } = await vi.importActual(
     '../../../../../../steps/Messages/Files/selectFileFn',
   );
 

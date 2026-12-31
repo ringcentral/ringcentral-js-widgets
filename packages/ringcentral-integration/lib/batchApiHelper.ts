@@ -19,9 +19,8 @@ export async function batchPutApi({
 }) {
   const boundary = `Boundary_${v4()}`;
   const options: Options = { headers: {} };
-  options.headers[
-    Client._contentType
-  ] = `${Client._multipartContentType}; boundary=${boundary}`;
+  options.headers[Client._contentType] =
+    `${Client._multipartContentType}; boundary=${boundary}`;
   let _body = body.reduce<string>((data, item) => {
     data += `--${boundary}\r\n`;
     data += `${Client._contentType}: ${Client._jsonContentType}\r\n\r\n`;
@@ -45,9 +44,8 @@ export async function batchGetApi({
 }) {
   const boundary = `Boundary_${v4()}`;
   const options: Options = { headers: {} };
-  options.headers[
-    Client._contentType
-  ] = `${Client._multipartContentType}; boundary=${boundary}`;
+  options.headers[Client._contentType] =
+    `${Client._multipartContentType}; boundary=${boundary}`;
   const result = await platform.get(url, query, options);
   // TODO: fix modifier issue about SDK.
   return (platform as any)._client.toMultipart(result);

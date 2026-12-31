@@ -1,29 +1,13 @@
 import type { IMiddlewares } from '@ringcentral/mfe-logger';
 
-import { UNAVAILABLE_MARKER_V2 } from './piiV2';
 import { sanitizeLogParams, sanitizeLogText } from './piiSanitizer';
+import { UNAVAILABLE_MARKER_V2 } from './piiV2';
+import { safeStringify } from './safeStringify';
 
-// Serialize each param independently so one value that JSON.stringify rejects
-// cannot drop the sibling params from the log entry.
-const safeStringify = (value: unknown) => {
-  try {
-    return JSON.stringify(value);
-  } catch {
-    if (Array.isArray(value)) {
-      return JSON.stringify(
-        value.map((item) => {
-          try {
-            return JSON.parse(JSON.stringify(item));
-          } catch {
-            return UNAVAILABLE_MARKER_V2;
-          }
-        }),
-      );
-    }
-
-    return JSON.stringify(UNAVAILABLE_MARKER_V2);
-  }
-};
+export const canTogglePiiSanitization = () =>
+  process.env.BUILD_ENVIRONMENT !== 'prod' &&
+  (Boolean(process.env.BUILD_ENVIRONMENT) ||
+    process.env.NODE_ENV === 'development');
 
 export class PiiLoggerMiddlewares implements IMiddlewares {
   handleContext(messageContext: Parameters<IMiddlewares['handleContext']>[0]) {

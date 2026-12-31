@@ -1,10 +1,14 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <%= meta %> <%= font %>
+    <!-- prettier-ignore -->
+    <%= meta %>
+    <!-- prettier-ignore -->
+    <%= font %>
     <title><%= appName %></title>
     <link rel="icon" type="image/x-icon" href="icon.svg" />
 
+    <!-- prettier-ignore -->
     <%= themeInject %>
     <!-- prettier-ignore -->
     <%= workerScript('__rc_shared_worker__', 'worker') %>

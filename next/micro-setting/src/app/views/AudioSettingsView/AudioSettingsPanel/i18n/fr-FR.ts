@@ -21,6 +21,7 @@ export default {
   stopPlaybackButton: 'Arrêter le test',
   startTestButton: 'Tester le haut-parleur',
   stopTestDescription: 'Lecture de l’échantillon sonore…',
+  noiseReduction: 'Supprimer mon bruit de fond',
 } as const;
 
 // @key: @#@"title"@#@ @source: @#@"Audio"@#@
@@ -43,3 +44,4 @@ export default {
 // @key: @#@"stopPlaybackButton"@#@ @source: @#@"Stop test"@#@
 // @key: @#@"startTestButton"@#@ @source: @#@"Test speaker"@#@
 // @key: @#@"stopTestDescription"@#@ @source: @#@"Playing sample sound..."@#@
+// @key: @#@"noiseReduction"@#@ @source: @#@"Remove my background noise"@#@

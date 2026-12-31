@@ -1,5 +1,4 @@
 import { messageTypes } from '@ringcentral-integration/commons/enums/messageTypes';
-import { useContactRenderInfoFromConversation } from '@ringcentral-integration/micro-phone/src/app/hooks';
 import {
   action,
   delegate,
@@ -46,23 +45,9 @@ export class QueueConversationsView extends RcViewModule {
 
   component({
     createNewEntityTooltip,
-    useActionsHandler = () => async () => undefined,
-    useConversationItemInfo = (conversation: FilteredConversation) => {
-      const info = useContactRenderInfoFromConversation(conversation, {
-        timePresentationMode: 'withoutTime',
-        phoneNumberDisplayMode: 'phoneNumber',
-      });
-      const queueName =
-        this._queueConversations.getConversationQueue(
-          conversation.conversationId,
-        )?.name ?? (conversation as QueueMessage).owner?.name;
-
-      return {
-        info,
-        actions: [],
-        queueName,
-      };
-    },
+    showLogPopover,
+    useActionsHandler,
+    useConversationItemInfo,
   }: Partial<ConversationListViewProps> = {}) {
     const {
       callQueues,
@@ -88,7 +73,7 @@ export class QueueConversationsView extends RcViewModule {
       conversation: FilteredConversation,
     ) => {
       const { actions, extensionId, info, threadInfo } =
-        useConversationItemInfo(conversation);
+        useConversationItemInfo!(conversation);
       const queueName =
         this._queueConversations.getConversationQueue(
           conversation.conversationId,
@@ -138,8 +123,8 @@ export class QueueConversationsView extends RcViewModule {
           readStatusFilter={filter === 'Unread' ? 'Unread' : 'All'}
           typeFilter={messageTypes.text}
           useConversationItemInfo={useQueueConversationItemInfo}
-          useActionsHandler={useActionsHandler}
-          showLogPopover={false}
+          useActionsHandler={useActionsHandler!}
+          showLogPopover={showLogPopover}
           createNewEntityTooltip={createNewEntityTooltip}
           notFoundMessage={notFoundMessage}
           className="h-full overflow-auto"

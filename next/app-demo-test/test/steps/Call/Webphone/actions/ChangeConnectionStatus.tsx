@@ -1,14 +1,11 @@
 import { ObjectMapKey } from '@ringcentral-integration/core/lib/ObjectMap';
-import {
-  connectionStatus,
-  Webphone,
-} from '@ringcentral-integration/micro-phone/src/app/services';
+import { connectionStatus } from '@ringcentral-integration/micro-phone/src/app/services';
 import { StepFunction } from '@ringcentral-integration/test-utils';
 
 export const ChangeConnectionStatus: StepFunction<{
   status: ObjectMapKey<typeof connectionStatus>;
 }> = async ({ status }, { app }) => {
-  const webphone = app.container.got(Webphone)!;
+  const webphone = app.container.got('Webphone')!;
   // TODO: refactor
   if (webphone) {
     webphone._setConnectionStatus(connectionStatus[status]);

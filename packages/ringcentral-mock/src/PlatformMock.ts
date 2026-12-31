@@ -369,13 +369,27 @@ export class PlatformMock {
           }
         }
 
-        let parsedBody = request.body ?? {};
-        if (typeof request.body === 'string') {
+        let rawBody: any = (request as any)?.body ?? {};
+        if (rawBody && typeof (rawBody as any).getReader === 'function') {
+          // native undici Request bodies arrive as a stream (vitest);
+          // read the text form instead
+          rawBody = await (request as any).text();
+        }
+        if (rawBody == null && typeof (request as any).text === 'function') {
+          // Request without an exposed body (jsdom fetch polyfill)
           try {
-            parsedBody = JSON.parse(request.body as string);
+            rawBody = await (request as any).clone().text();
+          } catch (e) {
+            // ignore and fall through with the original body
+          }
+        }
+        let parsedBody = rawBody ?? {};
+        if (typeof parsedBody === 'string') {
+          try {
+            parsedBody = JSON.parse(parsedBody);
           } catch (e) {
             try {
-              const searchParams = new URLSearchParams(request.body);
+              const searchParams = new URLSearchParams(parsedBody);
               for (const key of searchParams.keys()) {
                 const value = searchParams.getAll(key) ?? [];
                 params[key] = value.length < 2 ? value[0] : value;
@@ -442,7 +456,7 @@ export class PlatformMock {
 
         const mockResponse =
           !options || typeof options.response !== 'function'
-            ? options?.response ?? { body: mockData }
+            ? (options?.response ?? { body: mockData })
             : await options.response({
                 url,
                 request,
@@ -450,12 +464,10 @@ export class PlatformMock {
                 body: parsedBody,
                 mockData,
               });
-        const {
-          headers: customHeaders,
-          ...mockResponseWithoutHeaders
-        } = mockResponse as IResponseObject<any> & {
-          headers?: Record<string, string>;
-        };
+        const { headers: customHeaders, ...mockResponseWithoutHeaders } =
+          mockResponse as IResponseObject<any> & {
+            headers?: Record<string, string>;
+          };
         const headers = {
           ...(mockMcpResponse?.headers ?? {}),
           ...(customHeaders ?? {}),

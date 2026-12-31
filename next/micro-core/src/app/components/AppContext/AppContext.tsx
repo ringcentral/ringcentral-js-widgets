@@ -90,9 +90,11 @@ export const AppRefsContext = createContext<{
   expandedContentRef: { current: null },
 });
 
-export const AppProvider: FunctionComponent<{
-  defaultFooterHeight?: number;
-} & PropsWithChildren<{}>> = ({ children, defaultFooterHeight = 0 }) => {
+export const AppProvider: FunctionComponent<
+  {
+    defaultFooterHeight?: number;
+  } & PropsWithChildren<{}>
+> = ({ children, defaultFooterHeight = 0 }) => {
   const [nav, setNav] = useState<React.ReactNode | null>(null);
   const [title, setTitle] = useState<React.ReactNode | null>(null);
   const [navOverrideMode, setNavOverrideMode] = useState(false);

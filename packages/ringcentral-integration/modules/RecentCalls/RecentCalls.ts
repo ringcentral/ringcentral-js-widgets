@@ -9,6 +9,7 @@ import { Module } from '../../lib/di';
 import getDateFrom from '../../lib/getDateFrom';
 import type { HistoryCall } from '../CallHistory';
 
+import { callStatus } from './callStatus';
 import type {
   CleanUpCallsOptions,
   Deps,
@@ -22,7 +23,6 @@ import {
   flattenToRecords,
   sortByTime,
 } from './RecentCallsHelper';
-import { callStatus } from './callStatus';
 
 @Module({
   name: 'RecentCalls',

@@ -15,8 +15,10 @@ export {
   When,
 } from '@ringcentral-integration/test-utils';
 
-export interface StepFunction<P = {}, C = {}>
-  extends BaseStepFunction<P, C & Context> {}
+export interface StepFunction<P = {}, C = {}> extends BaseStepFunction<
+  P,
+  C & Context
+> {}
 
 export abstract class Step<P = {}, C = {}> extends BaseStep<P, C & Context> {
   static override context: Context = {

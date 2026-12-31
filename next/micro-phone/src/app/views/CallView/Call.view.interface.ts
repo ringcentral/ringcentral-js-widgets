@@ -14,11 +14,12 @@ export interface CallViewOptions {
    */
   defaultCallLogFormExpanded?: boolean;
 
-  /**
-   * If true, the smart notes feature will be enabled for the brand.
-   *
-   */
-  brandAllowsSmartNotes?: boolean;
-
   onAiNotesTabViewed?: () => void;
+
+  /**
+   * If true, allows editing AI notes after the call ends.
+   *
+   * @default false
+   */
+  enablePostCallNoteEditing?: boolean;
 }

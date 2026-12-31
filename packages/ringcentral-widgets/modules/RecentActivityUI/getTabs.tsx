@@ -11,12 +11,12 @@ import type {
 import type { ReactElement } from 'react';
 import React from 'react';
 
-import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import FaxIcon from '../../assets/images/Fax.svg';
 import VoicemailIcon from '../../assets/images/VoicemailIcon.svg';
 import RecentActivityCalls from '../../components/RecentActivityCalls';
 import RecentActivityMessages from '../../components/RecentActivityMessages';
 
+import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import i18n from './i18n';
 
 export interface Tab {

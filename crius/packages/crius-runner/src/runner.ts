@@ -8,6 +8,7 @@ import {
 } from 'crius-is';
 
 import { handleContext } from './context';
+import type { Context } from './interface';
 import { runWithLifecycle } from './lifecycle';
 
 async function iterateChildren<C>(
@@ -18,10 +19,10 @@ async function iterateChildren<C>(
     if (isCriusStepFunction(child)) {
       const result = await child({}, context!);
       if (isCriusNode(result)) {
-        await run(result as CriusNode, context);
+        await run(result as CriusNode<any, C>, context);
       }
     } else if (isCriusNode(child)) {
-      await run(child as CriusNode, context);
+      await run(child as CriusNode<any, C>, context);
     } else if (Array.isArray(child)) {
       await iterateChildren(child, context);
     } else if (typeof child !== 'undefined') {
@@ -74,7 +75,7 @@ async function run<P = {}, C = {}>(
   }: CriusNode<P, C>,
   _context?: C,
 ) {
-  const context = handleContext(_context);
+  const context = handleContext(_context as Context<P, C> | undefined);
   if (isCriusStep(Step)) {
     let nextStep: CriusElement;
     let afterLifecycleAction;

@@ -1,3 +1,4 @@
+import { getDateFromUTCDay } from '@ringcentral-integration/widgets/lib/timeFormatHelper';
 import { DatePicker } from '@ringcentral/spring-ui';
 import type { FieldProps } from '@rjsf/utils';
 import React from 'react';
@@ -10,7 +11,7 @@ export const SpringUIDateWidget: React.FC<FieldProps> = ({
   required,
   schema,
 }) => {
-  const dateValue = formData ? new Date(formData) : null;
+  const dateValue = formData ? getDateFromUTCDay(formData) : null;
 
   return (
     <DatePicker

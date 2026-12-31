@@ -8,7 +8,7 @@ import {
   Brand,
   Locale,
 } from '@ringcentral-integration/micro-core/src/app/services';
-import type { Webphone } from '@ringcentral-integration/micro-phone/src/app/services';
+import type { WebphoneLike } from '@ringcentral-integration/micro-phone/src/app/services/Webphone';
 import {
   action,
   computed,
@@ -65,7 +65,7 @@ export class UserGuide extends RcModule {
   }
 
   @dynamic('Webphone')
-  protected readonly _webphone?: Webphone;
+  protected readonly _webphone?: WebphoneLike;
 
   @storage
   @state

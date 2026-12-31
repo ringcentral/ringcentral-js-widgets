@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "include": ["./**/*.ts", "./**/*.tsx"],
-  "exclude": ["./test/**/*", "./**/*.test.ts", "./**/*.test.tsx"],
+  "exclude": ["./test/**/*", "./unit/**/*", "./**/*.test.ts", "./**/*.test.tsx"],
   "files": [
     "../../packages/ringcentral-widgets/typings/react.d.ts",
     "../../packages/ringcentral-widgets/typings/typings.d.ts"

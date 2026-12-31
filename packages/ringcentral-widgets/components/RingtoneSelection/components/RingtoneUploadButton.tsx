@@ -16,6 +16,7 @@ import React, { useRef } from 'react';
 
 import { isAudioFile, readAudioFile } from '../helper';
 import { t } from '../i18n';
+
 import styles from '../styles.scss';
 
 interface RingtoneUploadButtonProps {

@@ -8,7 +8,7 @@ A simple I18n implementation used in RingCentral Integration projects.
 
 ```ts
 export default {
-    showMessage: '{hello} {name} Show message',
+  showMessage: '{hello} {name} Show message',
 } as const;
 ```
 
@@ -49,8 +49,8 @@ import i18n from './i18n';
 const t = i18n.t;
 
 const showMessage = t('showMessage', {
-    hello: 'Hello world',
-    name: 'John',
+  hello: 'Hello world',
+  name: 'John',
 });
 
 // result will be "Hello world John Show message"

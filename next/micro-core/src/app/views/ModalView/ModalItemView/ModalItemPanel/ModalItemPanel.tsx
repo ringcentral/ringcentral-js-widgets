@@ -80,6 +80,12 @@ export type ModalItemProps<
    */
   isCompact?: boolean;
   /**
+   * Slides the modal in from the right and out to the right.
+   *
+   * @default false
+   */
+  slideFromRight?: boolean;
+  /**
    * props passed to DialogContent component
    */
   ContentProps?: ComponentProps<typeof DialogContent>;
@@ -152,6 +158,7 @@ export const ModalItemPanel: FunctionComponent<ModalItemPanelProps> = memo(
       onClose,
       autoDisableBackdropClick,
       open,
+      slideFromRight: _slideFromRight,
       header,
       ...rest
     } = props;

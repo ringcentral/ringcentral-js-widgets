@@ -35,8 +35,8 @@ export const getFileExtension = (fileName: string) => {
  */
 export const getFileExtensionFromContentType = (contentType?: string) => {
   return contentType
-    ? CONTENT_TYPE_TO_EXTENSION[contentType.toLowerCase()] ??
-        contentType.split('/')[1]
+    ? (CONTENT_TYPE_TO_EXTENSION[contentType.toLowerCase()] ??
+        contentType.split('/')[1])
     : undefined;
 };
 

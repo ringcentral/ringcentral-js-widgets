@@ -9,6 +9,7 @@ import {
   When,
   title,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import {
   ISharedAppOptions,
@@ -117,7 +118,7 @@ class PortalHostTest extends Step {
             desc="Call event handler"
             action={async () => {
               const portalHost = app.container.got(PortalHost)!;
-              const eventHandler = jest.fn();
+              const eventHandler = vi.fn();
               testPortal.handlerRegister.set('test-event', eventHandler);
 
               testPortal.type = 'example';

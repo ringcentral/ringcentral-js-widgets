@@ -35,8 +35,7 @@ export interface SaveFunctionProps {
 }
 
 export interface CallingSettingsProps
-  extends RingtoneBaseProps,
-    GetOptionNameProps {
+  extends RingtoneBaseProps, GetOptionNameProps {
   availableNumbersWithLabel: { label: string; value: string }[];
   callWith: string;
   callWithOptions: string[];

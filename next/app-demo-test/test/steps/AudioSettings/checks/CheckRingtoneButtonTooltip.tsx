@@ -1,5 +1,6 @@
 import { fireEvent, screen } from '@ringcentral-integration/test-utils';
 import type { StepFunction } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 export const CheckRingtoneButtonTooltip: StepFunction<{
   button: 'Play' | 'Delete';
@@ -12,13 +13,13 @@ export const CheckRingtoneButtonTooltip: StepFunction<{
 
   const targetButton = screen.getAllByTitle(button)[buttonIndex];
   expect(targetButton).toBeInTheDocument();
-  jest.useFakeTimers();
+  vi.useFakeTimers();
   fireEvent.mouseEnter(targetButton);
-  jest.advanceTimersByTime(1000);
+  vi.advanceTimersByTime(1000);
 
   expect(screen.getByRole('tooltip')).toHaveTextContent(tooltip);
 
   fireEvent.mouseLeave(targetButton);
-  jest.advanceTimersByTime(1000);
-  jest.useRealTimers();
+  vi.advanceTimersByTime(1000);
+  vi.useRealTimers();
 };

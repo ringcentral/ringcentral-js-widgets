@@ -1,0 +1,54 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 80,
+  "bracketSpacing": true,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "arrowParens": "always",
+  "bracketSameLine": false,
+  "endOfLine": "lf",
+  "sortImports": {
+    "customGroups": [
+      {
+        "groupName": "reflect-metadata",
+        "elementNamePattern": [
+          "reflect-metadata"
+        ]
+      }
+    ],
+    "groups": [
+      "reflect-metadata",
+      {
+        "newlinesBetween": true
+      },
+      [
+        "builtin",
+        "external",
+        "internal",
+        "subpath",
+        "unknown"
+      ],
+      {
+        "newlinesBetween": true
+      },
+      "parent",
+      {
+        "newlinesBetween": true
+      },
+      [
+        "sibling",
+        "index",
+        "style"
+      ]
+    ],
+    "newlinesBetween": true,
+    "sortSideEffects": false
+  },
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "**/*.min.js",
+    "**/*.template.js",
+    "packages/ringcentral-integration/modules/Storage/Storage.ts",
+    "packages/ringcentral-integration/modules/GlobalStorage/GlobalStorage.ts"
+  ]
+}

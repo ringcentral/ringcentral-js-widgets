@@ -1,6 +1,5 @@
 /* eslint-disable no-console */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   autorun,
   mockAllLogs,
@@ -11,6 +10,8 @@ import {
   When,
 } from '@ringcentral-integration/test-utils';
 import { sleep } from '@ringcentral-integration/utils';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { vi } from 'vitest';
 
 import {
   action,
@@ -23,7 +24,7 @@ import {
 } from '../../';
 import { waitForMockCallCount } from '../lib/waitForMockCallCount';
 
-const getLifecycleStatus = jest.fn();
+const getLifecycleStatus = vi.fn();
 
 @injectable({
   name: 'Foo',
@@ -139,7 +140,7 @@ class BaseLifecycle extends Step {
   run() {
     let app: App<CounterView, any, any>;
     let result: any;
-    const warnMock = console.warn as jest.Mock;
+    const warnMock = console.warn as import('vitest').Mock;
     return (
       <Scenario desc="base RcModule">
         <When

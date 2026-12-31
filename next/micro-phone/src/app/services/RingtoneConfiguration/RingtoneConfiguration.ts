@@ -5,6 +5,7 @@ import { Toast } from '@ringcentral-integration/micro-core/src/app/services';
 import {
   action,
   delegate,
+  inject,
   injectable,
   optional,
   RcModule,
@@ -14,7 +15,7 @@ import {
   computed,
 } from '@ringcentral-integration/next-core';
 
-import { Webphone } from '../Webphone';
+import type { WebphoneLike } from '../Webphone';
 
 import {
   DEFAULT_RINGTONE_LIST,
@@ -34,7 +35,7 @@ import type {
 })
 export class RingtoneConfiguration extends RcModule {
   constructor(
-    protected _webphone: Webphone,
+    @inject('Webphone') protected _webphone: WebphoneLike,
     protected _storage: StoragePlugin,
     protected _toast: Toast,
     @optional('RingtoneConfigurationOptions')

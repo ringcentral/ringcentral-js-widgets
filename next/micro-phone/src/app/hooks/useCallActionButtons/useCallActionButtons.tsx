@@ -87,6 +87,7 @@ export type CallActionType =
 export type ICallAction = {
   type: UnionOmit<CallActionType, CallActionOnlyType>;
   disabled?: boolean;
+  tooltip?: string;
 };
 
 type CallActionButtonProps = Pick<
@@ -262,6 +263,9 @@ export const useCallActionButtons = (
           throw new Error(`actionType "${actionType}" not exist`);
         }
 
+        const defaultProps = propsGetter?.();
+        const tooltip = action.tooltip ?? defaultProps?.tooltip;
+
         const item: IconButtonProps & {
           actionType: CallActionType;
           tooltip?: string;
@@ -271,7 +275,8 @@ export const useCallActionButtons = (
           disabled,
           color: 'secondary',
           iconSize: 'medium',
-          ...propsGetter?.(),
+          ...defaultProps,
+          ...(tooltip ? { tooltip } : {}),
           onClick: (e) => {
             effect(actionType);
             e.stopPropagation();

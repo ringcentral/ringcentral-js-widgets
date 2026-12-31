@@ -1,4 +1,5 @@
 import { BehaviorSubject, Subject } from 'rxjs';
+import { vi } from 'vitest';
 
 import { sessionStatus } from '../Webphone';
 
@@ -27,10 +28,17 @@ const createPreinsertCall = ({
   sessions?: ReturnType<typeof createWebphoneSession>[];
 } = {}) => {
   const messages$ = new Subject<unknown>();
+  const sessions$ = new BehaviorSubject(sessions);
+  const callEvents$ = new Subject<{
+    type: 'callEnd' | 'callStart';
+    session: ReturnType<typeof createWebphoneSession>;
+  }>();
   const preinsertStatusMap = {};
   const webphone = {
-    hangup: jest.fn(async () => undefined),
+    hangup: vi.fn(async () => undefined),
     sessions,
+    sessions$,
+    callEvents$,
   };
   const module = Object.assign(Object.create(PreinsertCall.prototype), {
     _cancelledPreinsertTelephonySessionIds: new Set<string>(),
@@ -44,7 +52,7 @@ const createPreinsertCall = ({
       this.preinsertStatusMap[telephonySessionId] = status;
     },
     _subscription: {
-      fromMessage$: jest.fn(() => messages$.asObservable()),
+      fromMessage$: vi.fn(() => messages$.asObservable()),
     },
     _webphone: webphone,
     cleanPreinsert(telephonySessionIds: string[]) {
@@ -58,12 +66,57 @@ const createPreinsertCall = ({
 
   return {
     messages$,
+    callEvents$,
     module,
+    sessions$,
     webphone,
   };
 };
 
 describe('PreinsertCall', () => {
+  it('uses normalized session party data to clear preinsert state', () => {
+    const { module, sessions$ } = createPreinsertCall();
+    module.preinsertStatusMap['telephony-1'] = 'end';
+
+    module.listenPreinsertFromWebphone();
+    sessions$.next([createWebphoneSession()]);
+
+    expect(module.preinsertStatusMap).toEqual({});
+  });
+
+  it('uses callEnd events to mark preinsert end', () => {
+    const { callEvents$, module } = createPreinsertCall();
+
+    module.listenPreinsertFromWebphone();
+    callEvents$.next({
+      type: 'callEnd',
+      session: createWebphoneSession(),
+    });
+
+    expect(module.preinsertStatusMap).toEqual({
+      'telephony-1': 'end',
+    });
+  });
+
+  it('ignores non-terminal call events', () => {
+    const { callEvents$, module } = createPreinsertCall();
+
+    module.listenPreinsertFromWebphone();
+    callEvents$.next({
+      type: 'callStart',
+      session: createWebphoneSession(),
+    });
+    expect(module.preinsertStatusMap).toEqual({});
+
+    callEvents$.next({
+      type: 'callEnd',
+      session: createWebphoneSession(),
+    });
+    expect(module.preinsertStatusMap).toEqual({
+      'telephony-1': 'end',
+    });
+  });
+
   it('cancels a preinsert webphone session by id', async () => {
     const { module, webphone } = createPreinsertCall({
       sessions: [createWebphoneSession()],
@@ -120,7 +173,7 @@ describe('PreinsertCall', () => {
   });
 
   it('drops a cancelled telephony session that has no local webphone session', async () => {
-    const dropTelephonySession = jest.fn();
+    const dropTelephonySession = vi.fn();
     const { module, webphone } = createPreinsertCall({
       sessions: [],
     });

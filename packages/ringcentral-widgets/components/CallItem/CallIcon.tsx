@@ -4,10 +4,10 @@ import { messageTypes } from '@ringcentral-integration/commons/enums/messageType
 import clsx from 'clsx';
 import React, { FunctionComponent } from 'react';
 
-import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import FaxInboundIcon from '../../assets/images/FaxInbound.svg';
 import FaxOutboundIcon from '../../assets/images/FaxOutbound.svg';
 
+import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import styles from './styles.scss';
 
 const callIconMap = {

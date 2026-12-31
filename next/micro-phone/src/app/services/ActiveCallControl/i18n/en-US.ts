@@ -18,6 +18,8 @@ export default {
   toVoiceMailError: 'Cannot send call to voicemail due to internal error',
   transferError: 'Cannot transfer the call. Please try again later.',
   forwardSuccess: 'Call forwarded',
+  forwardUnconfirmed:
+    'Could not confirm forwarding. Check the call before trying again.',
   somethingWentWrong: 'Something went wrong. Please try again.',
   noOutboundCallWithoutDL:
     'Your extension is not allowed to make outbound calls with browser currently, please contact your account representative for an upgrade.',

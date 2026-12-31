@@ -9,16 +9,24 @@ import {
   Then,
   plugins,
 } from 'crius-test';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, relative } from 'node:path';
+import { afterAll } from 'vitest';
 
 import logger from '../';
 
-@plugins([logger({ path: 'packages/crius-logger' })])
+const reportDirectory = mkdtempSync(join(tmpdir(), 'crius-vitest-logger-'));
+afterAll(() => rmSync(reportDirectory, { recursive: true, force: true }));
+
+@plugins([logger({ path: relative(process.cwd(), reportDirectory) })])
 class Step<P = {}, C = {}> extends BaseStep<P, C> {}
 
 @autorun(test)
 @title('Send text message on compose text page')
 class Test extends Step<{}, { __logger: object[] }> {
   async stepDidEnd() {
+    expect(existsSync(join(reportDirectory, 'Test.json'))).toBe(true);
     expect(
       this.context.__logger.filter(({ time }: any) => typeof time !== 'number')
         .length,
@@ -176,10 +184,10 @@ class Test extends Step<{}, { __logger: object[] }> {
     ]);
   }
 
-  @examples`
+  @(examples`
     | accountTag     | contactType   | smsMessage   |
     | 'us'           | 'personal'    | 'aaa'        |
-  `
+  `)
   run() {
     return (
       <Scenario desc="user enter entrypoint" action={EntryPoint}>

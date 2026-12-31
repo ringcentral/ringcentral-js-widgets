@@ -1,15 +1,22 @@
-// @ts-nocheck
-// TODO: fix type
 import type { TelephonyStatus } from '@ringcentral-integration/commons/enums/telephonyStatus';
 import { telephonyStatus as telephonyStatuses } from '@ringcentral-integration/commons/enums/telephonyStatus';
 import { recordStatus } from '@ringcentral-integration/commons/modules/Webphone/recordStatus';
 import { sessionStatus } from '@ringcentral-integration/commons/modules/Webphone/sessionStatus';
+import type { SessionReplyOptions } from '@ringcentral-integration/commons/modules/Webphone/Webphone.interface';
 import {
   isConferenceSession,
   normalizeSession,
 } from '@ringcentral-integration/commons/modules/Webphone/webphoneHelper';
+import { getTestRunnerMock } from '@ringcentral-integration/test-utils/lib/testRunnerMock';
+import type { EventEmitter } from 'node:events';
 import { includes } from 'ramda';
-import type { WebPhoneUserAgent } from 'ringcentral-web-phone/lib/userAgent';
+
+import type { UserAgent } from './Webphone';
+
+type SessionEventListener = Parameters<EventEmitter['on']>[1];
+type SessionUserAgent = Pick<UserAgent, 'sessions'>;
+
+const runnerMock = getTestRunnerMock();
 
 export const CONFERENCE_SESSION_ID =
   'Y3MxNzI2MjI1NTQzODI0MzUzM0AxMC43NC4yLjIxOA';
@@ -17,32 +24,32 @@ export const CONFERENCE_SESSION_ID =
 let partyId = 95;
 
 class SessionDescriptionHandler {
-  _events: Record<string, (...args: any) => void> = {};
+  _events: Record<string, SessionEventListener> = {};
 
-  on(event, cb) {
+  on(event: string, cb: SessionEventListener) {
     this._events[event] = cb;
   }
 
-  trigger(event, ...args) {
+  trigger(event: string, ...args: unknown[]) {
     this._events[event](...args);
   }
 }
 
-export const forwardFn = jest.fn();
-export const replyFn = jest.fn();
-export const toVoicemailFn = jest.fn();
-export const holdFn = jest.fn();
-export const unholdFn = jest.fn();
-export const muteFn = jest.fn();
-export const unmuteFn = jest.fn();
-export const acceptFn = jest.fn();
-export const terminateFn = jest.fn();
-export const rejectFn = jest.fn();
-export const dropFn = jest.fn();
-export const transferFn = jest.fn();
-export const flipFn = jest.fn();
-export const startRecordFn = jest.fn();
-export const stopRecordFn = jest.fn();
+export const forwardFn = runnerMock.fn();
+export const replyFn = runnerMock.fn();
+export const toVoicemailFn = runnerMock.fn();
+export const holdFn = runnerMock.fn();
+export const unholdFn = runnerMock.fn();
+export const muteFn = runnerMock.fn();
+export const unmuteFn = runnerMock.fn();
+export const acceptFn = runnerMock.fn();
+export const terminateFn = runnerMock.fn();
+export const rejectFn = runnerMock.fn();
+export const dropFn = runnerMock.fn();
+export const transferFn = runnerMock.fn();
+export const flipFn = runnerMock.fn();
+export const startRecordFn = runnerMock.fn();
+export const stopRecordFn = runnerMock.fn();
 
 interface PartyData {
   partyId: string;
@@ -68,7 +75,7 @@ export class FakeSession {
   }
 
   id: string;
-  _ua: WebPhoneUserAgent;
+  _ua: SessionUserAgent;
   __rc_callStatus: string;
   __rc_isOnMute?: boolean;
   startTime: Date;
@@ -92,7 +99,7 @@ export class FakeSession {
   __rc_minimized?: boolean;
   __rc_lastActiveTime?: number;
   __rc_partyData: PartyData;
-  _events: Record<string, ((...args: any) => void)[]>;
+  _events: Record<string, SessionEventListener[]>;
 
   constructor(
     {
@@ -112,7 +119,7 @@ export class FakeSession {
       callId: string;
       telephonyStatus?: TelephonyStatus;
     },
-    userAgent,
+    userAgent: SessionUserAgent,
   ) {
     partyId += 1;
     this._ua = userAgent;
@@ -159,7 +166,7 @@ export class FakeSession {
     this._events = {};
   }
 
-  on(event, cb) {
+  on(event: string, cb: SessionEventListener) {
     if (!this._events[event]) {
       this._events[event] = [];
     }
@@ -167,10 +174,14 @@ export class FakeSession {
   }
 
   get localHold() {
-    return this.__rc_callStatus === sessionStatus.onHold;
+    // Legacy and normalized adapters share this SIP mock.
+    return (
+      this.__rc_callStatus === sessionStatus.onHold ||
+      this.__rc_callStatus === 'onHold'
+    );
   }
 
-  trigger(event, ...args) {
+  trigger(event: string, ...args: unknown[]) {
     if (this._events[event]) {
       this._events[event].forEach((cb) => {
         cb(...args);
@@ -179,7 +190,7 @@ export class FakeSession {
   }
 
   // Change Session Id
-  accept(acceptOptions) {
+  accept(acceptOptions?: unknown) {
     this.__rc_callStatus = sessionStatus.connected;
     this.trigger('accepted', acceptOptions);
     return acceptFn(this.id);
@@ -238,35 +249,35 @@ export class FakeSession {
     return unholdFn(this.id);
   }
 
-  replyWithMessage(replyOptions) {
+  replyWithMessage(replyOptions: SessionReplyOptions) {
     this.reject();
     replyFn(replyOptions);
   }
 
-  async forward(validPhoneNumber, acceptOptions) {
+  async forward(validPhoneNumber: string, acceptOptions?: unknown) {
     this.reject();
     forwardFn(validPhoneNumber, acceptOptions);
     return Promise.resolve(validPhoneNumber);
   }
 
-  dtmf(value) {
+  dtmf(value: string) {
     return value;
   }
 
-  async blindTransfer(validPhoneNumber) {
+  async blindTransfer(validPhoneNumber: string) {
     this.trigger('refer');
     transferFn(validPhoneNumber);
     return Promise.resolve(validPhoneNumber);
   }
 
-  async transfer(validPhoneNumber) {
+  async transfer(validPhoneNumber: string) {
     delete this._ua.sessions[this.id];
     this.trigger('refer');
     transferFn(validPhoneNumber);
     return Promise.resolve(validPhoneNumber);
   }
 
-  async flip(flipValue, sessionId) {
+  async flip(flipValue: string, sessionId?: string) {
     flipFn(flipValue, sessionId);
     this.__rc_isOnFlip = true;
     return Promise.resolve({ flipValue, sessionId });

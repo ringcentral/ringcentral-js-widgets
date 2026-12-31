@@ -50,7 +50,10 @@ export class SecretDevToolView extends RcViewModule {
     this._setExpanded(val);
   }
 
-  constructor(private _storage: StoragePlugin, private _locale: Locale) {
+  constructor(
+    private _storage: StoragePlugin,
+    private _locale: Locale,
+  ) {
     super();
     this._storage.enable(this);
   }

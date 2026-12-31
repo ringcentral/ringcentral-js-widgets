@@ -32,6 +32,7 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { CloseAlertMessage } from '../../../steps/Alert';
 import {
@@ -60,11 +61,11 @@ import {
 } from '../../../steps/Settings';
 
 beforeEach(() => {
-  window.open = jest.fn();
+  window.open = vi.fn();
 });
 
 afterEach(() => {
-  jest.resetAllMocks();
+  vi.resetAllMocks();
 });
 
 const brandData = [

@@ -45,6 +45,22 @@ import { filter, find, isEmpty, pick } from 'ramda';
 
 import { VideoConfiguration } from '../VideoConfiguration';
 
+import {
+  ASSISTED_USERS_MYSELF,
+  COMMON_SETTINGS,
+  DEFAULT_LOCK_SETTINGS,
+  LAST_MEETING_SETTINGS,
+  PMIRequirePassword,
+  RCM_PASSWORD_REGEX,
+  SAVED_DEFAULT_MEETING_SETTINGS,
+} from './constants';
+import {
+  getExtensionName,
+  getHostId,
+  getRcmUriRegExp,
+  getRcvUriRegExp,
+} from './helper';
+import { t } from './i18n';
 import type {
   CommonPersonalMeetingSettings,
   DefaultScheduleLockedSettings,
@@ -69,22 +85,6 @@ import type {
   UserSettings,
   UserTelephonySettingResponse,
 } from './Meeting.interface';
-import {
-  ASSISTED_USERS_MYSELF,
-  COMMON_SETTINGS,
-  DEFAULT_LOCK_SETTINGS,
-  LAST_MEETING_SETTINGS,
-  PMIRequirePassword,
-  RCM_PASSWORD_REGEX,
-  SAVED_DEFAULT_MEETING_SETTINGS,
-} from './constants';
-import {
-  getExtensionName,
-  getHostId,
-  getRcmUriRegExp,
-  getRcvUriRegExp,
-} from './helper';
-import { t } from './i18n';
 import { MeetingErrors } from './meetingErrors';
 import {
   createMeetingOperationError,

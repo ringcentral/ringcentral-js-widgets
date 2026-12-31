@@ -19,9 +19,9 @@ import { delegate } from '../lib/decorators/delegate';
 import { getLocalMfeMeta } from '../lib/getMfeMetaLocal';
 import { logger } from '../lib/logger';
 
+import { takeUntilAppDestroy } from './destroy';
 import { isSameWorkerUrl } from './Initiator.utils';
 import { PortManager } from './PortManager';
-import { takeUntilAppDestroy } from './destroy';
 
 type InitializeCallbacks = () => void | Promise<void>;
 

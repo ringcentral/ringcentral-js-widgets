@@ -1,6 +1,7 @@
-/* eslint-disable jest/expect-expect */
 import { render, fireEvent } from '@ringcentral-integration/test-utils';
 import React from 'react';
+/* eslint-disable jest/expect-expect */
+import { vi } from 'vitest';
 
 import {
   AudioSettingsPanel,
@@ -13,12 +14,12 @@ describe('AudioSettingsPanel', () => {
     availableInputDevices: [],
     availableOutputDevices: [],
     callVolume: 0,
-    checkUserMedia: jest.fn(),
+    checkUserMedia: vi.fn(),
     currentLocale: 'en-US',
     inputDeviceDisabled: false,
     inputDeviceId: '',
-    onBackButtonClick: jest.fn(),
-    onSave: jest.fn(),
+    onBackButtonClick: vi.fn(),
+    onSave: vi.fn(),
     outputDeviceDisabled: false,
     outputDeviceId: '',
     ringtoneVolume: 0,

@@ -3,8 +3,8 @@ import { Xmd } from '@ringcentral/spring-icon';
 import { Icon, IconButton, IconProps } from '@ringcentral/spring-ui';
 import React, { FC } from 'react';
 
-import { TextMiddleEllipsis } from './TextMiddleEllipsis';
 import i18n from './i18n';
+import { TextMiddleEllipsis } from './TextMiddleEllipsis';
 
 type AttachmentItemActionProps = {
   onClick?: () => void;

@@ -1,7 +1,10 @@
 export class ObjectProxy<Target extends object> {
   _chainSteps: Array<string | symbol> = [];
 
-  constructor(private _target: Target, private _delegateTarget?: Target) {
+  constructor(
+    private _target: Target,
+    private _delegateTarget?: Target,
+  ) {
     this._target = _target ?? {};
   }
 

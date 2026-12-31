@@ -1,5 +1,3 @@
-import { expect } from 'chai';
-
 import { hasNoAreaCode } from './hasNoAreaCode';
 
 describe('hasNoAreaCode', () => {
@@ -9,7 +7,7 @@ describe('hasNoAreaCode', () => {
       countryCode: 'US',
       areaCode: '666',
     });
-    expect(result).to.equal(false);
+    expect(result).toBe(false);
   });
 
   it('should return false if phoneNumber is hasPlus', () => {
@@ -18,7 +16,7 @@ describe('hasNoAreaCode', () => {
       countryCode: 'US',
       areaCode: '666',
     });
-    expect(result).to.equal(false);
+    expect(result).toBe(false);
   });
 
   it('should return false if phoneNumber length is not 7', () => {
@@ -27,7 +25,7 @@ describe('hasNoAreaCode', () => {
       countryCode: 'US',
       areaCode: '666',
     });
-    expect(result).to.equal(false);
+    expect(result).toBe(false);
   });
 
   it('should return false if phoneNumber length is 7 and countryCode is not CA or US', () => {
@@ -36,7 +34,7 @@ describe('hasNoAreaCode', () => {
       countryCode: 'GB',
       areaCode: '',
     });
-    expect(result).to.equal(false);
+    expect(result).toBe(false);
   });
 
   it('should return false if phoneNumber length is 7, countryCode is CA and has areaCode', () => {
@@ -45,7 +43,7 @@ describe('hasNoAreaCode', () => {
       countryCode: 'CA',
       areaCode: '666',
     });
-    expect(result).to.equal(false);
+    expect(result).toBe(false);
   });
 
   it('should return false if phoneNumber length is 7, countryCode is US and has areaCode', () => {
@@ -54,7 +52,7 @@ describe('hasNoAreaCode', () => {
       countryCode: 'US',
       areaCode: '666',
     });
-    expect(result).to.equal(false);
+    expect(result).toBe(false);
   });
 
   it('should return true if phoneNumber length is 7, countryCode is US and has not areaCode', () => {
@@ -63,7 +61,7 @@ describe('hasNoAreaCode', () => {
       countryCode: 'US',
       areaCode: '',
     });
-    expect(result).to.equal(true);
+    expect(result).toBe(true);
   });
 
   it('should return true if phoneNumber length is 7, countryCode is CA and has not areaCode', () => {
@@ -72,6 +70,6 @@ describe('hasNoAreaCode', () => {
       countryCode: 'CA',
       areaCode: '',
     });
-    expect(result).to.equal(true);
+    expect(result).toBe(true);
   });
 });

@@ -71,8 +71,7 @@ const MultiCallAnswerButton: React.FC<MultiCallAnswerButtonProps> = (props) => {
   );
 };
 MultiCallAnswerButton.defaultProps = {
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'string | un... Remove this comment to see the full error message
-  className: null,
+  className: undefined,
   isEndOtherCall: true,
   width: '100%',
   height: '100%',

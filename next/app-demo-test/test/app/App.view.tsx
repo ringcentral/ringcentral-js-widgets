@@ -27,7 +27,7 @@ import {
   ConversationsView,
   ConversationView,
 } from '@ringcentral-integration/micro-message/src/app/views';
-import { Webphone } from '@ringcentral-integration/micro-phone/src/app/services';
+import type { WebphoneLike } from '@ringcentral-integration/micro-phone/src/app/services/Webphone';
 import {
   ActiveCallsView,
   CallBadgeView,
@@ -51,6 +51,7 @@ import {
   UserGuideView,
 } from '@ringcentral-integration/micro-setting/src/app/views';
 import {
+  inject,
   injectable,
   PortManager,
   RcViewModule,
@@ -99,7 +100,7 @@ export class AppView extends RcViewModule {
     private _recentActivityView: RecentActivityView,
     private _activeCallsView: ActiveCallsView,
     private _loginView: LoginView,
-    private _webphone: Webphone,
+    @inject('Webphone') private _webphone: WebphoneLike,
     private _contacts: Contacts,
     private _headerView: HeaderView,
     private _headerNavView: HeaderNavView,

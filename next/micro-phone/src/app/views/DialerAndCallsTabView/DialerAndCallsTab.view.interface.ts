@@ -3,7 +3,8 @@ import type {
   TabContentViewChildren,
 } from '@ringcentral-integration/widgets/components/TabContentView';
 
-import type { CallingSettings, CallMonitor, Webphone } from '../../services';
+import type { CallingSettings, CallMonitor } from '../../services';
+import type { WebphoneLike } from '../../services/Webphone';
 
 export interface DialerAndCallsTabViewOptions {
   component?: typeof TabContentView;
@@ -12,7 +13,7 @@ export interface DialerAndCallsTabViewOptions {
 export interface DialerAndCallsTabViewProps {
   hasActiveCalls?: (options: {
     callingSettings: CallingSettings;
-    webphone?: Webphone;
+    webphone?: WebphoneLike;
     callMonitor?: CallMonitor;
   }) => boolean;
   children?: TabContentViewChildren;

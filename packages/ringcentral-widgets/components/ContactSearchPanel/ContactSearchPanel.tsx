@@ -51,8 +51,8 @@ import { TextWithHighlight } from '../TextWithHighlight/TextWithHighlight';
 import type { TabsEnumType } from './ContactSearchPanelEnum';
 import { TabsEnum } from './ContactSearchPanelEnum';
 import { DoNotCallIndicator } from './DoNotCallIndicator';
-import { HelpTextSection } from './HelpTextSection';
 import { generateOptionsMap, generateTabs } from './helper';
+import { HelpTextSection } from './HelpTextSection';
 import i18n, { type I18nKey } from './i18n';
 import {
   CallQueueIcon,

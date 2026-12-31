@@ -113,7 +113,7 @@ export function hashLogIdentifier(
   const key =
     _saltOrDeviceKey instanceof Uint8Array
       ? _saltOrDeviceKey
-      : deviceKey ?? ensurePiiDeviceKey().key;
+      : (deviceKey ?? ensurePiiDeviceKey().key);
 
   return redactUserId(String(value), key);
 }

@@ -2,8 +2,8 @@ import type { AccountInfo } from '@ringcentral-integration/commons/modules/Accou
 import type { AppFeatures } from '@ringcentral-integration/commons/modules/AppFeatures';
 import type { Call } from '@ringcentral-integration/commons/modules/Call';
 import type { ComposeText } from '@ringcentral-integration/commons/modules/ComposeText';
-import type { ContactSearch } from '@ringcentral-integration/commons/modules/ContactSearch';
 import type { Contacts } from '@ringcentral-integration/commons/modules/Contacts';
+import type { ContactSearch } from '@ringcentral-integration/commons/modules/ContactSearch';
 import type { ExtensionInfo } from '@ringcentral-integration/commons/modules/ExtensionInfo';
 import type { Locale } from '@ringcentral-integration/commons/modules/Locale';
 import type { RateLimiter } from '@ringcentral-integration/commons/modules/RateLimiter';

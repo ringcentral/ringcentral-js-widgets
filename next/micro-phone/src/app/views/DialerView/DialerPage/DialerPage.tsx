@@ -1,12 +1,10 @@
 import type { Recipient } from '@ringcentral-integration/commons/modules/Call';
 import { useFormattedPhoneNumberFn } from '@ringcentral-integration/micro-auth/src/app/components';
-import { SmartNotesMd } from '@ringcentral/spring-icon';
 import {
   CallButton,
   Dialer,
   DialerPadSoundsMPEG,
   DialPad,
-  IconButton,
 } from '@ringcentral/spring-ui';
 import clsx from 'clsx';
 import React, { forwardRef, useState } from 'react';
@@ -34,7 +32,7 @@ export const DialerPage = forwardRef<any, DialerPageProps>(
       onToNumberChange,
       onCallButtonClick,
       recipient,
-      isSmartNoteEnabled,
+      DialerSmartNotes,
       setRecipient,
       clearRecipient,
       ContactSearch: ToContactSearch,
@@ -96,7 +94,7 @@ export const DialerPage = forwardRef<any, DialerPageProps>(
               className="gap-y-2"
             />
 
-            <div className="flex justify-center items-center pt-2">
+            <div className="flex justify-center items-center pt-2 relative w-full">
               <CallButton
                 variant="start"
                 size="medium"
@@ -105,19 +103,7 @@ export const DialerPage = forwardRef<any, DialerPageProps>(
                 aria-label="start call"
                 onClick={() => onCallButtonClick({ clickDialerToCall: true })}
               />
-              {/* AI Note */}
-              {isSmartNoteEnabled && (
-                <div className="flex items-center justify-center gap-1 absolute flex-col -translate-x-[72px] translate-y-2">
-                  <IconButton
-                    shape="squircle"
-                    color="secondary"
-                    symbol={SmartNotesMd}
-                  />
-                  <div className="typography-detail text-neutral-b2">
-                    Notes off
-                  </div>
-                </div>
-              )}
+              {DialerSmartNotes && <DialerSmartNotes />}
             </div>
           </main>
         </div>

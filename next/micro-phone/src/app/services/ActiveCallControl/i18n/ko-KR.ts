@@ -18,6 +18,8 @@ export default {
   toVoiceMailError: '내부 오류로 인해 통화를 음성 사서함으로 보낼 수 없습니다.',
   transferError: '통화를 전달할 수 없습니다. 나중에 다시 시도하세요.',
   forwardSuccess: '착신 전환됨',
+  forwardUnconfirmed:
+    '통화 전달 여부를 확인할 수 없습니다. 다시 시도하기 전에 통화를 확인하세요.',
   somethingWentWrong: '문제가 발생했습니다. 다시 시도하세요.',
   noOutboundCallWithoutDL:
     '현재 내선에서 브라우저를 사용하여 발신 전화를 걸 수 없습니다. 계정 담당자에게 문의하여 업그레이드하세요.',
@@ -41,6 +43,7 @@ export default {
 // @key: @#@"toVoiceMailError"@#@ @source: @#@"Cannot send call to voicemail due to internal error"@#@
 // @key: @#@"transferError"@#@ @source: @#@"Cannot transfer the call. Please try again later."@#@
 // @key: @#@"forwardSuccess"@#@ @source: @#@"Call forwarded"@#@
+// @key: @#@"forwardUnconfirmed"@#@ @source: @#@"Could not confirm forwarding. Check the call before trying again."@#@
 // @key: @#@"somethingWentWrong"@#@ @source: @#@"Something went wrong. Please try again."@#@
 // @key: @#@"noOutboundCallWithoutDL"@#@ @source: @#@"Your extension is not allowed to make outbound calls with browser currently, please contact your account representative for an upgrade."@#@
 // @key: @#@"tooManyParticipants"@#@ @source: @#@"Maximum number of participants is reached."@#@

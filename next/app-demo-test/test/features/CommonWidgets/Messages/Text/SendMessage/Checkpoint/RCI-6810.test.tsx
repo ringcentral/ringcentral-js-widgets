@@ -1,3 +1,21 @@
+import {
+  p3,
+  it,
+  autorun,
+  examples,
+  Scenario,
+  Step,
+  Then,
+  title,
+  When,
+  StepFunction,
+  screen,
+  UseFakeTimers,
+  AdvanceTimersByTime,
+  UseRealTimers,
+  WaitForRenderReady,
+  common,
+} from '@ringcentral-integration/test-utils';
 /**
  * RCI-6810: Error handling when sending MMS
  * https://test_it_domain/test-cases/RCI-6810
@@ -33,24 +51,7 @@
  * > Go to the 'Messages' tab
  * > Click 'Compose Text' icon
  */
-import {
-  p3,
-  it,
-  autorun,
-  examples,
-  Scenario,
-  Step,
-  Then,
-  title,
-  When,
-  StepFunction,
-  screen,
-  UseFakeTimers,
-  AdvanceTimersByTime,
-  UseRealTimers,
-  WaitForRenderReady,
-  common,
-} from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { CheckToastMessage } from '../../../../../../steps/Alert';
 import { ClickItemByDataSign } from '../../../../../../steps/Common';
@@ -74,8 +75,8 @@ import {
   NavigateToMessagesTab,
 } from '../../../../../../steps/Navigate';
 
-jest.mock('use-file-upload', () => {
-  const { selectFileFn } = jest.requireActual(
+vi.mock('use-file-upload', async () => {
+  const { selectFileFn } = await vi.importActual(
     '../../../../../../steps/Messages/Files/selectFileFn',
   );
 

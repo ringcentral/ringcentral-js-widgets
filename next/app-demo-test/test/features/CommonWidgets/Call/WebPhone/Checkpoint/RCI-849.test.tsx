@@ -1,15 +1,5 @@
-/**
- * RCI-849: Multiple calls incoming_End current call
- * https://test_it_domain/test-cases/RCI-849
- * Preconditions:
- * 2. User has logged into RC CTI App
- * Entry point(/s):
- * Make a call and keep in call control page
- */
-import {
-  CallMonitor,
-  Webphone,
-} from '@ringcentral-integration/micro-phone/src/app/services';
+import { CallMonitor } from '@ringcentral-integration/micro-phone/src/app/services';
+import { spyOnWebphone } from '@ringcentral-integration/micro-phone/test/utils/spyOnWebphone';
 import type { StepFunction } from '@ringcentral-integration/test-utils';
 import {
   And,
@@ -24,6 +14,14 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+/**
+ * RCI-849: Multiple calls incoming_End current call
+ * https://test_it_domain/test-cases/RCI-849
+ * Preconditions:
+ * 2. User has logged into RC CTI App
+ * Entry point(/s):
+ * Make a call and keep in call control page
+ */
 
 import {
   AnswerCall,
@@ -62,8 +60,8 @@ export class RCI849 extends Step {
           <MockPresence repeat={0} />,
           Login,
           ((_, { app }) => {
-            const webphone = app.container.got(Webphone)!;
-            jest.spyOn(webphone, 'hangup');
+            const webphone = app.container.got('Webphone')!;
+            spyOnWebphone(app, 'hangup');
           }) as StepFunction,
         ]}
       >
@@ -107,7 +105,7 @@ export class RCI849 extends Step {
 								The status of the rest calls should be remained"
           action={[
             ((_, { app }) => {
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
               // The current call is ended
               expect(webphone.hangup).toHaveBeenCalledWith(this.currentCallId);
             }) as StepFunction,

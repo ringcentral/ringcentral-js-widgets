@@ -25,9 +25,9 @@ import { MigrateToPluginAlert } from '../MeetingAlert';
 import { ExtendedTooltip } from '../MeetingConfigsV2/ExtendedTooltip';
 import { SpinnerOverlay } from '../SpinnerOverlay';
 
-import { MeetingSettingsCard } from './MeetingSettingsCard';
 import { RCV_SCHEDULE_ON_BEHALF_GUIDANCE_LINK } from './constants';
 import { t } from './i18n';
+import { MeetingSettingsCard } from './MeetingSettingsCard';
 import { StyledListItem, StyledRcCard, TitleWrapper } from './styled';
 import styles from './styles.scss';
 

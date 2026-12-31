@@ -38,7 +38,7 @@ function messageThreadLogIdentityFunction(item: {
 @injectable({
   name: 'MessageThreadLogger',
 })
-export class MessageThreadLogger extends LoggerBase {
+export class MessageThreadLogger<TResult = void> extends LoggerBase<TResult> {
   _logFunction = this._messageThreadLoggerOptions.logFunction;
 
   _readyCheckFunction = this._messageThreadLoggerOptions.readyCheckFunction;
@@ -48,7 +48,7 @@ export class MessageThreadLogger extends LoggerBase {
   constructor(
     protected _messageThread: MessageThread,
     @inject('MessageThreadLoggerOptions')
-    protected _messageThreadLoggerOptions: MessageThreadLoggerOptions,
+    protected _messageThreadLoggerOptions: MessageThreadLoggerOptions<TResult>,
     protected _storage: StoragePlugin,
     @optional() protected _contactMatcher?: ContactMatcher,
   ) {
@@ -142,7 +142,7 @@ export class MessageThreadLogger extends LoggerBase {
   } & T) {
     const conversation = this.getThreadConversation(conversationId);
     if (!conversation) return;
-    await this.log({
+    return await this.log({
       item: conversation,
       correspondentEntity,
       redirect,

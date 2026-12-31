@@ -16,6 +16,7 @@ import {
 } from '@ringcentral-integration/micro-core/src/app/services';
 import {
   action,
+  ClientInteraction,
   delegate,
   fromWatchValue,
   injectable,
@@ -34,7 +35,7 @@ import { ActiveCallControl } from '../ActiveCallControl';
 import { callingModes, CallingSettings } from '../CallingSettings';
 import { Ringout, ringoutErrors } from '../Ringout';
 import { Softphone } from '../Softphone';
-import { Webphone } from '../Webphone';
+import type { WebphoneLike } from '../Webphone';
 
 import type {
   CallOptions,
@@ -67,7 +68,8 @@ export class Call<K extends Recipient = Recipient> extends RcModule {
     protected _appFeatures: AppFeatures,
     protected _portManager: PortManager,
     protected _activeCallControl: ActiveCallControl,
-    @optional() protected _webphone?: Webphone,
+    @optional() protected _clientInteraction?: ClientInteraction,
+    @optional('Webphone') protected _webphone?: WebphoneLike,
     @optional()
     protected _availabilityMonitor?: AvailabilityMonitor,
     @optional('CallOptions') protected _callOptions?: CallOptions,
@@ -250,131 +252,140 @@ export class Call<K extends Recipient = Recipient> extends RcModule {
     clickDialerToCall,
     isValidNumber,
   }: MakeCallParams<K>) {
-    let session = null;
     const { phoneNumber, extendedControls } = extractControls(input);
     const toNumber =
       (recipient && (recipient.phoneNumber || recipient.extension)) ||
       phoneNumber;
     if (isBlank(toNumber)) {
-      this._toast.warning({
-        message: t('noToNumber'),
-      });
-    } else {
-      const isConnected = await this.connectOnServer({
-        isConference,
-        phoneNumber,
-        recipient,
-        contactResourceType: recipient?.type || null,
-        callSettingMode: this._callingSettings.callingMode!,
-        isValidNumber,
-        clickDialerToCall,
-      });
+      this._toast.warning({ message: t('noToNumber') });
+      return null;
+    }
 
-      if (!isConnected) {
+    try {
+      if (this._callingSettings.isWebphoneMode) {
+        await this._clientInteraction?.ensureCurrentClient();
+      }
+    } catch (error) {
+      this.logger.warn('current client interaction claim failed', { error });
+    }
+
+    const isConnected = await this.connectOnServer({
+      isConference,
+      phoneNumber,
+      recipient,
+      contactResourceType: recipient?.type || null,
+      callSettingMode: this._callingSettings.callingMode!,
+      isValidNumber,
+      clickDialerToCall,
+    });
+    if (!isConnected) return null;
+
+    return this._makeConnectedCall({
+      toNumber,
+      fromNumber,
+      isConference,
+      extendedControls,
+    });
+  }
+
+  private async _makeConnectedCall({
+    toNumber,
+    fromNumber,
+    isConference,
+    extendedControls,
+  }: {
+    toNumber: string;
+    fromNumber?: string | null;
+    isConference: boolean;
+    extendedControls?: string[];
+  }) {
+    try {
+      const normalizedFromNumber =
+        fromNumber === 'undefined' ? null : fromNumber;
+      if (
+        this._callingSettings.callingMode === callingModes.ringout &&
+        this._callingSettings.myLocation === toNumber
+      ) {
+        this._toast.danger({
+          message: t('fromAndToNumberIsSame'),
+          ttl: 0,
+        });
+        await this.connectErrorOnServer();
         return null;
       }
-
-      try {
-        let validatedNumbers;
-        if (fromNumber === 'undefined') {
-          fromNumber = null;
-        }
-        if (
-          this._callingSettings.callingMode === callingModes.ringout &&
-          this._callingSettings.myLocation === toNumber
-        ) {
-          this._toast.danger({
-            message: t('fromAndToNumberIsSame'),
-            ttl: 0,
-          });
-          await this.connectErrorOnServer();
-          return null;
-        }
-        if (this._appFeatures?.isEDPEnabled) {
-          validatedNumbers = await this._getValidatedNumbers({
+      const validatedNumbers = this._appFeatures?.isEDPEnabled
+        ? await this._getValidatedNumbers({
             toNumber,
-            fromNumber: fromNumber!,
+            fromNumber: normalizedFromNumber!,
+            isConference,
+          })
+        : this._getNumbers({
+            toNumber,
+            fromNumber: normalizedFromNumber,
             isConference,
           });
-        } else {
-          validatedNumbers = this._getNumbers({
-            toNumber,
-            fromNumber,
-            isConference,
-          });
-        }
-        if (validatedNumbers) {
-          if (validatedNumbers.toNumber) {
-            await this.setLastValidatedToNumberOnServer(
-              validatedNumbers.toNumber,
-            );
-          }
-
-          session = await this._makeCall({
-            ...validatedNumbers,
-            extendedControls,
-            toNumber: validatedNumbers.toNumber!,
-            fromNumber: validatedNumbers.fromNumber!,
-          });
-          await this.connectSuccessOnServer(this._callingSettings.callingMode!);
-        } else {
-          await this.connectErrorOnServer();
-        }
-      } catch (error: any) {
-        const { feature } = (await error?.response?.clone().json()) || {};
-        const statusCode = error?.response?.status;
-        const errorType = error?.type;
-
-        if (
-          errorType &&
-          !error.message &&
-          // when error is in i18n map or be a noAreaCode error
-          (t(errorType) !== errorType || errorType === 'noAreaCode')
-        ) {
-          // validate format error
-          if (errorType === 'noAreaCode') {
-            this._numberValidate.openNoAreaCodeToast();
-          } else {
-            this._toast.warning({
-              message: t(errorType, { brand: this._brand.name }),
-              allowDuplicates: false,
-            });
-          }
-        } else if (error.message === ringoutErrors.firstLegConnectFailed) {
-          this._toast.warning({
-            message: t('connectFailed'),
-          });
-        } else if (error.message === 'Failed to fetch') {
-          this._toast.danger({
-            message: t('networkError'),
-          });
-        } else if (
-          feature &&
-          feature.includes('InternationalCalls') &&
-          statusCode === 403
-        ) {
-          // ringout call may not have international permission, then first leg can't be create
-          // directly, customer will not be able to hear the voice prompt, so show a warning
-          this._toast.danger({
-            message: t('noInternational', {
-              brand: this._brand.name,
-            }),
-          });
-        } else if (error.message !== 'Refresh token has expired') {
-          if (
-            !this._availabilityMonitor ||
-            !this._availabilityMonitor.checkIfHAError(error)
-          ) {
-            this._toast.danger({
-              message: t('internalError'),
-            });
-          }
-        }
+      if (!validatedNumbers) {
         await this.connectErrorOnServer();
-        throw error;
+        return null;
       }
+      if (validatedNumbers.toNumber) {
+        await this.setLastValidatedToNumberOnServer(validatedNumbers.toNumber);
+      }
+      const session = await this._makeCall({
+        ...validatedNumbers,
+        extendedControls,
+        toNumber: validatedNumbers.toNumber!,
+        fromNumber: validatedNumbers.fromNumber!,
+      });
+      await this.connectSuccessOnServer(this._callingSettings.callingMode!);
+      return session;
+    } catch (error: any) {
+      await this._handleCallError(error);
+      await this.connectErrorOnServer();
+      throw error;
     }
-    return session;
+  }
+
+  private async _handleCallError(error: any) {
+    const { feature } = (await error?.response?.clone().json()) || {};
+    const statusCode = error?.response?.status;
+    const errorType = error?.type;
+    if (
+      errorType &&
+      !error.message &&
+      (t(errorType) !== errorType || errorType === 'noAreaCode')
+    ) {
+      if (errorType === 'noAreaCode') {
+        this._numberValidate.openNoAreaCodeToast();
+      } else {
+        this._toast.warning({
+          message: t(errorType, { brand: this._brand.name }),
+          allowDuplicates: false,
+        });
+      }
+      return;
+    }
+    if (error.message === ringoutErrors.firstLegConnectFailed) {
+      this._toast.warning({ message: t('connectFailed') });
+      return;
+    }
+    if (error.message === 'Failed to fetch') {
+      this._toast.danger({ message: t('networkError') });
+      return;
+    }
+    if (feature?.includes('InternationalCalls') && statusCode === 403) {
+      this._toast.danger({
+        message: t('noInternational', { brand: this._brand.name }),
+      });
+      return;
+    }
+    if (
+      error.message !== 'Refresh token has expired' &&
+      (!this._availabilityMonitor ||
+        !this._availabilityMonitor.checkIfHAError(error))
+    ) {
+      this._toast.danger({ message: t('internalError') });
+    }
   }
 
   _getNumbers({

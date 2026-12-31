@@ -5,8 +5,10 @@ import type { Locale } from '@ringcentral-integration/commons/modules/Locale';
 import type TabManager from '@ringcentral-integration/commons/modules/TabManager';
 import type { LoginUrlOptions } from '@ringcentral/sdk';
 
-export interface OAuthOptions
-  extends Pick<LoginUrlOptions, 'redirectUri' | 'uiOptions'> {}
+export interface OAuthOptions extends Pick<
+  LoginUrlOptions,
+  'redirectUri' | 'uiOptions'
+> {}
 
 export interface Deps {
   locale: Locale;

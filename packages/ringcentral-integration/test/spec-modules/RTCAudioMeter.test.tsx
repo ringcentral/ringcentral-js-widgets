@@ -1,3 +1,5 @@
+import { vi } from 'vitest';
+
 import { RTCAudioMeter } from '../../modules/VolumeInspector/RTCAudioMeter';
 
 describe('RTCAudioMeter', () => {
@@ -14,9 +16,9 @@ describe('RTCAudioMeter', () => {
   describe('_initialize', () => {
     it('check _initialize', () => {
       RTCAudioMeter['_audioCtx'] = {
-        createAnalyser: jest.fn().mockReturnValue({}),
-        createMediaStreamSource: jest.fn().mockReturnValue({
-          connect: jest.fn(),
+        createAnalyser: vi.fn().mockReturnValue({}),
+        createMediaStreamSource: vi.fn().mockReturnValue({
+          connect: vi.fn(),
         }),
       } as any;
       audioMeter!._initialize();
@@ -29,8 +31,8 @@ describe('RTCAudioMeter', () => {
     it('should update the input stream', async () => {
       const input = new MediaStream();
       RTCAudioMeter['_audioCtx'] = {
-        createMediaStreamSource: jest.fn().mockReturnValue({
-          connect: jest.fn(() => {
+        createMediaStreamSource: vi.fn().mockReturnValue({
+          connect: vi.fn(() => {
             throw new Error('Test error');
           }),
         }),
@@ -50,15 +52,13 @@ describe('RTCAudioMeter', () => {
     it('should disconnect the old audio source if it exists', async () => {
       const input = new MediaStream();
       audioMeter!['_source'] = {
-        disconnect: jest.fn(),
+        disconnect: vi.fn(),
       } as any;
       RTCAudioMeter['_audioCtx'] = {
-        createMediaStreamSource: jest
-          .fn()
-          .mockReturnValue({ connect: jest.fn() }),
+        createMediaStreamSource: vi.fn().mockReturnValue({ connect: vi.fn() }),
       } as any;
       audioMeter!['_analyser'] = {} as any;
-      const disconnectSpy = jest.spyOn(audioMeter!['_source']!, 'disconnect');
+      const disconnectSpy = vi.spyOn(audioMeter!['_source']!, 'disconnect');
       await audioMeter!.updateInputStream(input);
       expect(disconnectSpy).toHaveBeenCalled();
     });
@@ -67,13 +67,11 @@ describe('RTCAudioMeter', () => {
       const input = new MediaStream();
       audioMeter!['_analyser'] = {} as any;
       RTCAudioMeter['_audioCtx'] = {
-        createMediaStreamSource: jest
-          .fn()
-          .mockReturnValue({ connect: jest.fn() }),
+        createMediaStreamSource: vi.fn().mockReturnValue({ connect: vi.fn() }),
         state: 'suspended',
-        resume: jest.fn(),
+        resume: vi.fn(),
       } as any;
-      const resumeSpy = jest.spyOn(RTCAudioMeter['_audioCtx']!, 'resume');
+      const resumeSpy = vi.spyOn(RTCAudioMeter['_audioCtx']!, 'resume');
       await audioMeter!.updateInputStream(input);
       expect(resumeSpy).toHaveBeenCalled();
     });
@@ -82,11 +80,9 @@ describe('RTCAudioMeter', () => {
       const input = document.createElement('audio');
       audioMeter!['_analyser'] = {} as any;
       RTCAudioMeter['_audioCtx'] = {
-        createMediaElementSource: jest
-          .fn()
-          .mockReturnValue({ connect: jest.fn() }),
+        createMediaElementSource: vi.fn().mockReturnValue({ connect: vi.fn() }),
       } as any;
-      const createMediaElementSourceSpy = jest.spyOn(
+      const createMediaElementSourceSpy = vi.spyOn(
         RTCAudioMeter['_audioCtx']!,
         'createMediaElementSource',
       );
@@ -111,7 +107,7 @@ describe('RTCAudioMeter', () => {
       audioMeter!['_analyser'] = {} as any;
       audioMeter!['_data'] = new Uint8Array(32);
       RTCAudioMeter['_audioCtx'] = { state: 'running' } as any;
-      audioMeter!['_analyser']!.getByteFrequencyData = jest.fn();
+      audioMeter!['_analyser']!.getByteFrequencyData = vi.fn();
       audioMeter!['_data'].fill(100);
       const micLevel = audioMeter!.getMicLevel();
       expect(micLevel).toBeGreaterThanOrEqual(0);
@@ -123,7 +119,7 @@ describe('RTCAudioMeter', () => {
       audioMeter!['_analyser'] = {} as any;
       audioMeter!['_data'] = new Uint8Array(32);
       audioMeter!['_audioCtx'] = { state: 'running' } as any;
-      audioMeter!['_analyser']!.getByteFrequencyData = jest.fn(() => {
+      audioMeter!['_analyser']!.getByteFrequencyData = vi.fn(() => {
         throw new Error('Test error');
       });
       const micLevel = audioMeter!.getMicLevel();

@@ -35,6 +35,8 @@ export interface TemplateItemProps {
   onDeleteTemplate: (id: string) => Promise<boolean>;
   onCancelEdit: () => void;
   isLoading: boolean;
+  /** Company templates only expose Apply to users without the edit permission. */
+  canManage?: boolean;
 }
 
 const actionButtonProps: IconButtonProps = {
@@ -59,6 +61,7 @@ export const TemplateItem: React.FunctionComponent<TemplateItemProps> = ({
   onDeleteTemplate,
   onCancelEdit,
   isLoading,
+  canManage = true,
 }) => {
   const { t } = useLocale(i18n);
   const [editTitle, setEditTitle] = useState('');
@@ -205,7 +208,9 @@ export const TemplateItem: React.FunctionComponent<TemplateItemProps> = ({
                           symbol: TrashMd,
                           onClick: () => onDeleteTemplate(template.id),
                         },
-                      ]}
+                      ].filter(
+                        (button) => button.actionType === 'apply' || canManage,
+                      )}
                     />
                   </div>
                 )}

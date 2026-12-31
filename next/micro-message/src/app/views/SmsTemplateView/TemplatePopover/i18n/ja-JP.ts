@@ -3,6 +3,23 @@ export default {
   useTemplate: 'テンプレートを使用',
   addTemplate: '新規テンプレート',
   title: 'テキストメッセージのテンプレート',
+  personal: '個人',
+  company: '会社',
+  noCompanyTemplatesYet:
+    '会社のテキストメッセージテンプレートはまだありません。',
+  companyTemplatesHint:
+    '会社テキストテンプレートについては、管理者にお問い合わせください。',
+  promotionTitleBefore: 'お客様の',
+  promotionTitleFeature: 'SMS会社テンプレート',
+  promotionTitleAfter: 'の先行アクセスは終了しました。',
+  promotionAdminDescriptionBefore:
+    'この機能を引き続きご利用いただくには、アカウントをアップグレードしてください：',
+  promotionAdminDescriptionFeature: 'ビジネスSMSブースター',
+  promotionAdminDescriptionAfter:
+    'で、テンプレート、会社の共有受信トレイ、分析などをご利用いただけます。',
+  promotionUserDescription:
+    'この機能を使用し続ける場合は、会社の管理者に問い合わせてライセンスを購入してください。',
+  learnMore: '詳細を見る',
   fieldTitle: 'テンプレート名',
   fieldTitlePlaceholder: 'テンプレート名を入力',
   fieldContent: 'テンプレートの内容',
@@ -28,6 +45,18 @@ export default {
 // @key: @#@"useTemplate"@#@ @source: @#@"Use template"@#@
 // @key: @#@"addTemplate"@#@ @source: @#@"New template"@#@
 // @key: @#@"title"@#@ @source: @#@"Text message templates"@#@
+// @key: @#@"personal"@#@ @source: @#@"Personal"@#@
+// @key: @#@"company"@#@ @source: @#@"Company"@#@
+// @key: @#@"noCompanyTemplatesYet"@#@ @source: @#@"No company text message templates yet."@#@
+// @key: @#@"companyTemplatesHint"@#@ @source: @#@"Please contact your administrator for company text template."@#@
+// @key: @#@"promotionTitleBefore"@#@ @source: @#@"Your "@#@
+// @key: @#@"promotionTitleFeature"@#@ @source: @#@"SMS Company Templates"@#@
+// @key: @#@"promotionTitleAfter"@#@ @source: @#@" early access has ended."@#@
+// @key: @#@"promotionAdminDescriptionBefore"@#@ @source: @#@"To keep using this feature, upgrade your account with the "@#@
+// @key: @#@"promotionAdminDescriptionFeature"@#@ @source: @#@"Business SMS Booster"@#@
+// @key: @#@"promotionAdminDescriptionAfter"@#@ @source: @#@" for access to templates, a company shared inbox, analytics, and more."@#@
+// @key: @#@"promotionUserDescription"@#@ @source: @#@"If you’d like to keep using this feature, ask your company admin to buy a license."@#@
+// @key: @#@"learnMore"@#@ @source: @#@"Learn more"@#@
 // @key: @#@"fieldTitle"@#@ @source: @#@"Template name"@#@
 // @key: @#@"fieldTitlePlaceholder"@#@ @source: @#@"Enter template name"@#@
 // @key: @#@"fieldContent"@#@ @source: @#@"Template content"@#@

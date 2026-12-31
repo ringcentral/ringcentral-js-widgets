@@ -5,7 +5,6 @@ import {
 } from '@ringcentral-integration/micro-phone/src/app/services';
 import { ModuleStatus } from '@ringcentral-integration/next-core/src/constant';
 import { whenStateChange } from '@ringcentral-integration/next-core/test';
-
 /**
  * RCI-5277: Outbound call should always pop call log section
  * https://test_it_domain/test-cases/RCI-5277

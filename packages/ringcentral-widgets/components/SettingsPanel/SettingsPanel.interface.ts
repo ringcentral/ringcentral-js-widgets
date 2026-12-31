@@ -207,7 +207,8 @@ export interface SwitchLineItemProps extends onSwitchLineItemChange {
 }
 
 export interface SettingsPanelProps
-  extends BasePanelProps,
+  extends
+    BasePanelProps,
     LocaleProps,
     ReportProps,
     CallingProps,

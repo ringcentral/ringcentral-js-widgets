@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 // @ts-expect-error TS(7016): Could not find a declaration file for module 'rc-t... Remove this comment to see the full error message
 import Tooltip from 'rc-tooltip';
+
 import 'rc-tooltip/assets/bootstrap_white.css';
 import React, { Component } from 'react';
 

@@ -1,17 +1,18 @@
-import '@testing-library/jest-dom';
 import { act, render, screen } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
 import React from 'react';
+import { vi } from 'vitest';
 
 import { DurationCounter } from '../../components/DurationCounter';
 
 describe('DurationCounter', () => {
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2023-01-01T00:00:00Z'));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2023-01-01T00:00:00Z'));
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('should render correctly with initial duration', () => {
@@ -24,12 +25,12 @@ describe('DurationCounter', () => {
     expect(screen.getByText('00:00')).toBeInTheDocument();
 
     act(() => {
-      jest.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(1000);
     });
     expect(screen.getByText('00:01')).toBeInTheDocument();
 
     act(() => {
-      jest.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(1000);
     });
     expect(screen.getByText('00:02')).toBeInTheDocument();
   });
@@ -39,7 +40,7 @@ describe('DurationCounter', () => {
     expect(screen.getByText('00:01')).toBeInTheDocument();
 
     act(() => {
-      jest.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(1000);
     });
     expect(screen.getByText('00:02')).toBeInTheDocument();
   });
@@ -70,13 +71,13 @@ describe('DurationCounter', () => {
 
     // Advance 1 second -> raw duration -4, compensated to 1s
     act(() => {
-      jest.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(1000);
     });
     expect(screen.getByText('00:01')).toBeInTheDocument();
 
     // Advance another 1 second -> raw duration -3, compensated to 2s
     act(() => {
-      jest.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(1000);
     });
     expect(screen.getByText('00:02')).toBeInTheDocument();
   });

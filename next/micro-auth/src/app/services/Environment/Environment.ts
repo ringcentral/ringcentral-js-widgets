@@ -1,11 +1,13 @@
 import type { SDKConfig } from '@ringcentral-integration/commons/lib/createSdkConfig';
 import {
   action,
+  canTogglePiiSanitization,
   inject,
   injectable,
   optional,
   delegate,
   RcModule,
+  setLogConfig,
   state,
   StoragePlugin,
   watch,
@@ -49,14 +51,18 @@ export class Environment extends RcModule {
     this._storage.enable(this, {
       whitelist: [
         'server',
-        'aiApiUrl',
-        'smartNotesIframe',
-        'smartNotesEnv',
+        'enableAiNotes',
+        'enablePiiSanitization',
         'recordingHostState',
         'enabled',
         'mfeDepsInfo',
       ],
     });
+    if (canTogglePiiSanitization()) {
+      setLogConfig({
+        isPiiSanitizationEnabled: () => this.enablePiiSanitization,
+      });
+    }
     this.recordingHostState = this._defaultRecordingHost;
     if (globalThis.localStorage && this.mfeName) {
       onUpdateEntry((name, newValue) => {
@@ -144,23 +150,19 @@ export class Environment extends RcModule {
 
   @globalStorage
   @state
-  aiApiUrl = '';
-
-  @globalStorage
-  @state
-  smartNotesIframe = '';
-
-  @globalStorage
-  @state
-  smartNotesEnv = '';
-
-  @globalStorage
-  @state
   recordingHostState: string | null = null;
 
   @globalStorage
   @state
   enabled = false;
+
+  @globalStorage
+  @state
+  enableAiNotes = true;
+
+  @globalStorage
+  @state
+  enablePiiSanitization = true;
 
   @globalStorage
   @state
@@ -172,21 +174,24 @@ export class Environment extends RcModule {
   @action
   private _setEnvData({
     server,
-    aiApiUrl = '',
-    smartNotesIframe = '',
-    smartNotesEnv = '',
     recordingHost,
     enabled,
     allowDataTracking,
     mfeDepsInfo,
+    enableAiNotes = true,
+    enablePiiSanitization,
   }: SetDataOptions) {
     this.server = server;
-    this.aiApiUrl = aiApiUrl;
-    this.smartNotesIframe = smartNotesIframe;
-    this.smartNotesEnv = smartNotesEnv;
     this.recordingHostState = recordingHost;
     this.enabled = enabled;
     this.mfeDepsInfo = JSON.parse(mfeDepsInfo || '[]');
+    this.enableAiNotes = enableAiNotes;
+    if (
+      canTogglePiiSanitization() &&
+      typeof enablePiiSanitization === 'boolean'
+    ) {
+      this.enablePiiSanitization = enablePiiSanitization;
+    }
     this._toggleEnableAnalytics(allowDataTracking);
   }
 
@@ -227,16 +232,15 @@ export class Environment extends RcModule {
   @delegate('server')
   async setData({
     server,
-    aiApiUrl = '',
-    smartNotesIframe = '',
-    smartNotesEnv = '',
     recordingHost,
     enabled,
     allowDataTracking = false,
     environmentChanged = false,
     mfeDepsInfo,
+    enableAiNotes = true,
+    enablePiiSanitization,
   }: SetDataOptions) {
-    // `recordingHost`, `aiApiUrl`, `smartNotesIframe`, and `smartNotesEnv` changes do not need SDK re-init
+    // `recordingHost`, changes do not need SDK re-init
     const isEnvChanged =
       environmentChanged ||
       this.enabled !== enabled ||
@@ -244,13 +248,12 @@ export class Environment extends RcModule {
 
     this._setEnvData({
       server,
-      aiApiUrl,
-      smartNotesIframe,
-      smartNotesEnv,
       recordingHost,
       enabled,
       allowDataTracking,
       mfeDepsInfo,
+      enableAiNotes,
+      enablePiiSanitization,
     });
 
     if (isEnvChanged) {

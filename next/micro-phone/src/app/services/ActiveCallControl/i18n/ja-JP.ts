@@ -19,6 +19,8 @@ export default {
   toVoiceMailError: '内部エラーにより、通話をボイスメールへ送信できません',
   transferError: '通話を転送できません。後でもう一度やり直してください。',
   forwardSuccess: '通話が転送されました',
+  forwardUnconfirmed:
+    '転送を確認できませんでした。通話の状態を確認してから、もう一度お試しください。',
   somethingWentWrong: '問題が発生しました。もう一度やり直してください。',
   noOutboundCallWithoutDL:
     'お使いの内線では現在、ブラウザーを使用した通話発信が許可されていません。アップグレードについてアカウント担当者にお問い合わせください。',
@@ -42,6 +44,7 @@ export default {
 // @key: @#@"toVoiceMailError"@#@ @source: @#@"Cannot send call to voicemail due to internal error"@#@
 // @key: @#@"transferError"@#@ @source: @#@"Cannot transfer the call. Please try again later."@#@
 // @key: @#@"forwardSuccess"@#@ @source: @#@"Call forwarded"@#@
+// @key: @#@"forwardUnconfirmed"@#@ @source: @#@"Could not confirm forwarding. Check the call before trying again."@#@
 // @key: @#@"somethingWentWrong"@#@ @source: @#@"Something went wrong. Please try again."@#@
 // @key: @#@"noOutboundCallWithoutDL"@#@ @source: @#@"Your extension is not allowed to make outbound calls with browser currently, please contact your account representative for an upgrade."@#@
 // @key: @#@"tooManyParticipants"@#@ @source: @#@"Maximum number of participants is reached."@#@

@@ -16,7 +16,7 @@ This is the foundation package for RingCentral integration products, it is based
     - [Storage and GlobalStorage APIs](#storage-and-globalstorage-apis)
     - [Tracking APIs](#tracking-apis)
     - [State Subscription APIs](#state-subscription-apis)
-    - [createApp]((#createapp))
+    - [createApp](<(#createapp)>)
     - [Debugging](#debugging)
 
 ## Usage
@@ -31,7 +31,7 @@ npm install @ringcentral-integration/core
 
 `@ringcentral-integration/core` provides `RcModuleV2` base module, decorators `state`, `action`, `computed`, `storage` and `globalStorage`.
 
-The decorator `storage` depends on `Storage` Module, And  The decorator `globalStorage` depends on `GlobalStorage` Module.
+The decorator `storage` depends on `Storage` Module, And The decorator `globalStorage` depends on `GlobalStorage` Module.
 
 > You should have access to all the dependency modules via `this._deps.fooBar`.
 
@@ -39,7 +39,7 @@ The decorator `storage` depends on `Storage` Module, And  The decorator `globalS
 
 `onInit` life cycle for current initialization after all deps modules are all ready.
 
--  override onInitOnce()
+- override onInitOnce()
 
 `onInitOnce` once life cycle for current initialization after all deps modules are all ready.
 
@@ -120,26 +120,28 @@ class ContactsList extends RcModuleV2<Deps> {
   contacts: Contact[] = [];
 
   @action
-  addContacts(contacts: Contact[]) { // ❌ bad practice
+  addContacts(contacts: Contact[]) {
+    // ❌ bad practice
     contacts.forEach(() => {
-        // fetch avatar
-    })
+      // fetch avatar
+    });
     // ....
   }
 
-  override onInitOnce() {  // ✅ good practice
+  override onInitOnce() {
+    // ✅ good practice
     watch(
       this,
       () => this.contacts,
       () => {
         // fetch avatar
-      }
-    )
+      },
+    );
   }
 }
 ```
 
-- The state operations in the methods decorated by @action should be **mutation updates* as possible to ensure patch minimization.
+- The state operations in the methods decorated by @action should be *_mutation updates_ as possible to ensure patch minimization.
 
 ```ts
 class ContactsList extends RcModuleV2<Deps> {
@@ -186,7 +188,10 @@ class Auth extends RcModuleV2<Deps> {
 
   @computed(({ connected, readable }: Auth) => [connected, readable])
   get permissions() {
-    return { writeable: getWriteable(this.connected), readable: this.readable };
+    return {
+      writeable: getWriteable(this.connected),
+      readable: this.readable,
+    };
   }
 }
 ```
@@ -198,10 +203,7 @@ class Auth extends RcModuleV2<Deps> {
 For example:
 
 ```ts
-import {
-  RcUIModuleV2,
-  computed,
-} from '@ringcentral-integration/core';
+import { RcUIModuleV2, computed } from '@ringcentral-integration/core';
 
 class DialerUI extends RcUIModuleV2<Deps> {
   constructor(deps: Deps) {
@@ -212,7 +214,7 @@ class DialerUI extends RcUIModuleV2<Deps> {
 
   @computed((that: DialerUI) => [
     that._deps.dialer.toNumber,
-    that._deps.call.callType
+    that._deps.call.callType,
   ])
   get toNumber() {
     if (that._deps.call.callType === 'WebRTC') {
@@ -241,7 +243,7 @@ class DialerUI extends RcUIModuleV2<Deps> {
 
 In `ringcentral-integration/lib/di`, We should reassign `constructor` arguments for harmony with `RcModuleV2` or `RcUIModuleV2`.
 
-* `Auth.interface.ts`
+- `Auth.interface.ts`
 
 ```ts
 export interface Deps {
@@ -251,7 +253,7 @@ export interface Deps {
 }
 ```
 
-* `Auth.ts`
+- `Auth.ts`
 
 ```ts
 @Module({
@@ -414,7 +416,7 @@ class Counter extends RcModuleV2<Deps> {
       },
       {
         multiple: true,
-      }
+      },
     );
   }
 
@@ -448,12 +450,9 @@ class Counter extends RcModuleV2<Deps> {
     super({
       deps,
     });
-    const unsubscribe = watch(
-      this,
-      () => {
-        // do something
-      },
-    );
+    const unsubscribe = watch(this, () => {
+      // do something
+    });
   }
 
   @state
@@ -528,12 +527,9 @@ class Counter extends RcModuleV2<Deps> {
     super({
       deps,
     });
-    const unsubscribe = watch(
-      this,
-      () => {
-        // do something
-      },
-    );
+    const unsubscribe = watch(this, () => {
+      // do something
+    });
   }
 
   @state
@@ -613,13 +609,11 @@ class Todo {
 }
 
 interface Deps {
-  todo: Todo
+  todo: Todo;
 }
 
 @ModuleFactory({
-  providers: [
-    { provide: 'Todo', useClass: Todo },
-  ],
+  providers: [{ provide: 'Todo', useClass: Todo }],
 })
 class Counter extends RcModuleV2<Deps> {
   constructor(deps: Deps) {

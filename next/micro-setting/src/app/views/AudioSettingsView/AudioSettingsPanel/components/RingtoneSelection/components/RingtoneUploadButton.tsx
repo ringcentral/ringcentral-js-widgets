@@ -7,6 +7,7 @@ import { useMountState } from '@ringcentral/spring-ui';
 import React, { forwardRef } from 'react';
 
 import { isAudioFile, readAudioFile } from '../helper';
+
 import styles from '../styles.scss';
 
 interface RingtoneUploadButtonProps {

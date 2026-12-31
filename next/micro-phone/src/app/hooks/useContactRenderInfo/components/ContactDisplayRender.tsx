@@ -1,7 +1,7 @@
 import type { CallerInfo } from '@ringcentral-integration/commons/interfaces/Call.interface';
 import { Entity } from '@ringcentral-integration/commons/interfaces/Entity.interface';
 import { useFormattedPhoneNumberFn } from '@ringcentral-integration/micro-auth/src/app/components/FormattedPhoneNumber';
-import { IntegrationConfig } from '@ringcentral-integration/micro-setting/src/app/services';
+import type { IntegrationConfig } from '@ringcentral-integration/micro-setting/src/app/services';
 import { useContainer } from '@ringcentral-integration/next-core';
 import { InfoMd } from '@ringcentral/spring-icon';
 import { Icon, Tag, Tooltip, twMerge } from '@ringcentral/spring-ui';

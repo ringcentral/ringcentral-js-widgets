@@ -8,6 +8,7 @@ import {
   within,
   type StepFunction,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 interface SelectContactFromTabsProps {
   type: string;
@@ -19,7 +20,7 @@ const SelectContactFromTabs: StepFunction<SelectContactFromTabsProps> = async (
   { type, name, index },
   { app },
 ) => {
-  jest.useRealTimers();
+  vi.useRealTimers();
   const navigateToTab = await screen.findByTestId(
     `${type}ContactSearchResult`,
     {},

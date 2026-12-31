@@ -5,11 +5,12 @@ import {
 import { whenStateOrTimerChange } from '@ringcentral-integration/next-core/test';
 import type { StepFunction } from '@ringcentral-integration/test-utils';
 import {
-  jestFakeTimersAreEnabled,
+  vitestFakeTimersAreEnabled,
   userEvent,
   waitForRenderReady,
 } from '@ringcentral-integration/test-utils';
 import { screen } from '@testing-library/react';
+import { vi } from 'vitest';
 
 import { MockPutPresence } from '../../Mock';
 
@@ -19,8 +20,8 @@ interface SetPresenceStatusOptions {
 }
 
 async function clickAndFlush(element: HTMLElement) {
-  const user = jestFakeTimersAreEnabled()
-    ? userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
+  const user = vitestFakeTimersAreEnabled()
+    ? userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     : userEvent;
 
   await user.click(element);
@@ -73,8 +74,8 @@ export const SetPresenceStatus: StepFunction<SetPresenceStatusOptions> = async (
       expect(connectivityManager?.ready).toBe(true);
       expect(connectivityManager?.mode).toBe('survival');
     });
-    if (jestFakeTimersAreEnabled()) {
-      jest.advanceTimersByTime(1000);
+    if (vitestFakeTimersAreEnabled()) {
+      vi.advanceTimersByTime(1000);
     }
     await waitForRenderReady();
   }

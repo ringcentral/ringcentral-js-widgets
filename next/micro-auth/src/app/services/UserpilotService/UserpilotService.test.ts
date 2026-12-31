@@ -1,5 +1,6 @@
 import { testBed } from '@ringcentral-integration/next-core';
 import { of, Subject } from 'rxjs';
+import { vi } from 'vitest';
 
 import { Auth } from '../Auth';
 import { TrackPropsService } from '../TrackPropsService';
@@ -8,21 +9,21 @@ import { UserpilotService } from './UserpilotService';
 import type { GuideDataEvent } from './utils';
 import { registerGuideDataListener } from './utils';
 
-jest.mock('userpilot', () => ({
+vi.mock('userpilot', () => ({
   Userpilot: {
-    initialize: jest.fn(),
-    clean: jest.fn(),
-    identify: jest.fn(),
-    reload: jest.fn(),
-    track: jest.fn(),
+    initialize: vi.fn(),
+    clean: vi.fn(),
+    identify: vi.fn(),
+    reload: vi.fn(),
+    track: vi.fn(),
   },
 }));
 
-jest.mock('./utils', () => ({
-  registerGuideDataListener: jest.fn(),
+vi.mock('./utils', () => ({
+  registerGuideDataListener: vi.fn(),
 }));
 
-const mockRegisterGuideDataListener = jest.mocked(registerGuideDataListener);
+const mockRegisterGuideDataListener = vi.mocked(registerGuideDataListener);
 
 function createUserpilotService({ appToken = '' }: { appToken?: string } = {}) {
   const app = testBed({
@@ -38,7 +39,7 @@ function createUserpilotService({ appToken = '' }: { appToken?: string } = {}) {
       {
         provide: TrackPropsService,
         useValue: {
-          getTrackProps: jest.fn(),
+          getTrackProps: vi.fn(),
         },
       },
       {
@@ -114,7 +115,7 @@ describe('UserpilotService', () => {
   it('sends guide data only when the pending matcher accepts the guide payload', () => {
     const app = createUserpilotService({ appToken: 'test-token' });
     const service = app.instance;
-    const send = jest.fn();
+    const send = vi.fn();
 
     guideDataListenerSubject.next({
       send,
@@ -150,8 +151,10 @@ describe('UserpilotService', () => {
   it('does not send guide data when the matcher throws', () => {
     const app = createUserpilotService({ appToken: 'test-token' });
     const service = app.instance;
-    const send = jest.fn();
-    const warnSpy = jest.spyOn(service['logger'], 'warn').mockImplementation();
+    const send = vi.fn();
+    const warnSpy = vi
+      .spyOn(service['logger'], 'warn')
+      .mockImplementation(() => undefined);
 
     guideDataListenerSubject.next({
       send,

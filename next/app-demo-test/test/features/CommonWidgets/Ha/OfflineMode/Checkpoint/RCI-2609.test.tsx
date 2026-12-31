@@ -23,6 +23,7 @@ import {
   UseFakeTimers,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { CheckContainsAlertMessage } from '../../../../../steps/Alert';
 import { CommonLogin } from '../../../../../steps/CommonLogin';
@@ -51,7 +52,7 @@ export class RCI2609 extends Step {
   );
   run() {
     const { CreateMock, Login, CheckCallBtnDisabled } = this;
-    const checkConnectionFuncSpy = jest.fn();
+    const checkConnectionFuncSpy = vi.fn();
     return (
       <Scenario
         desc="Verify the app enter offline mode when platform is not accessible"
@@ -86,8 +87,8 @@ export class RCI2609 extends Step {
             CheckCallBtnDisabled,
             () => {
               checkConnectionFuncSpy.mockReset();
-              jest.advanceTimersByTime(5000 + 1000);
-              jest.useRealTimers();
+              vi.advanceTimersByTime(5000 + 1000);
+              vi.useRealTimers();
               expect(checkConnectionFuncSpy).toHaveBeenCalledTimes(1);
             },
           ]}

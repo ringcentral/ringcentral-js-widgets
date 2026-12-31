@@ -4,8 +4,8 @@ import React from 'react';
 import { MessageTabButton } from '../MessageTabButton';
 import { NavigationBar } from '../NavigationBar';
 
-import { TabTitle } from './TabTitle';
 import styles from './styles.scss';
+import { TabTitle } from './TabTitle';
 
 type TabContentPanelProps = {
   children?:

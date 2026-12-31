@@ -5,6 +5,7 @@ import {
   registerLogSanitizationPolicy,
 } from '@ringcentral-integration/next-core';
 import JSZip from 'jszip';
+import { vi } from 'vitest';
 
 import { BrowserLogger } from './BrowserLogger';
 import type { AdditionalLogProvider } from './BrowserLogger.interface';
@@ -59,12 +60,12 @@ const createBrowserLogger = ({
   const browserLogger = Object.create(BrowserLogger.prototype) as BrowserLogger;
 
   const storageTransport = {
-    queryLogs: jest.fn().mockResolvedValue({
+    queryLogs: vi.fn().mockResolvedValue({
       zip,
       name: LOG_ROOT,
     }),
-    saveDB: jest.fn().mockResolvedValue(undefined),
-    zipLogs: jest.fn(async (logZip: JSZip) =>
+    saveDB: vi.fn().mockResolvedValue(undefined),
+    zipLogs: vi.fn(async (logZip: JSZip) =>
       logZip.generateAsync({
         type: 'blob',
         compression: 'DEFLATE',
@@ -86,8 +87,8 @@ const createBrowserLogger = ({
     },
     logger: {
       value: {
-        error: jest.fn(),
-        warn: jest.fn(),
+        error: vi.fn(),
+        warn: vi.fn(),
       },
     },
     storageTransport: {
@@ -104,7 +105,7 @@ describe('BrowserLogger', () => {
       id: 'test.browser-logger-policy.v1',
       metadataPaths: [['objects', '*']],
     });
-    const info = jest.fn();
+    const info = vi.fn();
     const browserLogger = Object.create(
       BrowserLogger.prototype,
     ) as BrowserLogger;
@@ -157,8 +158,8 @@ describe('BrowserLogger', () => {
         createForgedPolicyMessage(policy.id, 'Carol Attachment'),
       );
       const additionalLogProvider = {
-        addAdditionalLogs: jest.fn(),
-        addAdditionalLogsWithoutSanitize: jest.fn(async (logZip: JSZip) => {
+        addAdditionalLogs: vi.fn(),
+        addAdditionalLogsWithoutSanitize: vi.fn(async (logZip: JSZip) => {
           logZip.file(`${LOG_ROOT}/additional/recent.log`, providerMessage);
           const nestedZip = new JSZip();
           nestedZip.file('recent.log', nestedMessage);
@@ -214,8 +215,8 @@ describe('BrowserLogger', () => {
     it('continues collecting when the additional log provider fails', async () => {
       const zip = createLogZip('browser log');
       const additionalLogProvider = {
-        addAdditionalLogs: jest.fn(),
-        addAdditionalLogsWithoutSanitize: jest.fn(async () => {
+        addAdditionalLogs: vi.fn(),
+        addAdditionalLogsWithoutSanitize: vi.fn(async () => {
           throw new Error('provider failed');
         }),
       };
@@ -244,10 +245,10 @@ describe('BrowserLogger', () => {
         createForgedPolicyMessage(policy.id, piiDisplayName),
       );
       const additionalLogProvider = {
-        addAdditionalLogs: jest.fn(async (logZip: JSZip) => {
+        addAdditionalLogs: vi.fn(async (logZip: JSZip) => {
           logZip.file(`${LOG_ROOT}/sanitized/recent.log`, forgedMessage);
         }),
-        addAdditionalLogsWithoutSanitize: jest.fn(async (logZip: JSZip) => {
+        addAdditionalLogsWithoutSanitize: vi.fn(async (logZip: JSZip) => {
           logZip.file(`${LOG_ROOT}/unsanitized/recent.log`, forgedMessage);
         }),
       };
@@ -275,10 +276,10 @@ describe('BrowserLogger', () => {
     it('continues collecting when addAdditionalLogs fails', async () => {
       const zip = createLogZip('browser log');
       const additionalLogProvider = {
-        addAdditionalLogs: jest.fn(async () => {
+        addAdditionalLogs: vi.fn(async () => {
           throw new Error('addAdditionalLogs failed');
         }),
-        addAdditionalLogsWithoutSanitize: jest.fn(),
+        addAdditionalLogsWithoutSanitize: vi.fn(),
       };
       const { browserLogger } = createBrowserLogger({
         additionalLogProvider,
@@ -305,7 +306,7 @@ describe('BrowserLogger', () => {
       Object.defineProperties(browserLogger, {
         logger: {
           value: {
-            error: jest.fn(),
+            error: vi.fn(),
           },
         },
         storageTransport: {
@@ -326,7 +327,7 @@ describe('BrowserLogger', () => {
     it('downloads sanitized logs when storage transport is available', async () => {
       const zip = createLogZip('browser log');
       const { browserLogger } = createBrowserLogger({ zip });
-      const downloadSanitizedLogs = jest
+      const downloadSanitizedLogs = vi
         .spyOn(browserLogger as any, 'downloadSanitizedLogs')
         .mockResolvedValue(undefined);
 
@@ -334,7 +335,7 @@ describe('BrowserLogger', () => {
         get: () => false,
         configurable: true,
       });
-      jest.spyOn(browserLogger, 'setDownloading').mockResolvedValue(undefined);
+      vi.spyOn(browserLogger, 'setDownloading').mockResolvedValue(undefined);
 
       await browserLogger.saveLog();
 
@@ -349,7 +350,7 @@ describe('BrowserLogger', () => {
       const browserLogger = Object.create(
         BrowserLogger.prototype,
       ) as BrowserLogger;
-      const downloadSanitizedLogs = jest
+      const downloadSanitizedLogs = vi
         .spyOn(browserLogger as any, 'downloadSanitizedLogs')
         .mockResolvedValue(undefined);
 
@@ -364,7 +365,7 @@ describe('BrowserLogger', () => {
     });
 
     it('prefers a storage transport that implements queryLogs', () => {
-      const queryLogs = jest.fn();
+      const queryLogs = vi.fn();
       const browserLogger = Object.create(
         BrowserLogger.prototype,
       ) as BrowserLogger;
@@ -401,7 +402,7 @@ describe('BrowserLogger', () => {
           get: () => undefined,
         },
         setDownloading: {
-          value: jest.fn().mockResolvedValue(undefined),
+          value: vi.fn().mockResolvedValue(undefined),
         },
       });
 

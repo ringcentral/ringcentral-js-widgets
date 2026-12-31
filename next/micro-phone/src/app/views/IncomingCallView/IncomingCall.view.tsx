@@ -19,6 +19,7 @@ import {
 import type { UIFunctions, UIProps } from '@ringcentral-integration/next-core';
 import {
   computed,
+  inject,
   injectable,
   optional,
   RcViewModule,
@@ -28,7 +29,8 @@ import { IncomingCallView as IncomingCallPanel } from '@ringcentral-integration/
 import { checkShouldHidePhoneNumber } from '@ringcentral-integration/widgets/lib/checkShouldHidePhoneNumber';
 import React, { useRef } from 'react';
 
-import { ForwardingNumber, Webphone } from '../../services';
+import { ForwardingNumber } from '../../services';
+import type { WebphoneLike } from '../../services/Webphone';
 
 import type {
   IncomingCallViewOptions,
@@ -41,7 +43,7 @@ import type {
 })
 class IncomingCallView extends RcViewModule {
   constructor(
-    protected _webphone: Webphone,
+    @inject('Webphone') protected _webphone: WebphoneLike,
     protected _locale: Locale,
     protected _contactSearch: ContactSearch,
     protected _regionSettings: RegionSettings,

@@ -1,9 +1,9 @@
 import React from 'react';
 
-import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import Badge from '../Badge';
 import Draggable from '../Draggable';
 
+import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import styles from './styles.scss';
 
 type ActiveCallBadgeProps = {

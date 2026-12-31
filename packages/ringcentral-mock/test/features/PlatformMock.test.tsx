@@ -1,3 +1,5 @@
+import { vi } from 'vitest';
+
 import type { ParsePhoneNumberResponse } from '../../src';
 import { PlatformMock } from '../../src';
 import { autorun, Given, Scenario, Step, Then, title, When } from '../steps';
@@ -221,7 +223,7 @@ export class BaseInitMockWithDebugger extends Step {
     let platformMock: PlatformMock;
     let response0: Response;
     let response1: Response;
-    const fn = jest.fn();
+    const fn = vi.fn();
     return (
       <Scenario desc="Check the base mock for fetch mock">
         <Given

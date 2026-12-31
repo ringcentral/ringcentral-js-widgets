@@ -464,7 +464,7 @@ export const useContactRenderInfoFromCallHistory = (
     if (hasAiNotes) {
       const text = t('notes');
       return (
-        <div className="flex items-center gap-1" title={text}>
+        <div className="flex items-center gap-1 truncate" title={text}>
           <Icon size="small" symbol={SmartNotesMd} />
           <span data-sign="aiNote" className="truncate min-w-0">
             {text}

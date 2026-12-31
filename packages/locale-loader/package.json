@@ -18,7 +18,8 @@
     "gulp": "gulp --require @ringcentral-integration/babel-settings/lib/register.js",
     "release": "yarn gulp release",
     "test": "yarn run-test",
-    "watch": "jest --watch"
+    "posttest": "node lib/formatLocaleSource.check.cjs",
+    "watch": "vitest --watch"
   },
   "dependencies": {
     "@ringcentral-integration/i18n": "^2.3.1",
@@ -32,7 +33,7 @@
     "loader-utils": "^1.1.0",
     "ramda": "^0.28.0",
     "through2": "^2.0.5",
-    "prettier": "^2.8.3",
+    "oxfmt": "0.67.0",
     "xml-js": "^1.6.2"
   },
   "devDependencies": {

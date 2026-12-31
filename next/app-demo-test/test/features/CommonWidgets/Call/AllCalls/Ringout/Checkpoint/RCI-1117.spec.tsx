@@ -86,11 +86,12 @@ export class ActionButtonReject extends Step {
               app.container.get(CallingSettings).setDataAction({
                 callWith: callingOptions.ringout,
               });
-              jest
-                .spyOn(app.container.get(ActiveCallControl), 'reject')
-                .mockImplementation(async (telephonySessionId: any) => {
-                  await rcMock.reject(telephonySessionId);
-                });
+              vi.spyOn(
+                app.container.get(ActiveCallControl),
+                'reject',
+              ).mockImplementation(async (telephonySessionId: any) => {
+                await rcMock.reject(telephonySessionId);
+              });
             }) as StepFunction,
           ]}
         />

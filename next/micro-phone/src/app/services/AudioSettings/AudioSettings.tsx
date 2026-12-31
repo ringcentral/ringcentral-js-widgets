@@ -493,10 +493,23 @@ export class AudioSettings extends RcModule {
       ) {
         // Make sure it only prompts once
         if (this.hasAutoPrompted) return;
-        this.markAutoPrompted();
-        this.ensureGetUserMediaPermission();
+
+        this.requestUserMediaPermission();
       }
     });
+  }
+
+  @delegate('clients')
+  private async requestUserMediaPermission() {
+    if (!global.document?.hasFocus()) {
+      this.logger.log(
+        'auto prompt requires document focus, not focus tab, skip prompt to avoid prompt promise blocking',
+      );
+      return;
+    }
+
+    this.markAutoPrompted();
+    this.ensureGetUserMediaPermission();
   }
 
   @delegate('mainClient')
@@ -557,9 +570,7 @@ export class AudioSettings extends RcModule {
             googAutoGainControl: false,
             googAutoGainControl2: false,
           };
-      await navigator.mediaDevices.getUserMedia({
-        audio: constraints,
-      });
+      await this._getUserMedia(constraints);
     } catch (err) {
       // eslint-disable-next-line no-console
       console.warn(`setAutoGainControl error:`, err);
@@ -608,15 +619,20 @@ export class AudioSettings extends RcModule {
 
   /**
    * Get user media permission
-   * !!! Don't use `@delegate('client')` or `@delegate('mainClient')`  here,
-   * !!! because in shared tab, server tab should be executed and in safari each tab has its own permission
+   * !!! must occur in the current use interactive tab, should not add any delegate
    */
-  @delegate('all')
   async ensureGetUserMediaPermission() {
-    if (!global.document) {
+    this.logger.log('ensureGetUserMediaPermission');
+
+    if (!global.document || !navigator.mediaDevices.getUserMedia) {
       return;
     }
-    if (!navigator.mediaDevices.getUserMedia) {
+
+    // only show the permission prompt when the document has focus to avoid the prompt appearing unexpectedly and blocking the audio permission
+    if (!global.document.hasFocus()) {
+      this.logger.log(
+        'document does not have focus, not requesting permission',
+      );
       return;
     }
     try {
@@ -628,6 +644,7 @@ export class AudioSettings extends RcModule {
       await this._onGetUserMediaSuccess();
       await this.checkDevices();
     } catch (error) {
+      this.logger.error('ensure get user media permission error', error);
       this._getUserMediaPromise = null;
       this.onGetUserMediaError();
     }
@@ -731,7 +748,6 @@ export class AudioSettings extends RcModule {
     });
   }
 
-  @delegate('server')
   async checkAudioAvailable(options: { checkIfNoDevices: boolean }) {
     if (!this.userMedia) {
       this.showPermissionAlert(30 * 1000);
@@ -836,24 +852,27 @@ export class AudioSettings extends RcModule {
     return inputDeviceId;
   }
 
-  async getInputDeviceOptions(): Promise<boolean | MediaTrackConstraints> {
+  async getInputDeviceOptions(
+    deviceId?: string,
+  ): Promise<boolean | MediaTrackConstraints> {
     // make sure to get the latest available devices
     // this is important because sometimes the browser changes the deviceId completely
     await this.checkDevices();
+    const resolvedDeviceId = deviceId ?? this.inputDeviceId;
     this.logger.info(
-      `getInputDeviceOptions: inputDeviceId: ${this.inputDeviceId}`,
+      `getInputDeviceOptions: inputDeviceId: ${resolvedDeviceId}`,
     );
-    if (this.inputDeviceId) {
+    if (resolvedDeviceId) {
       try {
         // try to see if the browser accept the exact deviceId
         await this._getUserMedia({
           deviceId: {
-            exact: this.inputDeviceId,
+            exact: resolvedDeviceId,
           },
         });
         return {
           deviceId: {
-            exact: this.inputDeviceId,
+            exact: resolvedDeviceId,
           },
         };
       } catch (err) {

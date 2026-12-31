@@ -15,10 +15,8 @@ import {
   AccountInfo,
   Analytics,
   AppFeatures,
-  Auth,
   AvailabilityMonitor,
   Client,
-  ConnectivityMonitor,
   ExtensionInfo,
   Presence,
   RegionSettings,
@@ -31,7 +29,6 @@ import {
 import {
   Brand,
   Locale,
-  SleepDetector,
   Toast,
 } from '@ringcentral-integration/micro-core/src/app/services';
 import {
@@ -40,6 +37,7 @@ import {
 } from '@ringcentral-integration/micro-core/src/app/views';
 import {
   action,
+  ClientInteraction,
   computed,
   delegate,
   dynamic,
@@ -48,7 +46,6 @@ import {
   getRef,
   inject,
   injectable,
-  logger,
   optional,
   portal,
   PortManager,
@@ -69,24 +66,16 @@ import {
   type ReplyWithTextParams,
   type Session as TelephonySession,
 } from 'ringcentral-call-control/lib/Session';
-import {
-  filter,
-  firstValueFrom,
-  fromEvent,
-  map,
-  merge,
-  share,
-  tap,
-  timer,
-} from 'rxjs';
+import { EMPTY, filter, merge, share, switchMap, take, tap } from 'rxjs';
 
 import { CallingSettings } from '../CallingSettings';
 import {
   createConferenceParticipantRemovalId,
   PreinsertCall,
 } from '../PreinsertCall';
-import { Webphone } from '../Webphone';
-import { readPartyDataFromHeaders } from '../Webphone/webphoneHelper';
+import type { WebphoneLike } from '../Webphone';
+import { sessionStatus } from '../Webphone/sessionStatus';
+import { validateForwardTarget } from '../Webphone/webphoneHelper';
 
 import type {
   ActiveCallControlOptions,
@@ -135,13 +124,11 @@ export class ActiveCallControl extends RcModule {
   public _onCallSwitchedFunc?: (sessionId: string) => void;
 
   private _timeoutId: ReturnType<typeof setTimeout> | null = null;
-  protected _stopWatchingConnectivity?: Unsubscribe;
-  protected _stopWatchingSubscription?: Unsubscribe;
+  private _stopWatchingSubscription?: Unsubscribe;
 
   private _ttl = this._activeCallControlOptions?.ttl ?? DEFAULT_TTL;
   private _timeToRetry =
     this._activeCallControlOptions?.timeToRetry ?? DEFAULT_TIME_TO_RETRY;
-  private _polling = this._activeCallControlOptions?.polling ?? false;
   private _promise: Promise<void> | null = null;
   private _rcCallControl: RingCentralCallControl | null = null;
   private _mergingConferenceSessionIds = new Set<string>();
@@ -153,6 +140,22 @@ export class ActiveCallControl extends RcModule {
 
   @state
   transferCallMapping: ITransferCallSessionMapping = {};
+
+  @state
+  private pendingTransfers: Record<string, true> = {};
+
+  isTransferPending(telephonySessionId: string) {
+    if (this.pendingTransfers[telephonySessionId]) return true;
+    const session = this._findWebphoneSession(telephonySessionId);
+    if (!session || session.callStatus === sessionStatus.finished) return false;
+    return !!session.isForwarding;
+  }
+
+  @action
+  private setTransferPending(telephonySessionId: string, pending: boolean) {
+    if (pending) this.pendingTransfers[telephonySessionId] = true;
+    else delete this.pendingTransfers[telephonySessionId];
+  }
 
   @state
   data: {
@@ -168,7 +171,7 @@ export class ActiveCallControl extends RcModule {
   };
 
   @state
-  protected ringMessages: Record<
+  private ringMessages: Record<
     string,
     ExtensionTelephonySessionsEvent['body']
   > = {};
@@ -227,31 +230,28 @@ export class ActiveCallControl extends RcModule {
 
   constructor(
     private _preInsertCall: PreinsertCall,
-    protected _portManager: PortManager,
-    protected _auth: Auth,
-    protected _toast: Toast,
-    protected _brand: Brand,
-    protected _client: Client,
-    protected _presence: Presence,
-    protected _accountInfo: AccountInfo,
-    @inject('Subscription') protected _subscription: Subscription,
-    protected _extensionInfo: ExtensionInfo,
-    protected _numberValidate: NumberValidate,
-    protected _regionSettings: RegionSettings,
-    protected _connectivityMonitor: ConnectivityMonitor,
-    protected _appFeatures: AppFeatures,
-    protected _modalView: ModalView,
-    protected _locale: Locale,
-    protected _webphone: Webphone,
-    protected _callingSettings: CallingSettings,
-    @optional('Prefix') protected _prefix?: string,
-    @optional() protected _analytics?: Analytics,
+    private _portManager: PortManager,
+    private _toast: Toast,
+    private _brand: Brand,
+    private _client: Client,
+    private _presence: Presence,
+    private _accountInfo: AccountInfo,
+    @inject('Subscription') private _subscription: Subscription,
+    private _extensionInfo: ExtensionInfo,
+    private _numberValidate: NumberValidate,
+    private _regionSettings: RegionSettings,
+    private _appFeatures: AppFeatures,
+    private _modalView: ModalView,
+    private _locale: Locale,
+    @inject('Webphone') private _webphone: WebphoneLike,
+    private _callingSettings: CallingSettings,
+    @optional() private _clientInteraction?: ClientInteraction,
+    @optional() private _analytics?: Analytics,
     @optional()
-    protected _availabilityMonitor?: AvailabilityMonitor,
+    private _availabilityMonitor?: AvailabilityMonitor,
     @optional('ActiveCallControlOptions')
-    protected _activeCallControlOptions?: ActiveCallControlOptions,
-    @optional() protected _router?: RouterPlugin,
-    @optional() protected _sleepDetector?: SleepDetector,
+    private _activeCallControlOptions?: ActiveCallControlOptions,
+    @optional() private _router?: RouterPlugin,
   ) {
     super();
     if (this._portManager.shared) {
@@ -299,10 +299,6 @@ export class ActiveCallControl extends RcModule {
   };
 
   override async onInitOnce() {
-    // Lifetime (takeUntilAppDestroy) subscriptions must be bound once, not
-    // on every init - binding them in onInit() would stack a duplicate
-    // subscription on each reset -> re-init cycle and fire handlers N times.
-    this._initSleepDetection();
     this._initRecoverySync();
   }
 
@@ -310,30 +306,8 @@ export class ActiveCallControl extends RcModule {
     if (!this.hasPermission) return;
     this._rcCallControl = this._initRcCallControl();
     this._iniSubscription();
-    this._initConnectivity();
 
-    try {
-      await this.fetchData();
-    } catch (e) {
-      this._retry();
-    }
-  }
-
-  private _initSleepDetection() {
-    this._sleepDetector?.detect$
-      .pipe(
-        tap(() => {
-          if (this.ready && this.hasPermission) {
-            // Fallback for calls already in progress after sleep: the
-            // subscription is recreated by WebSocketSubscription on wake,
-            // but refetch active sessions so an ongoing call can still be
-            // tracked and logged.
-            this.fetchData();
-          }
-        }),
-        takeUntilAppDestroy,
-      )
-      .subscribe();
+    await this.fetchData();
   }
 
   private _iniSubscription() {
@@ -348,25 +322,27 @@ export class ActiveCallControl extends RcModule {
   }
 
   private _initRecoverySync() {
-    // After the WebSocket has been closed and re-established, the
-    // subscription is recreated by WebSocketSubscription, but events during
-    // the outage window are lost. Refetch active sessions so calls that
-    // started or ended while disconnected are still tracked and logged.
-    this._subscription.subscriptionRecovered$
-      .pipe(takeUntilAppDestroy)
-      .subscribe(() => {
-        if (this.ready && this.hasPermission) {
-          this.fetchData();
-        }
-      });
-  }
+    const recoverFetch$ = merge(
+      // After the WebSocket has been closed and re-established, the
+      // subscription is recreated by WebSocketSubscription, but events during
+      // the outage window are lost. Refetch active sessions so calls that
+      // started or ended while disconnected are still tracked and logged.
+      this._subscription.subscriptionRecovered$.pipe(
+        tap(() => {
+          this.logger.log(`subscription recovered`);
+        }),
+      ),
+    ).pipe(tap(() => this.fetchData()));
 
-  private _initConnectivity() {
-    this._stopWatchingConnectivity = watch(
-      this,
-      () => this._connectivityMonitor.connectivity,
-      (connectivity) => this._handleConnectivity(connectivity),
-    );
+    this.readyState$
+      .pipe(
+        switchMap((ready) =>
+          ready ? fromWatchValue(this, () => this.hasPermission) : EMPTY,
+        ),
+        switchMap((hasPermission) => (hasPermission ? recoverFetch$ : EMPTY)),
+        takeUntilAppDestroy,
+      )
+      .subscribe();
   }
 
   private _initRcCallControl() {
@@ -382,6 +358,9 @@ export class ActiveCallControl extends RcModule {
     });
 
     rcCallControl.on('new', (session: TelephonySession) => {
+      this.logger.log(`new telephony session received`, {
+        telephonySessionId: session.id,
+      });
       this._newSessionHandler(session);
     });
 
@@ -391,8 +370,6 @@ export class ActiveCallControl extends RcModule {
   }
 
   override onReset() {
-    this._stopWatchingConnectivity?.();
-    this._stopWatchingConnectivity = undefined;
     this._stopWatchingSubscription?.();
     this._stopWatchingSubscription = undefined;
     this.resetState();
@@ -418,13 +395,7 @@ export class ActiveCallControl extends RcModule {
     if (this._timeoutId) clearTimeout(this._timeoutId);
   }
 
-  _handleConnectivity(connectivity: boolean) {
-    if (this.ready && this.hasPermission && connectivity) {
-      this.fetchData();
-    }
-  }
-
-  protected _handleSubscription(message?: ExtensionTelephonySessionsEvent) {
+  private _handleSubscription(message?: ExtensionTelephonySessionsEvent) {
     if (message?.event && startRingEndPoint.test(message.event)) {
       const telephonySessionId = message.body?.telephonySessionId;
 
@@ -442,7 +413,7 @@ export class ActiveCallControl extends RcModule {
       if (!this.ready || !this.hasPermission || !message.body) {
         // Instrumentation: distinguishes "event arrived but dropped" from
         // "event never arrived" when investigating missed call logs.
-        logger.warn(`[${this.identifier}] telephony session event dropped`, {
+        this.logger.warn(`telephony session event dropped`, {
           telephonySessionId: message.body?.telephonySessionId,
           partyStatus: (message.body as any)?.parties?.[0]?.status?.code,
           ready: this.ready,
@@ -468,46 +439,38 @@ export class ActiveCallControl extends RcModule {
   }
 
   @delegate('server')
-  async _fetchData() {
+  private async _fetchData() {
     try {
+      this.logger.log('fetchData');
       await this._syncData();
-      if (this._polling) {
-        this._startPolling();
-      }
+
       this._promise = null;
     } catch (error) {
+      this.logger.error('fetchData error', error);
       this._promise = null;
-      if (this._polling) {
-        this._startPolling(this.timeToRetry);
-      } else {
-        this._retry();
-      }
-      throw error;
+
+      this._retry();
     }
   }
 
-  private _startPolling(t = this.timestamp + this.ttl + 10 - Date.now()) {
-    this._clearTimeout();
-    this._timeoutId = setTimeout(() => {
-      this._timeoutId = null;
-      if (!this.timestamp || Date.now() - this.timestamp > this.ttl) {
-        this.fetchData();
-      } else {
-        this._startPolling();
-      }
-    }, t);
-  }
-
-  async _syncData() {
+  private async _syncData() {
     try {
       const activeCalls = this._presence.calls;
       await this._rcCallControl?.loadSessions(activeCalls);
       await this.updateActiveSessions();
-      this._rcCallControl?.sessions.forEach((session) => {
-        this._newSessionHandler(session);
-      });
+      const sessions = this._rcCallControl?.sessions;
+      if (sessions) {
+        sessions.forEach((session) => {
+          this._newSessionHandler(session);
+        });
+        this.logger.log('sync data success', {
+          sessionsLength: sessions.length,
+        });
+      } else {
+        this.logger.log('no active sessions found');
+      }
     } catch (error) {
-      console.log('sync data error:', error);
+      this.logger.log('sync data error:', error);
       throw error;
     }
   }
@@ -659,7 +622,7 @@ export class ActiveCallControl extends RcModule {
     this.data.busyTimestamp = 0;
   }
 
-  protected muteErrorHandle = async (error: any) => {
+  private muteErrorHandle = async (error: any) => {
     // TODO: fix error handling with instanceof
     if (error.response && !error.response._text) {
       error.response._text = await error.response.clone().text();
@@ -674,7 +637,7 @@ export class ActiveCallControl extends RcModule {
   };
 
   @delegate('mainClient')
-  protected async muteWithWebphone(currentDeviceWebphoneId: string) {
+  private async muteWithWebphone(currentDeviceWebphoneId: string) {
     await this._webphone.mute(currentDeviceWebphoneId, this.muteErrorHandle);
   }
 
@@ -739,6 +702,7 @@ export class ActiveCallControl extends RcModule {
         await session.unmute();
       }
     } catch (error) {
+      this.logger.error('transfer unmute error', error);
       // https://jira_domain/browse/NTP-1308
       // Unmute before transfer due to we can not sync the mute status after transfer.
     }
@@ -774,7 +738,7 @@ export class ActiveCallControl extends RcModule {
       const { errors = [] } = (await error.response.clone().json()) || {};
       if (errors.length) {
         for (const error of errors) {
-          console.error('record fail:', error);
+          this.logger.error('record fail:', error);
         }
         if (process.env.THEME_SYSTEM === 'spring-ui') {
           this._toast.danger({
@@ -824,8 +788,8 @@ export class ActiveCallControl extends RcModule {
     });
   }
 
-  protected stopRecordErrorHandle = async (error: any) => {
-    console.log('stop record error:', error);
+  private stopRecordErrorHandle = async (error: any) => {
+    this.logger.log('stop record error:', error);
 
     this._toast.danger({
       message: t('pauseRecordError'),
@@ -833,7 +797,7 @@ export class ActiveCallControl extends RcModule {
   };
 
   @delegate('mainClient')
-  protected async stopRecordWithWebphone(currentDeviceWebphoneId: string) {
+  private async stopRecordWithWebphone(currentDeviceWebphoneId: string) {
     await this._webphone.stopRecord(
       currentDeviceWebphoneId,
       this.stopRecordErrorHandle,
@@ -863,16 +827,16 @@ export class ActiveCallControl extends RcModule {
     this.clearCallControlBusyTimestamp();
   }
 
-  protected _hangUpErrorHandle = async (error: any) => {
+  private _hangUpErrorHandle = async (error: any) => {
     // TODO: fix error handling with instanceof
-    console.error('hangup error', error);
+    this.logger.error('hangup error', error);
     if (!(await this._availabilityMonitor?.checkIfHAError(error))) {
       this._showGeneralError();
     }
   };
 
   @delegate('mainClient')
-  protected async _hangupWithWebphone(currentDeviceWebphoneId: string) {
+  private async _hangupWithWebphone(currentDeviceWebphoneId: string) {
     await this._webphone.hangup(
       currentDeviceWebphoneId,
       this._hangUpErrorHandle,
@@ -922,7 +886,7 @@ export class ActiveCallControl extends RcModule {
 
       // if current device call, using webphone mute directly
       if (currentDeviceWebphoneId) {
-        logger.log(`[${this.identifier}] end call with webphone`);
+        this.logger.log(`end call with webphone`);
         await this._hangupWithWebphone(currentDeviceWebphoneId);
       } else {
         await session.drop();
@@ -954,7 +918,7 @@ export class ActiveCallControl extends RcModule {
         return await this.ignore(telephonySessionId);
       }
 
-      logger.log(`[${this.identifier}] to voicemail with session`);
+      this.logger.log(`to voicemail with session`);
       await session.toVoicemail();
       this.clearCallControlBusyTimestamp();
     } catch (error: any) {
@@ -967,7 +931,7 @@ export class ActiveCallControl extends RcModule {
   }
 
   @delegate('mainClient')
-  protected async _switch(telephonySessionId: string) {
+  private async _switch(telephonySessionId: string) {
     try {
       await this.transferUnmuteHandler(telephonySessionId);
       const activeCall = this._presence.calls.find(
@@ -1001,7 +965,7 @@ export class ActiveCallControl extends RcModule {
     return switchedSessionId;
   }
 
-  protected holdErrorHandle = async (error: any) => {
+  private holdErrorHandle = async (error: any) => {
     // TODO: fix error handling with instanceof
     if (error.response && !error.response._text) {
       error.response._text = await error.response.clone().text();
@@ -1016,7 +980,7 @@ export class ActiveCallControl extends RcModule {
   };
 
   @delegate('mainClient')
-  protected async holdWithWebphone(currentDeviceWebphoneId: string) {
+  private async holdWithWebphone(currentDeviceWebphoneId: string) {
     await this._webphone.hold(currentDeviceWebphoneId, this.holdErrorHandle);
   }
 
@@ -1042,7 +1006,7 @@ export class ActiveCallControl extends RcModule {
     this.clearCallControlBusyTimestamp();
   }
 
-  protected unholdErrorHandle = async (error: any) => {
+  private unholdErrorHandle = async (error: any) => {
     // TODO: fix error handling with instanceof
     if (error.response && !error.response._text) {
       error.response._text = await error.response.clone().text();
@@ -1057,9 +1021,11 @@ export class ActiveCallControl extends RcModule {
   };
 
   @delegate('mainClient')
-  protected async _unholdWithWebphone(currentDeviceWebphoneId: string) {
-    const session = this._webphone.originalSessions?.[currentDeviceWebphoneId];
-    if (session?.localHold) {
+  private async _unholdWithWebphone(currentDeviceWebphoneId: string) {
+    const session = this._webphone.sessions.find(
+      (item) => item.id === currentDeviceWebphoneId,
+    );
+    if (session?.isOnHold) {
       await this._webphone.unhold(
         currentDeviceWebphoneId,
         this.unholdErrorHandle,
@@ -1100,7 +1066,7 @@ export class ActiveCallControl extends RcModule {
   }
 
   @delegate('mainClient')
-  protected async _replyWithMessage(
+  private async _replyWithMessage(
     params: ReplyWithTextParams,
     currentDeviceWebphoneId: string,
   ) {
@@ -1109,18 +1075,18 @@ export class ActiveCallControl extends RcModule {
       return;
     }
 
-    const webphoneReplyOption = getWebphoneReplyMessageOption(params) as any;
-    const result = await this._webphone.replyWithMessage(
-      currentDeviceWebphoneId,
-      webphoneReplyOption,
-      (error: any) => {
-        logger.error('replyWithMessage error', error);
-        // TODO: check the logic of error handling
-        this._showGeneralError();
-      },
-    );
-    if (result) {
-      this._toast.success({ message: t('replyCompleted') });
+    const webphoneReplyOption = getWebphoneReplyMessageOption(params);
+    try {
+      const result = await this._webphone.replyWithMessage(
+        currentDeviceWebphoneId,
+        webphoneReplyOption,
+      );
+      if (result) {
+        this._toast.success({ message: t('replyCompleted') });
+      }
+    } catch (error) {
+      this.logger.error('replyWithMessage error', error);
+      this._showGeneralError();
     }
   }
 
@@ -1144,25 +1110,31 @@ export class ActiveCallControl extends RcModule {
     }
     const currentDeviceWebphoneId =
       this._getCurrentDeviceCallsBySessionId(telephonySessionId);
-    await this._replyWithMessage(params, currentDeviceWebphoneId);
-    this.clearCallControlBusyTimestamp();
+    try {
+      await this._replyWithMessage(params, currentDeviceWebphoneId);
+    } finally {
+      this.clearCallControlBusyTimestamp();
+    }
   }
 
   @delegate('server')
   async toVoicemail(voicemailId: string, telephonySessionId: string) {
+    if (this.isTransferPending(telephonySessionId)) return false;
+    this.setTransferPending(telephonySessionId, true);
     try {
-      this.setCallControlBusyTimestamp();
       const session = this._getSessionById(telephonySessionId);
       if (!session) {
         return false;
       }
       await session.transfer({ voicemail: voicemailId });
-      this.clearCallControlBusyTimestamp();
       this._toast.success({ message: t('transferCompleted') });
+      return true;
     } catch (error) {
-      console.error('toVoicemail error', error);
+      this.logger.error('toVoicemail error', error);
       this._toast.warning({ message: t('toVoiceMailError') });
-      this.clearCallControlBusyTimestamp();
+      return false;
+    } finally {
+      this.setTransferPending(telephonySessionId, false);
     }
   }
 
@@ -1195,7 +1167,7 @@ export class ActiveCallControl extends RcModule {
       this.clearCallControlBusyTimestamp();
       this._toast.success({ message: t('transferCompleted') });
     } catch (error) {
-      console.error('warmTransfer error', error);
+      this.logger.error('warmTransfer error', error);
       this._showGeneralError();
       this.clearCallControlBusyTimestamp();
     }
@@ -1204,8 +1176,9 @@ export class ActiveCallControl extends RcModule {
   @delegate('server')
   @track(trackEvents.transfer)
   async transfer(transferNumber: string, telephonySessionId: string) {
+    if (this.isTransferPending(telephonySessionId)) return false;
+    this.setTransferPending(telephonySessionId, true);
     try {
-      this.setCallControlBusyTimestamp();
       const phoneNumber = await this.getValidPhoneNumber(transferNumber);
       if (phoneNumber) {
         const session = this._getSessionById(telephonySessionId)!;
@@ -1216,18 +1189,20 @@ export class ActiveCallControl extends RcModule {
           params.extensionNumber = phoneNumber;
         }
         await session.transfer(params);
-        this.clearCallControlBusyTimestamp();
         this._toast.success({
           message: t('transferCompleted'),
         });
+        return true;
       }
     } catch (error: any) {
       // TODO: fix error handling with instanceof
       if (!(await this._availabilityMonitor?.checkIfHAError(error))) {
         this._toast.warning({ message: t('transferError') });
       }
-      this.clearCallControlBusyTimestamp();
+    } finally {
+      this.setTransferPending(telephonySessionId, false);
     }
+    return false;
   }
 
   async getValidPhoneNumber(phoneNumber: string, withMainNumber?: boolean) {
@@ -1283,10 +1258,27 @@ export class ActiveCallControl extends RcModule {
       await session.flip({ callFlipId: flipValue });
       this.clearCallControlBusyTimestamp();
     } catch (error) {
-      console.error('flip error', error);
+      this.logger.error('flip error', error);
       this.clearCallControlBusyTimestamp();
       throw error;
     }
+  }
+
+  private async _validateForwardNumber(forwardNumber: string) {
+    if (!this._permissionCheck) {
+      return validateNumbers({
+        allowRegionSettings: this._brand.brandConfig.allowRegionSettings!,
+        areaCode: this._regionSettings.areaCode,
+        countryCode: this._regionSettings.countryCode,
+        phoneNumbers: [forwardNumber],
+      })[0];
+    }
+
+    return validateForwardTarget(
+      forwardNumber,
+      this._numberValidate,
+      this._appFeatures?.isEDPEnabled,
+    );
   }
 
   @delegate('server')
@@ -1294,66 +1286,31 @@ export class ActiveCallControl extends RcModule {
     that._getTrackEventName(trackEvents.confirmForward),
   ])
   async forward(forwardNumber: string, telephonySessionId: string) {
+    if (this.isTransferPending(telephonySessionId)) return;
     const session = this._getSessionById(telephonySessionId);
     if (!session) {
       return false;
     }
+    this.setTransferPending(telephonySessionId, true);
     try {
-      let validatedResult;
-      let validPhoneNumber;
-      if (!this._permissionCheck) {
-        validatedResult = validateNumbers({
-          allowRegionSettings: this._brand.brandConfig.allowRegionSettings!,
-          areaCode: this._regionSettings.areaCode,
-          countryCode: this._regionSettings.countryCode,
-          phoneNumbers: [forwardNumber],
-        });
-        validPhoneNumber = validatedResult[0];
-      } else {
-        const isEDPEnabled = this._appFeatures?.isEDPEnabled;
-        const _validatedResult = isEDPEnabled
-          ? this._numberValidate.validate([forwardNumber])
-          : await this._numberValidate.validateNumbers([forwardNumber]);
-        validatedResult = _validatedResult;
-
-        if (!_validatedResult.result) {
-          this._numberValidate.handleValidateToasts(_validatedResult);
-
-          return false;
-        }
-        if (isEDPEnabled) {
-          const parsedNumbers = await this._numberValidate.parseNumbers([
-            forwardNumber,
-          ]);
-          if (parsedNumbers) {
-            validPhoneNumber =
-              parsedNumbers[0].availableExtension ??
-              parsedNumbers[0].parsedNumber;
-          }
-        } else {
-          validPhoneNumber = (validatedResult as any).numbers?.[0]?.e164;
-        }
-      }
-
-      if (!validPhoneNumber) {
-        return;
-      }
+      const validPhoneNumber = await this._validateForwardNumber(forwardNumber);
+      if (validPhoneNumber === false) return false;
+      if (!validPhoneNumber) return;
 
       const currentDeviceWebphoneId =
         this._getCurrentDeviceCallsBySessionId(telephonySessionId);
-      // if current device call, using webphone directly
-      if (currentDeviceWebphoneId) {
-        // No need to handle error here, webphone module handle it
-        await this._webphone.forward(currentDeviceWebphoneId, validPhoneNumber);
-      } else {
-        const params: { phoneNumber?: string; extensionNumber?: string } = {};
-        if (forwardNumber.length > 5) {
-          params.phoneNumber = forwardNumber;
-        } else {
-          params.extensionNumber = forwardNumber;
-        }
-        return session.forward(params);
+      if (!currentDeviceWebphoneId) {
+        return await session.forward(
+          forwardNumber.length > 5
+            ? { phoneNumber: forwardNumber }
+            : { extensionNumber: forwardNumber },
+        );
       }
+      const result = await this._webphone.forward(
+        currentDeviceWebphoneId,
+        validPhoneNumber,
+      );
+      if (result === false) return false;
       this._toast.success({
         message: t('forwardSuccess'),
       });
@@ -1362,13 +1319,19 @@ export class ActiveCallControl extends RcModule {
       }
       return true;
     } catch (e) {
-      console.error('transfer fail', e);
+      this.logger.error('forward failed', e);
+      if ((e as { code?: string } | null)?.code === 'outcomeUnknown') {
+        this._toast.warning({ message: t('forwardUnconfirmed') });
+        return;
+      }
       this._toast.warning({
         message: t('failWithoutStatusCode', {
           brandName: this._brand.name,
         }),
       });
       return false;
+    } finally {
+      this.setTransferPending(telephonySessionId, false);
     }
   }
 
@@ -1383,7 +1346,7 @@ export class ActiveCallControl extends RcModule {
         await this._webphone.sendDTMF(dtmfValue, currentDeviceWebphoneId);
       }
     } catch (error) {
-      console.log('send dtmf error', error);
+      this.logger.log('send dtmf error', error);
       throw error;
     }
   }
@@ -1435,6 +1398,7 @@ export class ActiveCallControl extends RcModule {
     that._getTrackEventName(trackEvents.answer),
   ])
   async answer(telephonySessionId: string) {
+    await this._ensureCurrentClientForAnswer();
     const currentDeviceWebphoneId =
       this._getCurrentDeviceCallsBySessionId(telephonySessionId);
     let needPickupCall: boolean | undefined = false;
@@ -1452,6 +1416,7 @@ export class ActiveCallControl extends RcModule {
     that._getTrackEventName(trackEvents.holdAndAnswer),
   ])
   async answerAndHold(telephonySessionId: string) {
+    await this._ensureCurrentClientForAnswer();
     const currentDeviceWebphoneId =
       this._getCurrentDeviceCallsBySessionId(telephonySessionId);
     let needPickupCall: boolean | undefined = false;
@@ -1462,7 +1427,7 @@ export class ActiveCallControl extends RcModule {
     try {
       await this._answer(telephonySessionId, needPickupCall);
     } catch (error) {
-      console.log('answer hold failed.', error);
+      this.logger.log('answer hold failed.', error);
     }
   }
 
@@ -1474,9 +1439,7 @@ export class ActiveCallControl extends RcModule {
     const currentDeviceWebphoneId =
       this._getCurrentDeviceCallsBySessionId(telephonySessionId);
     if (!currentDeviceWebphoneId) {
-      logger.log(
-        '[ActiveCallControl] not in current device, not able to ignore.',
-      );
+      this.logger.log('not in current device, not able to ignore.');
       return;
     }
 
@@ -1489,17 +1452,25 @@ export class ActiveCallControl extends RcModule {
       // hack for update sessions, then incoming call log page can re-render
       setTimeout(async () => await this.updateActiveSessions(), 0);
     } catch (error) {
-      logger.log('[ActiveCallControl] ignore failed.', error);
+      this.logger.log('ignore failed.', error);
     }
 
     this.clearCallControlBusyTimestamp();
+  }
+
+  async answerAndEnd(telephonySessionId: string, needPickupCall = false) {
+    await this._ensureCurrentClientForAnswer();
+    await this._answerAndEndOnServer(telephonySessionId, needPickupCall);
   }
 
   @delegate('server')
   @track((that: ActiveCallControl) => [
     that._getTrackEventName(trackEvents.endAndAnswer),
   ])
-  async answerAndEnd(telephonySessionId: string, needPickupCall = false) {
+  private async _answerAndEndOnServer(
+    telephonySessionId: string,
+    needPickupCall = false,
+  ) {
     try {
       if (this.busy) return;
       const currentActiveCalls = this._rcCallControl!.sessions.filter((s) => {
@@ -1520,8 +1491,15 @@ export class ActiveCallControl extends RcModule {
 
       await this._answer(telephonySessionId, needPickupCall);
     } catch (error) {
-      console.log('answer and end fail.');
-      console.error(error);
+      this.logger.error('answer and end fail.', error);
+    }
+  }
+
+  private async _ensureCurrentClientForAnswer() {
+    try {
+      await this._clientInteraction?.ensureCurrentClient();
+    } catch (error) {
+      this.logger.warn('current client interaction claim failed', { error });
     }
   }
 
@@ -1541,6 +1519,7 @@ export class ActiveCallControl extends RcModule {
         transferSessionId: telephonySessionId,
       });
     } catch (error) {
+      this.logger.log('start warm transfer failed.', error);
       this._toast.danger({
         message: t('somethingWentWrong'),
       });
@@ -1568,7 +1547,7 @@ export class ActiveCallControl extends RcModule {
       const transferringData = this.transferCallMapping[telephonySessionId];
 
       if (transferringData) {
-        logger.log(`[${this.identifier}] clean not exist warm transfer call`, {
+        this.logger.log(`clean not exist warm transfer call`, {
           telephonySessionId,
           ...transferringData,
         });
@@ -1612,35 +1591,45 @@ export class ActiveCallControl extends RcModule {
       });
 
       if (result && result.id && params.transferSessionId) {
-        this._initWebphoneSessionEvents(result.id, params.transferSessionId);
+        this._watchWebphoneSessionPartyData(
+          result.id,
+          params.transferSessionId,
+        );
       }
       return result;
     } catch (error) {
-      console.log('make call fail.', error);
+      this.logger.log('make call fail.', error);
     }
 
     return null;
   }
 
   @delegate('mainClient')
-  private async _initWebphoneSessionEvents(
+  private async _watchWebphoneSessionPartyData(
     webphoneSessionId: string,
     transferSessionId?: string,
   ) {
-    const webphoneOriginalSession =
-      this._webphone.originalSessions[webphoneSessionId]!;
-    // TODO: should fix the memory leak issue, should remove the event listener when the session is destroyed or done
-    webphoneOriginalSession.on('progress', async (request) => {
-      // Event "progress" is triggered 3 times for establishing webphone session
-      // The first two triggers are missing party data in the request headers
-      const partyData = readPartyDataFromHeaders(request.headers);
-      if (partyData) {
-        await this._onWebphoneSessionProgress(
-          partyData.sessionId,
-          transferSessionId,
-        );
-      }
-    });
+    this._webphone.sessions$
+      .pipe(
+        filter((sessions) =>
+          sessions.some(
+            (session) =>
+              session.id === webphoneSessionId &&
+              Boolean(session.partyData?.sessionId),
+          ),
+        ),
+        take(1),
+      )
+      .subscribe((sessions) => {
+        const session = sessions.find((item) => item.id === webphoneSessionId);
+        const telephonySessionId = session?.partyData?.sessionId;
+        if (telephonySessionId) {
+          void this._onWebphoneSessionProgress(
+            telephonySessionId,
+            transferSessionId,
+          );
+        }
+      });
   }
 
   /**
@@ -1658,7 +1647,11 @@ export class ActiveCallControl extends RcModule {
       telephonySessionIdToMergeWith,
     );
     if (!session || !mergeWithSession) {
-      logger.log('mergeCalls: session not found', !session, !mergeWithSession);
+      this.logger.log(
+        'mergeCalls: session not found',
+        !session,
+        !mergeWithSession,
+      );
       return;
     }
 
@@ -1696,7 +1689,7 @@ export class ActiveCallControl extends RcModule {
           partyId: session.party.id,
           sessionId: session.sessionId,
         });
-        logger.log(`[${this.identifier}] bringInParty`, session);
+        this.logger.log(`bringInParty`, session);
         // pre inset the session to avoid the that show in end call
         if (process.env.THEME_SYSTEM === 'spring-ui') {
           this._preInsertCall.setPreinsert(session.id, 'bringInParty');
@@ -1706,7 +1699,7 @@ export class ActiveCallControl extends RcModule {
           partyId: mergeWithSession.party.id,
           sessionId: mergeWithSession.sessionId,
         });
-        logger.log(`[${this.identifier}] bringInParty`, mergeWithSession);
+        this.logger.log(`bringInParty`, mergeWithSession);
 
         if (process.env.THEME_SYSTEM === 'spring-ui') {
           this._preInsertCall.setPreinsert(mergeWithSession.id, 'bringInParty');
@@ -1718,7 +1711,7 @@ export class ActiveCallControl extends RcModule {
 
         return conferenceSession.id as string;
       } catch (err) {
-        console.log('error in mergeCalls', err);
+        this.logger.log('error in mergeCalls', err);
 
         this._toast.danger({
           message: t('somethingWentWrong'),
@@ -1745,7 +1738,7 @@ export class ActiveCallControl extends RcModule {
       });
       return conferenceSessionId;
     } catch (err) {
-      console.log('error in mergeCalls one', err);
+      this.logger.log('error in mergeCalls one', err);
       this._toast.danger({
         message: t('somethingWentWrong'),
       });
@@ -1818,34 +1811,65 @@ export class ActiveCallControl extends RcModule {
 
   @delegate('mainClient')
   async _waitForWebphoneSessionAccepted(webphoneSessionId: string) {
-    const sipSession = this._webphone.originalSessions[webphoneSessionId];
-    if (!sipSession) {
+    if (
+      !this._webphone.sessions.some(
+        (session) => session.id === webphoneSessionId,
+      )
+    ) {
       throw new Error('conferencing session not found');
     }
 
-    const reject$ = merge(
-      fromEvent(sipSession, 'cancel'),
-      fromEvent(sipSession, 'failed'),
-      fromEvent(sipSession, 'rejected'),
-      fromEvent(sipSession, 'terminated'),
-    ).pipe(
-      tap((e) => {
-        logger.log('[waitForWebphoneSessionAccepted] error', e);
-        throw new Error('conferencing failed');
-      }),
-    );
+    return this._waitForWebphoneSessionEvents(webphoneSessionId);
+  }
 
-    const resolve$ = fromEvent(sipSession, 'accepted').pipe(
-      map(() => sipSession.id),
-    );
+  private _waitForWebphoneSessionEvents(webphoneSessionId: string) {
+    return new Promise<string>((resolve, reject) => {
+      let settled = false;
 
-    const timeout$ = timer(DEFAULT_CONF_ACCEPT_TIMEOUT).pipe(
-      tap(() => {
-        throw new Error('conferencing timeout');
-      }),
-    );
+      const cleanup = () => {
+        clearTimeout(timeoutId);
+        unsubscribeStart();
+        unsubscribeEnd();
+      };
+      const settle = (error?: Error) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        if (error) reject(error);
+        else resolve(webphoneSessionId);
+      };
 
-    return await firstValueFrom(merge(reject$, resolve$, timeout$));
+      const unsubscribeStart = this._webphone.onCallStart((session) => {
+        if (session.id === webphoneSessionId) settle();
+      });
+      // V1 callback stays until V1 retirement; callEvents$ migration deferred.
+      const unsubscribeEnd = this._webphone.onCallEnd(
+        // NOSONAR
+        (session) => {
+          if (session.id === webphoneSessionId) {
+            this.logger.log(
+              '[waitForWebphoneSessionAccepted] call ended',
+              session,
+            );
+            settle(new Error('conferencing failed'));
+          }
+        },
+      );
+      const timeoutId = setTimeout(() => {
+        this.logger.log('[waitForWebphoneSessionAccepted] timeout');
+        settle(new Error('conferencing timeout'));
+      }, DEFAULT_CONF_ACCEPT_TIMEOUT);
+
+      const currentSession = this._webphone.sessions.find(
+        (session) => session.id === webphoneSessionId,
+      );
+      if (currentSession?.callStatus === sessionStatus.connected) {
+        settle();
+      }
+      if (currentSession?.callStatus === sessionStatus.finished) {
+        settle(new Error('conferencing failed'));
+      }
+    });
   }
 
   @delegate('server')
@@ -1870,7 +1894,7 @@ export class ActiveCallControl extends RcModule {
         await this.updateActiveSessions();
       }
     } catch (error) {
-      console.log('removeConferenceParticipant error', error);
+      this.logger.log('removeConferenceParticipant error', error);
       this._toast.danger({
         message: t('somethingWentWrong'),
       });
@@ -2059,7 +2083,7 @@ export class ActiveCallControl extends RcModule {
     trackEvents.phoneConferenceCallMerge,
     { entry },
   ])
-  clickConferenceCallMerge(entry: string) {
+  clickConferenceCallMerge(_entry: string) {
     //
   }
 
@@ -2067,7 +2091,7 @@ export class ActiveCallControl extends RcModule {
     const target = that._analytics!.getTrackTarget()!;
     return [trackEvents.openEntityDetailLink, { path: path || target.router }];
   })
-  openEntityDetailLinkTrack(path: string) {
+  openEntityDetailLinkTrack(_path: string) {
     //
   }
 

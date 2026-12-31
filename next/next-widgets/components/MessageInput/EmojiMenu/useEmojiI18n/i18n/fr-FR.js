@@ -27,7 +27,7 @@ export default {
   skins_4: 'Mate',
   skins_5: 'Moyennement foncée',
   skins_6: 'Foncée',
-} as const;
+};
 
 // @key: @#@"search"@#@ @source: @#@"Search"@#@
 // @key: @#@"search_no_results_1"@#@ @source: @#@"Oh no!"@#@

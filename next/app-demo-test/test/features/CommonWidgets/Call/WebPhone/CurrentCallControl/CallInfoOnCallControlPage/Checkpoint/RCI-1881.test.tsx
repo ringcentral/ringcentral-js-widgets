@@ -1,18 +1,3 @@
-/**
- * RCI-1881: Inbound/Outbound with  different types contact call info on call control page
- * https://test_it_domain/test-cases/RCI-1881
- * Preconditions:
- *
-  |               | RC company     |RC personal      |    3rd partye.gGooglecontact |not matched withanycontact       |
-  | Has avatar      |   Mr. X    | |    Mr. Z    |                          |
-	| Doesn't have avatar        |  |  Mr. Y |   |    Mr. R    |
-
- * Account type(/s):
- * RC US/CA/UK/EU/AU, TELUS, BT, AT&T
- * Extension type(/s):
- * Entry point(/s):
- *
- */
 import { formatNumber } from '@ringcentral-integration/commons/lib/formatNumber';
 import { AccountContacts } from '@ringcentral-integration/micro-contacts/src/app/services';
 import { DialerView } from '@ringcentral-integration/micro-phone/src/app/views';
@@ -32,6 +17,22 @@ import {
   type Context,
   type StepProp,
 } from '@ringcentral-integration/test-utils';
+/**
+ * RCI-1881: Inbound/Outbound with  different types contact call info on call control page
+ * https://test_it_domain/test-cases/RCI-1881
+ * Preconditions:
+ *
+  |               | RC company     |RC personal      |    3rd partye.gGooglecontact |not matched withanycontact       |
+  | Has avatar      |   Mr. X    | |    Mr. Z    |                          |
+	| Doesn't have avatar        |  |  Mr. Y |   |    Mr. R    |
+
+ * Account type(/s):
+ * RC US/CA/UK/EU/AU, TELUS, BT, AT&T
+ * Extension type(/s):
+ * Entry point(/s):
+ *
+ */
+import { vi } from 'vitest';
 
 import {
   CallButtonBehavior,
@@ -71,12 +72,12 @@ global.Image = class extends Image {
   }
 };
 
-jest.mock('@ringcentral-integration/commons/lib/formatNumber', () => {
-  const { formatNumber } = jest.requireActual(
-    '@ringcentral-integration/commons/lib/formatNumber',
-  );
+vi.mock('@ringcentral-integration/commons/lib/formatNumber', async () => {
+  const { formatNumber } = await vi.importActual<
+    typeof import('@ringcentral-integration/commons/lib/formatNumber')
+  >('@ringcentral-integration/commons/lib/formatNumber');
   return {
-    formatNumber: jest.fn(formatNumber),
+    formatNumber: vi.fn(formatNumber),
   };
 });
 
@@ -195,9 +196,9 @@ export class CallInformation extends Step {
               userPhoneNumber = dialerView.getUIProps({}).fromNumber;
               // mock getProfileImage
               const accountContacts = app.container.got(AccountContacts)!;
-              jest
-                .spyOn(accountContacts, 'getProfileImage')
-                .mockResolvedValue(FAKE_IMAGE_URL);
+              vi.spyOn(accountContacts, 'getProfileImage').mockResolvedValue(
+                FAKE_IMAGE_URL,
+              );
             },
             <MakeCall
               useUserAgentSession

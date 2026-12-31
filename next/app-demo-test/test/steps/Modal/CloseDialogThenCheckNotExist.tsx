@@ -8,6 +8,7 @@ import {
   waitForRenderReady,
   within,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 export interface CloseDialogThenCheckNotExistProps {
   closeBy?: 'cancelButton' | 'confirmButton' | 'esc' | 'backdrop';
@@ -29,8 +30,8 @@ export const CloseDialogThenCheckNotExist: StepFunction<
   dialogOptions,
   action,
 }) => {
-  jest.useFakeTimers();
-  const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+  vi.useFakeTimers();
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
   await waitForRenderReady();
   const dialogScreen = within(screen.getByRole('dialog', dialogOptions));
 
@@ -77,9 +78,9 @@ export const CloseDialogThenCheckNotExist: StepFunction<
   await action?.();
 
   await waitForRenderReady();
-  jest.advanceTimersByTime(195);
+  vi.advanceTimersByTime(195);
 
-  jest.useRealTimers();
+  vi.useRealTimers();
   await waitFor(() => {
     expect(screen.queryByRole('dialog', dialogOptions)).not.toBeInTheDocument();
   });

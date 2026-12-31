@@ -22,6 +22,10 @@ export type ConversationsViewSpringProps = {
   typeFilter: 'Text' | 'VoiceMail' | 'Fax';
 };
 
+export type ConversationItemInfoOptions = {
+  pageType?: 'list' | 'text' | 'voicemail' | 'fax';
+};
+
 export type ConversationsPanelSpringProps = {
   preparing: boolean;
   conversations: FilteredConversation[];
@@ -40,7 +44,10 @@ export type ConversationsPanelSpringProps = {
   newButtonDisabled?: boolean;
   smsPermissionReason?: SmsPermissionReason | null;
   //
-  useConversationItemInfo: (conversation: FilteredConversation) => {
+  useConversationItemInfo: (
+    conversation: FilteredConversation,
+    options?: ConversationItemInfoOptions,
+  ) => {
     info: ReturnType<typeof useContactRenderInfoFromConversation>;
     actions: HistoryAction[];
     threadInfo?: ThreadInfoRecord;

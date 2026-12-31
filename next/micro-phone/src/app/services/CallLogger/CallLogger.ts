@@ -353,6 +353,7 @@ export class CallLogger extends LoggerBase {
                   oldCall.telephonyStatus === 'Ringing' &&
                   call.telephonyStatus === 'CallConnected'
                 ) {
+                  this.logger.log('Call answered:', call.telephonySessionId);
                   this._onCallAnswered(call);
                 }
               }

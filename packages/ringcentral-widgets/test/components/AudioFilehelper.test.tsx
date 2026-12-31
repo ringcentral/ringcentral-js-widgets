@@ -1,3 +1,5 @@
+import { vi } from 'vitest';
+
 import {
   isMp3,
   isWav,
@@ -46,7 +48,7 @@ describe('fileToArrayBuffer', () => {
   test('should reject with error when readAsArrayBuffer onerror', async () => {
     const file: File = new File([], '');
     // Mock FileReader
-    FileReader.prototype.readAsArrayBuffer = jest.fn(function () {
+    FileReader.prototype.readAsArrayBuffer = vi.fn(function () {
       this.onerror({
         target: {
           error: 'invalid file',
@@ -61,7 +63,7 @@ describe('fileToArrayBuffer', () => {
   test('should reject with error when onload not return buffer', async () => {
     const file: File = new File([], '');
     // Mock FileReader
-    FileReader.prototype.readAsArrayBuffer = jest.fn(function () {
+    FileReader.prototype.readAsArrayBuffer = vi.fn(function () {
       this.onload({});
     });
     await expect(fileToArrayBuffer(file)).rejects.toThrow(
@@ -72,7 +74,7 @@ describe('fileToArrayBuffer', () => {
 
 describe('readAudioFile', () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   test('should read audio file and resolve with AudioInfo', async () => {
@@ -85,7 +87,7 @@ describe('readAudioFile', () => {
   test('should reject with error for failed upload', async () => {
     const file: File = new File([], 'test.txt');
     // Mock FileReader
-    FileReader.prototype.readAsDataURL = jest.fn(function () {
+    FileReader.prototype.readAsDataURL = vi.fn(function () {
       this.onerror(new Error('upload failed'));
     });
     await expect(readAudioFile(file)).rejects.toMatch('upload failed');

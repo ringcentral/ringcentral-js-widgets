@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 const { spawnSync } = require('child_process');
+const glob = require('glob');
 const { readFileSync, rmSync } = require('fs');
 const { tmpdir } = require('os');
 const { join } = require('path');
@@ -40,7 +41,7 @@ const segments = [
   {
     name: 'misc-top-level',
     pattern:
-      'test/features/(AuthCode|CallMonitorBar|CallingSettings|Commons|ContactList|DialPad|Messages|NumberValidate|OutlookScheduler|PresenceSettingSection|RegionSettings\\.|Salesforce|Toasts|Transfer|WebPhone|renderViewPanel|virtuoso|Exploratory).*\\.(test|spec)\\.tsx',
+      '(?:test/features/(AuthCode|CallMonitorBar|CallingSettings|Commons|ContactList|DialPad|Messages|NumberValidate|OutlookScheduler|PresenceSettingSection|RegionSettings\\.|Salesforce|Toasts|Transfer|WebPhone|renderViewPanel|Exploratory).*|unit/features/virtuoso.*)\\.(test|spec)\\.tsx',
   },
 ];
 
@@ -88,7 +89,16 @@ const env = {
     : `${nodeOptions} ${heapOption}`.trim(),
 };
 
+const testFiles = glob.sync('{test,unit}/features/**/*.{test,spec}.tsx');
+
 for (const { name, pattern } of selectedSegments) {
+  const files = testFiles.filter((filename) =>
+    new RegExp(pattern).test(filename),
+  );
+  if (files.length === 0) {
+    console.error(`[react18-segmented] No test files found for ${name}`);
+    process.exit(1);
+  }
   console.log(`\n[react18-segmented] Running ${name}`);
   const reportPath = join(
     tmpdir(),
@@ -99,15 +109,14 @@ for (const { name, pattern } of selectedSegments) {
     'yarn',
     [
       'test',
-      `--testPathPatterns=${pattern}`,
-      // Memory grows across suites; restart workers instead of running in band,
-      // which runs out of heap on the larger segments.
-      `--maxWorkers=${process.env.REACT18_TEST_MAX_WORKERS || 2}`,
-      '--workerIdleMemoryLimit=1GB',
+      ...files,
+      '--no-file-parallelism',
+      '--maxWorkers=1',
       '--silent',
-      '--json',
-      `--outputFile=${reportPath}`,
-      // extra Jest flags, e.g. --updateSnapshot in CI
+      '--reporter=default',
+      '--reporter=json',
+      `--outputFile.json=${reportPath}`,
+      // extra flags, e.g. --updateSnapshot in CI (run-test maps it to --update)
       ...process.argv.slice(2),
     ],
     {
@@ -132,7 +141,7 @@ for (const { name, pattern } of selectedSegments) {
     report = JSON.parse(readFileSync(reportPath, 'utf8'));
   } catch (error) {
     console.error(
-      `[react18-segmented] Unable to read Jest report for ${name}:`,
+      `[react18-segmented] Unable to read Vitest report for ${name}:`,
       error,
     );
     process.exit(1);

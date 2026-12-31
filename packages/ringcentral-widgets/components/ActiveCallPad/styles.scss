@@ -90,7 +90,8 @@ $completeTransferButtonIconRatio: 0.85;
     width: math.div(
         math.div($buttonWidth, $buttonAreaWidth),
         $stopButtonIconRatio
-      ) * 100%;
+      ) *
+      100%;
     max-width: 140px;
   }
   .stopButton {

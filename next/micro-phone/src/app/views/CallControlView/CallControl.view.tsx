@@ -20,6 +20,7 @@ import {
 } from '@ringcentral-integration/micro-core/src/app/services';
 import {
   computed,
+  inject,
   injectable,
   optional,
   RcViewModule,
@@ -42,8 +43,8 @@ import {
   ForwardingNumber,
   type LastCallInfo,
   sessionStatus,
-  Webphone,
 } from '../../services';
+import type { WebphoneLike } from '../../services/Webphone';
 
 import type {
   CallControlComponentProps,
@@ -83,7 +84,7 @@ export class CallControlView extends RcViewModule {
   private params: IParams = {};
 
   constructor(
-    protected _webphone: Webphone,
+    @inject('Webphone') protected _webphone: WebphoneLike,
     protected _locale: Locale,
     protected _contactMatcher: ContactMatcher,
     protected _regionSettings: RegionSettings,
@@ -283,10 +284,10 @@ export class CallControlView extends RcViewModule {
       },
       onRecord: (sessionId: string) => this._webphone.startRecord(sessionId),
       onStopRecord: (sessionId: string) => this._webphone.stopRecord(sessionId),
-      sendDTMF: (...args: Parameters<Webphone['sendDTMF']>) =>
+      sendDTMF: (...args: Parameters<WebphoneLike['sendDTMF']>) =>
         this._webphone.sendDTMF(...args),
       updateSessionMatchedContact: (
-        ...args: Parameters<Webphone['updateSessionMatchedContact']>
+        ...args: Parameters<WebphoneLike['updateSessionMatchedContact']>
       ) => this._webphone.updateSessionMatchedContact(...args),
       getAvatarUrl,
       onBackButtonClick,

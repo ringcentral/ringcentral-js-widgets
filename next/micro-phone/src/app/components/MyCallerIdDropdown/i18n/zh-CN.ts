@@ -12,6 +12,8 @@ export default {
   NumberPool: '号码池',
   BusinessMobileNumber: '商务移动电话',
   IntegrationNumber: '集成',
+  search: '搜索',
+  noMatchingCallerIds: '无匹配的主叫信息',
 } as const;
 
 // @key: @#@"DirectNumber"@#@ @source: @#@"Direct number"@#@
@@ -26,3 +28,5 @@ export default {
 // @key: @#@"NumberPool"@#@ @source: @#@"Number Pool"@#@
 // @key: @#@"BusinessMobileNumber"@#@ @source: @#@"Business Mobile"@#@
 // @key: @#@"IntegrationNumber"@#@ @source: @#@"Integration"@#@
+// @key: @#@"search"@#@ @source: @#@"Search"@#@
+// @key: @#@"noMatchingCallerIds"@#@ @source: @#@"No matching caller IDs"@#@

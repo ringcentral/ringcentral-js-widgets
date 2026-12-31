@@ -3,7 +3,6 @@ import type { FunctionComponent } from 'react';
 import React from 'react';
 
 import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
-
 import styles from './styles.scss';
 
 export interface MessageProps {

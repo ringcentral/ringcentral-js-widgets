@@ -12,6 +12,8 @@ export default {
   NumberPool: 'Grupo de números',
   BusinessMobileNumber: 'Móvil de empresa',
   IntegrationNumber: 'Integración',
+  search: 'Buscar',
+  noMatchingCallerIds: 'No hay ID de llamada coincidentes',
 } as const;
 
 // @key: @#@"DirectNumber"@#@ @source: @#@"Direct number"@#@
@@ -26,3 +28,5 @@ export default {
 // @key: @#@"NumberPool"@#@ @source: @#@"Number Pool"@#@
 // @key: @#@"BusinessMobileNumber"@#@ @source: @#@"Business Mobile"@#@
 // @key: @#@"IntegrationNumber"@#@ @source: @#@"Integration"@#@
+// @key: @#@"search"@#@ @source: @#@"Search"@#@
+// @key: @#@"noMatchingCallerIds"@#@ @source: @#@"No matching caller IDs"@#@

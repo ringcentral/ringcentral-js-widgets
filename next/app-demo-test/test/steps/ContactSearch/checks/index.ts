@@ -1,1 +1,1 @@
-export * from './CheckContactSearchPanel'
+export * from './CheckContactSearchPanel';

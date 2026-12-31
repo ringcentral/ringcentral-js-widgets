@@ -1,23 +1,23 @@
-import { waitUntil } from '@ringcentral-integration/commons/utils';
 import { renderHook, act } from '@testing-library/react';
+import { vi, type Mock } from 'vitest';
 
 import { useHammerZoom } from '../../src/useZoom/useZoom';
 
 describe('useHammerZoom', () => {
   let mockTarget: HTMLElement;
   let mockContainer: HTMLElement;
-  let mockOnScale: jest.Mock;
-  let mockOnDragChange: jest.Mock;
+  let mockOnScale: Mock;
+  let mockOnDragChange: Mock;
 
   beforeEach(() => {
     mockTarget = document.createElement('div');
     mockContainer = document.createElement('div');
-    mockOnScale = jest.fn();
-    mockOnDragChange = jest.fn();
+    mockOnScale = vi.fn();
+    mockOnDragChange = vi.fn();
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('should initialize with default values', async () => {
@@ -31,7 +31,9 @@ describe('useHammerZoom', () => {
       }),
     );
 
-    await waitUntil(() => !!result.current);
+    await act(async () => {
+      await import('hammerjs');
+    });
 
     expect(result.current.zoom).toBeDefined();
     expect(result.current.reset).toBeDefined();
@@ -48,7 +50,9 @@ describe('useHammerZoom', () => {
       }),
     );
 
-    await waitUntil(() => !!result.current);
+    await act(async () => {
+      await import('hammerjs');
+    });
 
     act(() => {
       result.current.zoom(1.5);
@@ -68,7 +72,9 @@ describe('useHammerZoom', () => {
       }),
     );
 
-    await waitUntil(() => !!result.current);
+    await act(async () => {
+      await import('hammerjs');
+    });
 
     act(() => {
       result.current.reset();

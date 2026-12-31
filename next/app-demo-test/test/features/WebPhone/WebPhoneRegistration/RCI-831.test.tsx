@@ -1,8 +1,4 @@
-import {
-  connectionStatus,
-  Webphone,
-} from '@ringcentral-integration/micro-phone/src/app/services';
-
+import { connectionStatus } from '@ringcentral-integration/micro-phone/src/app/services';
 /**
  * RCI-831: Web phone registration - display progressing icon and disable call button
  * https://test_it_domain/test-cases/RCI-831
@@ -62,7 +58,7 @@ export class CheckWebphoneConnectingStatus extends Step {
                  Display a progressing circle on dialer"
           action={
             ((_, { app }) => {
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
               webphone._setConnectionStatus(connectionStatus.connecting);
               return [CheckCallButtonDisabled, CheckDialerShowSpinner];
             }) as StepFunction
@@ -72,7 +68,7 @@ export class CheckWebphoneConnectingStatus extends Step {
           desc="Wait until webphone get registered"
           action={
             ((_, { app }) => {
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
               webphone._setConnectionStatus(connectionStatus.connected);
             }) as StepFunction
           }

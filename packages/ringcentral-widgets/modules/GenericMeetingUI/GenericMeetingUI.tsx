@@ -84,7 +84,8 @@ export class GenericMeetingUI<T extends Deps = Deps> extends RcUIModuleV2<T> {
       contentProps: {
         currentLocale,
         meetingPassword: this.meeting.usePersonalMeetingId
-          ? (this.personalMeetingSettings as Partial<RcVMeetingModel>).meetingPassword
+          ? (this.personalMeetingSettings as Partial<RcVMeetingModel>)
+              .meetingPassword
           : (this.meeting as Partial<RcVMeetingModel>).meetingPassword,
         handleCancel: () => {
           this.closePasswordChangeModal();

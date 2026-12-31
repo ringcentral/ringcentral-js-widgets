@@ -1,3 +1,20 @@
+import { Conversations } from '@ringcentral-integration/micro-message/src/app/services';
+import { whenStateChange } from '@ringcentral-integration/next-core/test';
+import {
+  p2,
+  it,
+  autorun,
+  examples,
+  Scenario,
+  Step,
+  Then,
+  title,
+  When,
+  common,
+  StepFunction,
+  fireEvent,
+  screen,
+} from '@ringcentral-integration/test-utils';
 /**
  * RCI-6808: Max size 1.5MB when attchment file
  * https://test_it_domain/test-cases/RCI-6808
@@ -28,23 +45,7 @@
 	| 3 |Expand the history item with{Contacts}, click the Text button |
 
  */
-import { Conversations } from '@ringcentral-integration/micro-message/src/app/services';
-import { whenStateChange } from '@ringcentral-integration/next-core/test';
-import {
-  p2,
-  it,
-  autorun,
-  examples,
-  Scenario,
-  Step,
-  Then,
-  title,
-  When,
-  common,
-  StepFunction,
-  fireEvent,
-  screen,
-} from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { mockMessageListData } from '../../../../../../__mock__';
 import { CheckToastMessage } from '../../../../../../steps/Alert';
@@ -73,8 +74,8 @@ import {
   NavigateToMessagesTab,
 } from '../../../../../../steps/Navigate';
 
-jest.mock('use-file-upload', () => {
-  const { selectFileFn } = jest.requireActual(
+vi.mock('use-file-upload', async () => {
+  const { selectFileFn } = await vi.importActual(
     '../../../../../../steps/Messages/Files/selectFileFn',
   );
 
@@ -213,7 +214,6 @@ export class MMSSizeLimit extends Step {
             selectFileFn.mockImplementation((args, cb) => {
               cb([{ file: TEST_FILE.file }]);
             });
-
           }) as StepFunction,
         ]}
       >

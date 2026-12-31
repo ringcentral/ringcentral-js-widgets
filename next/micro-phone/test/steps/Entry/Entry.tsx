@@ -45,7 +45,7 @@ export const Entry: StepFunction<EntryProps> = async ({
           ...process.env,
           APP_CONFIG: JSON.parse(JSON.stringify(appConfig)),
         };
-        require('../../../src/bootstrap');
+        await import('../../../src/bootstrap');
         await waitForRenderReady();
       }}
     </>

@@ -20,6 +20,7 @@ export default {
   stopPlaybackButton: '테스트 중지',
   startTestButton: '스피커 테스트',
   stopTestDescription: '샘플 사운드 재생 중...',
+  noiseReduction: '배경 소음 제거',
 } as const;
 
 // @key: @#@"title"@#@ @source: @#@"Audio"@#@
@@ -42,3 +43,4 @@ export default {
 // @key: @#@"stopPlaybackButton"@#@ @source: @#@"Stop test"@#@
 // @key: @#@"startTestButton"@#@ @source: @#@"Test speaker"@#@
 // @key: @#@"stopTestDescription"@#@ @source: @#@"Playing sample sound..."@#@
+// @key: @#@"noiseReduction"@#@ @source: @#@"Remove my background noise"@#@

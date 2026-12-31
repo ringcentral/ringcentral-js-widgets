@@ -1,22 +1,18 @@
 import { act } from '@testing-library/react';
 
 /**
- * use for ait react renderer task ready,
- * when you need event bind with re-render
- *
- *
- * always use like below
+ * Wait for React rendering work before an action that needs updated bindings.
  *
  * @example
  *
  * ```ts
- * jest.useFakeTimers();
+ * vi.useFakeTimers();
  *
  * // some action you want to trigger
  *
  * await waitForRenderReady();
- * jest.runOnlyPendingTimers();
- * jest.useRealTimers();
+ * await vi.runOnlyPendingTimersAsync();
+ * vi.useRealTimers();
  * ```
  */
 export const waitForRenderReady = () => act(() => Promise.resolve());

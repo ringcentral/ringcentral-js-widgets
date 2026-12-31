@@ -12,4 +12,6 @@ export default {
   BusinessMobileNumber: 'Business Mobile',
   PartnerBusinessMobileNumber: 'Business Mobile',
   IntegrationNumber: 'Integration',
+  search: 'Search',
+  noMatchingCallerIds: 'No matching caller IDs',
 } as const;

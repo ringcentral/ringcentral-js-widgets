@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable no-var */
-/// <reference path='../../libs/next-core/typings/typings.d.ts'/>
+/// <reference path='../../next-core/typings/typings.d.ts'/>
 
 export {};
 

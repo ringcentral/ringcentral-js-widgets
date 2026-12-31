@@ -6,8 +6,8 @@ import React from 'react';
 import IconLine from '../IconLine';
 import Switch from '../Switch';
 
-import type { SelectToDialProps } from './SettingsPanel.interface';
 import { t } from './i18n';
+import type { SelectToDialProps } from './SettingsPanel.interface';
 import styles from './styles.scss';
 
 export const SelectToDial: FunctionComponent<SelectToDialProps> = ({

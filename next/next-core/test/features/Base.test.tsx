@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   autorun,
   title,
@@ -10,6 +9,8 @@ import {
   waitForRenderReady,
 } from '@ringcentral-integration/test-utils';
 import { act } from 'react';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { vi } from 'vitest';
 
 import {
   injectable,
@@ -24,11 +25,11 @@ import {
   unmountComponentAtNode,
 } from '../..';
 
-let componentRenderFn = jest.fn();
+let componentRenderFn = vi.fn();
 let element: Element;
 
 beforeEach(() => {
-  componentRenderFn = jest.fn();
+  componentRenderFn = vi.fn();
   element = document.createElement('div');
   document.body.appendChild(element);
 });
@@ -80,7 +81,7 @@ class CounterView extends RcViewModule {
 @title('create a base app')
 class Base extends Step {
   run() {
-    const renderFn = jest.fn();
+    const renderFn = vi.fn();
     let app: App<CounterView, any, any>;
     return (
       <Scenario desc="Base Module">

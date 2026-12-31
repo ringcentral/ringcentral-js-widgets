@@ -30,6 +30,7 @@ import {
   CallDetailView,
   CallView,
   DialerPadView,
+  WebphoneRecoveryView,
 } from '@ringcentral-integration/micro-phone/src/app/views';
 import {
   AudioSettingsView,
@@ -275,6 +276,8 @@ export class AppView extends RcViewModule {
     private _personalMeetingSettingsViewSpring?: PersonalMeetingSettingsViewSpring,
     @optional('AppViewOptions')
     private _appViewOptions?: AppViewOptions,
+    @optional()
+    private _webphoneRecoveryView?: WebphoneRecoveryView,
   ) {
     super();
   }
@@ -345,6 +348,7 @@ export class AppView extends RcViewModule {
           {this._experienceFeedbackView ? (
             <this._experienceFeedbackView.component />
           ) : null}
+          {this._webphoneRecoveryView?.component()}
         </div>
       </this._appRootView.component>
     );

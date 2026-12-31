@@ -1,11 +1,15 @@
 import fs from 'fs-extra';
+import { getOptions } from 'loader-utils';
 import path from 'path';
+import { vi } from 'vitest';
 
 import localeLoader from './';
 
 // Mock loader-utils before importing localeLoader
-jest.mock('loader-utils', () => ({
-  getOptions: jest.fn(),
+const loaderUtilsMock = vi.hoisted(() => ({ getOptions: vi.fn() }));
+vi.mock('loader-utils', () => ({
+  ...loaderUtilsMock,
+  default: loaderUtilsMock,
 }));
 
 const testFolder = './testData';
@@ -18,8 +22,7 @@ class MockBuilder {
 
   run() {
     // Mock loader-utils.getOptions to return our options
-    const loaderUtils = require('loader-utils');
-    loaderUtils.getOptions.mockReturnValue(this.options);
+    vi.mocked(getOptions).mockReturnValue(this.options);
 
     return new Promise((resolve, reject) => {
       this._resolve = resolve;

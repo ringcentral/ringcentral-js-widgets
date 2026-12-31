@@ -20,8 +20,10 @@
     "release": "yarn gulp release",
     "serve": "http-server build/rc --cors -p 8083 -g",
     "gulp": "gulp --require @ringcentral-integration/babel-settings/lib/register.js",
-    "lint": "yarn eslint . --quiet",
+    "lint": "yarn oxlint . --quiet",
     "test": "yarn run-test",
+    "ut": "yarn test --test-scope=ut",
+    "it": "yarn test --test-scope=it",
     "start": "yarn gulp devServer",
     "tsc-check": "yarn tsc --project tsconfig.lint.json --noEmit"
   },

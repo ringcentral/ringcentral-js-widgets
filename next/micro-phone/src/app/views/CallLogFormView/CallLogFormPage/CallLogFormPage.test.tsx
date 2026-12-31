@@ -1,5 +1,6 @@
 import React from 'react';
 import TestRenderer, { act } from 'react-test-renderer';
+import { vi } from 'vitest';
 
 import { CallLogFormPage } from './CallLogFormPage';
 
@@ -11,8 +12,8 @@ type MockFormProps = {
 let mockFormProps: MockFormProps | undefined;
 let mockFormUnmountCount = 0;
 
-jest.mock('@ringcentral-integration/rjsf-spring', () => {
-  const React = jest.requireActual('react');
+vi.mock('@ringcentral-integration/rjsf-spring', async () => {
+  const React = await vi.importActual<typeof import('react')>('react');
 
   return {
     Form: (props: MockFormProps) => {
@@ -40,7 +41,7 @@ describe('CallLogFormPage', () => {
     task = { subject: 'Initial subject' },
   }: {
     formKey?: string;
-    onUpdateCallLog: jest.Mock;
+    onUpdateCallLog: import('vitest').Mock;
     task?: Record<string, unknown>;
   }) => (
     <CallLogFormPage
@@ -64,14 +65,14 @@ describe('CallLogFormPage', () => {
     />
   );
 
-  const renderCallLogFormPage = (onUpdateCallLog: jest.Mock) => {
+  const renderCallLogFormPage = (onUpdateCallLog: import('vitest').Mock) => {
     act(() => {
       TestRenderer.create(getCallLogFormPage({ onUpdateCallLog }));
     });
   };
 
   it('marks RJSF lifecycle changes as non-dirty', () => {
-    const onUpdateCallLog = jest.fn();
+    const onUpdateCallLog = vi.fn();
     renderCallLogFormPage(onUpdateCallLog);
 
     act(() => {
@@ -91,7 +92,7 @@ describe('CallLogFormPage', () => {
   });
 
   it('marks field-origin changes as dirty', () => {
-    const onUpdateCallLog = jest.fn();
+    const onUpdateCallLog = vi.fn();
     renderCallLogFormPage(onUpdateCallLog);
 
     act(() => {
@@ -114,7 +115,7 @@ describe('CallLogFormPage', () => {
   });
 
   it('resets local form state when formKey changes', () => {
-    const onUpdateCallLog = jest.fn();
+    const onUpdateCallLog = vi.fn();
     let renderer: TestRenderer.ReactTestRenderer;
 
     act(() => {

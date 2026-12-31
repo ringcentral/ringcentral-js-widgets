@@ -23,6 +23,7 @@ import {
   WaitForRenderReady,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import {
   CheckContainsAlertMessage,
@@ -53,10 +54,10 @@ import {
 beforeEach(() => {
   mockAllLogs();
 
-  jest.spyOn(logger, 'log');
-  jest.spyOn(logger, 'warn');
-  jest.spyOn(logger, 'error');
-  jest.spyOn(logger, 'info');
+  vi.spyOn(logger, 'log');
+  vi.spyOn(logger, 'warn');
+  vi.spyOn(logger, 'error');
+  vi.spyOn(logger, 'info');
 });
 
 @autorun(test)

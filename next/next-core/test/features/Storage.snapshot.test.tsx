@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   autorun,
   title,
@@ -10,6 +9,8 @@ import {
 } from '@ringcentral-integration/test-utils';
 import { sleep } from '@ringcentral-integration/utils';
 import { act, createElement } from 'react';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { vi } from 'vitest';
 
 import {
   injectable,
@@ -507,8 +508,8 @@ class BaseSpaWithStorageInBaseMode extends Step {
         <When
           desc="change userId and reset storage state in server app"
           action={async () => {
-            serverApp.instance['onInit'] = jest.fn();
-            serverApp.instance['onReset'] = jest.fn();
+            serverApp.instance['onInit'] = vi.fn();
+            serverApp.instance['onReset'] = vi.fn();
             expect(serverApp.instance.storage.pending).toBeFalsy();
             expect(serverApp.instance.storage.resetting).toBeFalsy();
             expect(serverApp.instance.storage.initializing).toBeFalsy();

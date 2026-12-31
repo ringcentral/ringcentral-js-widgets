@@ -3,8 +3,8 @@ import React from 'react';
 
 import { LinkLine } from '../LinkLine';
 
-import type { LinkLineItemProps } from './SettingsPanel.interface';
 import i18n from './i18n';
+import type { LinkLineItemProps } from './SettingsPanel.interface';
 
 export const LinkLineItem: FunctionComponent<LinkLineItemProps> = ({
   show,

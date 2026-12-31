@@ -14,6 +14,7 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { generateDialPlanData } from '../../../../__mock__/generateDialPlanData';
 import {
@@ -82,7 +83,7 @@ export class RCI4176 extends Step {
             Login,
             ((_, { app }) => {
               const numberValidate = app.container.got(NumberValidate)!;
-              jest.spyOn(numberValidate, '_parsingPhoneNumber');
+              vi.spyOn(numberValidate, '_parsingPhoneNumber');
             }) as StepFunction,
           ]}
         />

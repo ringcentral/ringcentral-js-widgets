@@ -16,7 +16,7 @@
 
  */
 // need to import before the VolumeInspector
-// eslint-disable-next-line prettier/prettier
+// oxfmt-ignore
 import '../../../../steps/Mock/MockCreateAudioElement';
 import { VolumeInspector } from '@ringcentral-integration/micro-phone/src/app/services';
 import {
@@ -32,6 +32,7 @@ import {
   StepFunction,
   common,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { DEFAULT_DEVICES } from '../../../../__mock__/mockAudioDevices';
 import { CheckTestVolumeHint } from '../../../../steps/AudioSettings';
@@ -41,7 +42,7 @@ import {
   SelectOptionFromDropDown,
 } from '../../../../steps/Common';
 import { CommonLogin } from '../../../../steps/CommonLogin';
-// eslint-disable-next-line prettier/prettier
+// oxfmt-ignore
 import { CreateMock, MockSampleAudioFile } from '../../../../steps/Mock';
 import { NavigateTo } from '../../../../steps/Router';
 
@@ -113,7 +114,7 @@ export class TestSpeaker extends Step {
                 />,
                 (_: any, { app }: any) => {
                   const volumeInspector = app.container.got(VolumeInspector)!;
-                  volumeInspector.outputEl.setSinkId = jest.fn();
+                  volumeInspector.outputEl.setSinkId = vi.fn();
                 },
                 <ClickItemByDataSign dataSign="test-speaker-button" />,
               ]}

@@ -8,7 +8,6 @@ import { Close } from '@ringcentral/juno-icon';
 import React, { FC } from 'react';
 
 import styles from '../styles.scss';
-
 import { FileName } from './FileName';
 
 type AttachmentItemActionProps = {

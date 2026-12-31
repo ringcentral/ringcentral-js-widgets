@@ -1,5 +1,4 @@
 import { RegionSettings } from '@ringcentral-integration/micro-auth/src/app/services';
-
 /**
  * RCI-5598: Should not keep area code value when area code field is hidden
  * https://test_it_domain/test-cases/RCI-5598

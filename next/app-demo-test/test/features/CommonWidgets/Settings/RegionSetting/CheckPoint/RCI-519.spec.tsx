@@ -1,5 +1,4 @@
 import type dialingPlanBody from '@ringcentral-integration/commons/integration-test/mock/data/dialingPlan.json';
-
 /**
  * RCI-519: Region - back button
  * https://test_it_domain/test-cases/RCI-519

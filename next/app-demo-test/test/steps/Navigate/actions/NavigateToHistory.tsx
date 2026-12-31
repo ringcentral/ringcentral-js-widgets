@@ -5,6 +5,7 @@ import {
   StepFunction,
   waitForRenderReady,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 export const NavigateToHistory: StepFunction<{ testId?: string }> = async (
   { testId = 'historyTab' },
@@ -18,7 +19,7 @@ export const NavigateToHistory: StepFunction<{ testId?: string }> = async (
    * https://github.com/jsdom/jsdom/issues/1590
    *
    */
-  window.HTMLElement.prototype.getBoundingClientRect = jest.fn(
+  window.HTMLElement.prototype.getBoundingClientRect = vi.fn(
     () =>
       ({
         x: 0,
@@ -29,7 +30,7 @@ export const NavigateToHistory: StepFunction<{ testId?: string }> = async (
         right: 299,
         bottom: 717,
         left: 0,
-      } as DOMRect),
+      }) as DOMRect,
   );
 
   const element = screen.getByTestId(testId);
@@ -45,12 +46,12 @@ export const NavigateToHistory: StepFunction<{ testId?: string }> = async (
    * */
   expect(element).toBeInTheDocument();
   if (element) {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     fireEvent.click(element);
     const router = app.container.got(RouterPlugin)!;
     expect(router.currentPath).toBe(`/history`);
-    jest.runOnlyPendingTimers();
-    jest.useRealTimers();
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
   }
   await waitForRenderReady();
 };

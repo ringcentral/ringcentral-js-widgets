@@ -1,6 +1,7 @@
 import callLogMessages from '@ringcentral-integration/commons/enums/callLogMessages';
 import { callControlAlerts } from '@ringcentral-integration/commons/modules/ActiveCallControl';
 import React from 'react';
+import { vi } from 'vitest';
 
 import { AlertRenderer } from '../../components/AlertRenderer/AlertRenderer';
 import CallControlAlert from '../../components/AlertRenderer/CallControlAlert';
@@ -8,11 +9,11 @@ import CallLogAlert from '../../components/AlertRenderer/CallLogAlert';
 
 const getRenderer = () =>
   AlertRenderer({
-    alert: { dismiss: jest.fn() },
+    alert: { dismiss: vi.fn() },
     brand: { appName: 'RingCentral' },
     rateLimiter: {},
     softphone: {},
-    routerInteraction: { push: jest.fn() },
+    routerInteraction: { push: vi.fn() },
   });
 
 describe('AlertRenderer', () => {

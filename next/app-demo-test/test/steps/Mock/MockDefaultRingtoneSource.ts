@@ -1,6 +1,7 @@
-jest.mock(
+import { vi } from 'vitest';
+vi.mock(
   '@ringcentral-integration/micro-phone/src/app/services/RingtoneConfiguration/const',
-  () => {
+  async () => {
     const list = [
       { id: 'phone_ring1' },
       { id: 'phone_ring2' },
@@ -37,9 +38,9 @@ jest.mock(
       .slice(0);
     return {
       __esModule: true,
-      ...jest.requireActual(
+      ...(await vi.importActual(
         '@ringcentral-integration/commons/modules/RingtoneConfiguration/const',
-      ),
+      )),
       DEFAULT_RINGTONE_LIST: list,
     };
   },

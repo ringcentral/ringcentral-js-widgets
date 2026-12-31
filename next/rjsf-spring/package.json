@@ -18,12 +18,14 @@
     "build": "gulp build",
     "release": "gulp release",
     "test": "yarn run-test",
+    "ut": "yarn test --test-scope=ut",
+    "it": "yarn test --test-scope=it",
     "tsc-check": "yarn tsc --project tsconfig.lint.json --noEmit",
     "update-snapshot": "yarn test  -u"
   },
   "devDependencies": {
     "@ringcentral-integration/babel-settings": "*",
-    "typescript": "^5.8.3",
+    "typescript": "7.0.2",
     "fs-extra": "^10.1.0",
     "gulp": "^4.0.2",
     "gulp-babel": "^8.0.0",
@@ -33,8 +35,8 @@
   },
   "dependencies": {
     "@ringcentral-integration/react-hooks": "*",
-    "@ringcentral/spring-ui": "1.12.0",
-    "@ringcentral/spring-icon": "1.12.0",
+    "@ringcentral/spring-ui": "1.13.0",
+    "@ringcentral/spring-icon": "1.13.0",
     "dayjs": "^1.11.13",
     "@rjsf/core": "^5.18.3",
     "@rjsf/utils": "^5.18.3"

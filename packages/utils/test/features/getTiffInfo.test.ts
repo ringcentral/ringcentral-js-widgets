@@ -1,5 +1,6 @@
-// Adjust the import path
 import * as UTIF from 'utif';
+// Adjust the import path
+import { vi } from 'vitest';
 
 import {
   getTiffInfo,
@@ -7,14 +8,14 @@ import {
   tiffInfoCache,
 } from '../../src/utils/getTiffInfo';
 
-jest.mock('utif', () => ({
-  decode: jest.fn(),
-  decodeImage: jest.fn(),
-  toRGBA8: jest.fn(),
+vi.mock('utif', () => ({
+  decode: vi.fn(),
+  decodeImage: vi.fn(),
+  toRGBA8: vi.fn(),
 }));
 
 describe('TIFF Image Processing', () => {
-  const mockFetch = jest.fn();
+  const mockFetch = vi.fn();
   const mockUrl = 'http://example.com/image.tiff';
   const mockBuffer = new ArrayBuffer(8); // Mock buffer for testing
   const mockIFD = { width: 2, height: 2 }; // Mock IFD data
@@ -24,15 +25,15 @@ describe('TIFF Image Processing', () => {
 
   beforeAll(() => {
     mockFetch.mockResolvedValue({
-      arrayBuffer: jest.fn().mockResolvedValueOnce(mockBuffer),
+      arrayBuffer: vi.fn().mockResolvedValueOnce(mockBuffer),
     });
     global.fetch = mockFetch;
-    jest.mocked(UTIF.decode).mockReturnValue([mockIFD] as any); // Mock decode to return our IFD
-    jest.mocked(UTIF.toRGBA8).mockReturnValue(mockRGBA); // Mock RGBA conversion
+    vi.mocked(UTIF.decode).mockReturnValue([mockIFD] as any); // Mock decode to return our IFD
+    vi.mocked(UTIF.toRGBA8).mockReturnValue(mockRGBA); // Mock RGBA conversion
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     tiffInfoCache.cache.clear?.();
   });
 
@@ -51,7 +52,7 @@ describe('TIFF Image Processing', () => {
   });
 
   test('getTiffInfo should throw an error for invalid RGBA length', async () => {
-    jest.mocked(UTIF.toRGBA8).mockReturnValue(new Uint8Array([255])); // Mock invalid RGBA length
+    vi.mocked(UTIF.toRGBA8).mockReturnValue(new Uint8Array([255])); // Mock invalid RGBA length
 
     await expect(getTiffInfo(mockUrl)).rejects.toThrow(
       'Invalid RGBA data length: expected 16, got 1',
@@ -59,7 +60,9 @@ describe('TIFF Image Processing', () => {
   });
 
   test('getTiffInfoWithCache should call getTiffInfo and handle errors', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+    const consoleErrorSpy = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
 
     mockFetch.mockRejectedValueOnce(new Error('Network error'));
 

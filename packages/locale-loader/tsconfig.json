@@ -5,6 +5,8 @@
   "compilerOptions": {
     "outDir": "../../build/locale-loader",
     "noEmit": false,
+    "module": "commonjs",
+    "moduleResolution": "bundler",
     "sourceMap": true
   }
 }

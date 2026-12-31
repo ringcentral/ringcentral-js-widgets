@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   autorun,
   title,
@@ -10,6 +9,8 @@ import {
   waitForRenderReady,
 } from '@ringcentral-integration/test-utils';
 import { act } from 'react';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { vi } from 'vitest';
 
 import {
   injectable,
@@ -44,8 +45,8 @@ afterEach(() => {
 @title('create a base app with @computed')
 class Base extends Step {
   run() {
-    const componentRenderFn = jest.fn();
-    const computedFn = jest.fn();
+    const componentRenderFn = vi.fn();
+    const computedFn = vi.fn();
 
     @injectable({
       name: 'CounterView',

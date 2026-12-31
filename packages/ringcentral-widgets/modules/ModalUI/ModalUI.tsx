@@ -496,12 +496,12 @@ export class ModalUI extends RcUIModuleV2<Deps> {
           variant === 'info'
             ? null
             : // @ts-expect-error TS(2345): Argument of type '((boolean | ReactChild | ReactFr... Remove this comment to see the full error message
-              this._rendererRegister.get(footer)?.({
+              (this._rendererRegister.get(footer)?.({
                 currentLocale: this._deps.locale.currentLocale,
                 ...this._rehydrateFunctions(id, footerProps, handlerIDs),
                 onConfirm: uiProps.onConfirm,
                 onCancel: uiProps.onCancel,
-              }) ?? footer;
+              }) ?? footer);
 
         uiProps.confirmButtonText =
           // @ts-expect-error TS(2345): Argument of type 'string | undefined' is not assig... Remove this comment to see the full error message

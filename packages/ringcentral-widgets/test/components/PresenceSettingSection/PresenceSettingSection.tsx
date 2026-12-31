@@ -8,9 +8,8 @@ import { PresenceSettingSection } from '../../../components/PresenceSettingSecti
 export const PresenceSetting: StepFunction<{
   presenceListIndex: string;
 }> = async ({ presenceListIndex }) => {
-  const IconLineToggleShowButton = await screen.findByTestId(
-    'statusToggleShow',
-  );
+  const IconLineToggleShowButton =
+    await screen.findByTestId('statusToggleShow');
   fireEvent.click(IconLineToggleShowButton);
 
   const { container } = render(

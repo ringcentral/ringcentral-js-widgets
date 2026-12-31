@@ -5,13 +5,15 @@ import mixpanel from 'mixpanel-browser';
 import type { RouterInteraction } from '../../../ringcentral-widgets/modules/RouterInteraction';
 import moduleStatuses from '../../enums/moduleStatuses';
 import { Pendo, Segment } from '../../lib/Analytics';
-import RcModule from '../../lib/RcModule';
 import { Module } from '../../lib/di';
+import RcModule from '../../lib/RcModule';
 import saveBlob from '../../lib/saveBlob';
 import { callingModes } from '../CallingSettings/callingModes';
 import { Environment } from '../Environment';
 import type { ExtensionInfo } from '../ExtensionInfo';
 
+import type { AnalyticsActionTypes } from './actionTypes';
+import { analyticsActionTypes } from './actionTypes';
 import {
   TrackProps,
   TrackTarget,
@@ -22,8 +24,6 @@ import {
   PendoAgent,
   IdentifyOptions,
 } from './Analytics.interface';
-import type { AnalyticsActionTypes } from './actionTypes';
-import { analyticsActionTypes } from './actionTypes';
 import getAnalyticsReducer from './getAnalyticsReducer';
 
 function warn() {

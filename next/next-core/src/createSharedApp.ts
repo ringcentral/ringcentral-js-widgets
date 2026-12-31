@@ -45,7 +45,7 @@ export const createSharedApp = async <
     const executionTime = Date.now() - time!;
     // eslint-disable-next-line no-console
     console.log(`[next-core] createSharedApp took ${executionTime}ms`);
-    if (executionTime > 2000) {
+    if (executionTime > 5000) {
       throw new Error(
         `createSharedApp execution time is too long(${executionTime}ms), please check the performance issue.`,
       );

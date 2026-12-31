@@ -9,7 +9,6 @@
  * Entry point(/s):
  * Go to Settings > Audio >Output
  */
-import { Webphone } from '@ringcentral-integration/micro-phone/src/app/services';
 import {
   p2,
   it,
@@ -142,7 +141,7 @@ export class RingtoneSource extends Step {
           desc="The ringtone source will be AirPods"
           action={
             ((_, { app }) => {
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
               expect(webphone._webphone?.userAgent.audioHelper._deviceId).toBe(
                 'AirPods-id-123',
               );
@@ -164,7 +163,7 @@ export class RingtoneSource extends Step {
           desc="There is no ringtone"
           action={
             ((_, { app }) => {
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
               expect(webphone._webphone?.userAgent.audioHelper._deviceId).toBe(
                 '',
               );

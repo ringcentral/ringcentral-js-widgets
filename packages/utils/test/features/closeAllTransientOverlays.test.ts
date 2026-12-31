@@ -1,6 +1,8 @@
 /**
- * @jest-environment jsdom
+ * @vitest-environment jsdom
  */
+import { vi } from 'vitest';
+
 import { closeAllTransientOverlays } from '../../src/utils';
 
 describe('closeAllTransientOverlays', () => {
@@ -42,7 +44,10 @@ describe('closeAllTransientOverlays', () => {
       }
     });
 
-    closeAllTransientOverlays({ documentRef: document, windowRef: window });
+    closeAllTransientOverlays({
+      documentRef: document,
+      windowRef: (window as any).jsdom.window,
+    });
 
     expect(receivedEvents).toEqual([
       'emojiButton',
@@ -54,13 +59,16 @@ describe('closeAllTransientOverlays', () => {
 
   it('does not click the emoji button when the emoji menu is already closed', () => {
     const emojiButton = document.createElement('button');
-    const clickListener = jest.fn();
+    const clickListener = vi.fn();
 
     emojiButton.dataset.sign = 'emojiButton';
     emojiButton.addEventListener('click', clickListener);
     document.body.append(emojiButton);
 
-    closeAllTransientOverlays({ documentRef: document, windowRef: window });
+    closeAllTransientOverlays({
+      documentRef: document,
+      windowRef: (window as any).jsdom.window,
+    });
 
     expect(clickListener).not.toHaveBeenCalled();
   });
@@ -82,7 +90,10 @@ describe('closeAllTransientOverlays', () => {
       },
     );
 
-    closeAllTransientOverlays({ documentRef: document, windowRef: window });
+    closeAllTransientOverlays({
+      documentRef: document,
+      windowRef: (window as any).jsdom.window,
+    });
 
     expect(receivedEvents).toEqual([
       'pointerdown:true:true',

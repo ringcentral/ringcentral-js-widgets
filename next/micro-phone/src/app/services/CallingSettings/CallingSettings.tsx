@@ -36,7 +36,7 @@ import { distinctUntilChanged, switchMap, takeUntil } from 'rxjs';
 import { CallerId } from '../CallerId';
 import { ForwardingNumber } from '../ForwardingNumber';
 import { Softphone } from '../Softphone';
-import { Webphone } from '../Webphone';
+import type { WebphoneLike } from '../Webphone';
 
 import { callingModes } from './callingModes';
 import type { CallingOptionsType } from './callingOptions';
@@ -82,7 +82,7 @@ class CallingSettings extends RcModule {
     protected _extensionFeatures: ExtensionFeatures,
     protected _extensionPhoneNumber: ExtensionPhoneNumber,
     protected _callerId: CallerId,
-    @optional() protected _webphone?: Webphone,
+    @optional('Webphone') protected _webphone?: WebphoneLike,
     @optional() protected _softphone?: Softphone,
     @optional('TabManager') protected _tabManager?: any,
     @optional('CallingSettingsOptions')

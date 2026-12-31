@@ -3,8 +3,8 @@ import type { MessageStore } from '@ringcentral-integration/micro-message/src/ap
 import type {
   CallingSettings,
   CallMonitor,
-  Webphone,
 } from '@ringcentral-integration/micro-phone/src/app/services';
+import type { WebphoneLike } from '@ringcentral-integration/micro-phone/src/app/services/Webphone';
 import type { UIFunctions, UIProps } from '@ringcentral-integration/next-core';
 import {
   computed,
@@ -43,7 +43,7 @@ export class HeaderNavView extends RcViewModule {
   protected readonly _callingSettings?: CallingSettings;
 
   @dynamic('Webphone')
-  protected readonly _webphone?: Webphone;
+  protected readonly _webphone?: WebphoneLike;
 
   @dynamic('CallMonitor')
   protected readonly _callMonitor?: CallMonitor;

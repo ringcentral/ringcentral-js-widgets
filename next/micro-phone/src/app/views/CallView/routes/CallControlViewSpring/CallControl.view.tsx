@@ -2,6 +2,7 @@ import callDirections from '@ringcentral-integration/commons/enums/callDirection
 import calleeTypes from '@ringcentral-integration/commons/enums/calleeTypes';
 import type { NormalizedSession } from '@ringcentral-integration/commons/interfaces/Webphone.interface';
 import { AppFeatures } from '@ringcentral-integration/micro-auth/src/app/services';
+import { useLocale } from '@ringcentral-integration/micro-core/src/app/hooks';
 import {
   SyncTabId,
   SyncTabView,
@@ -44,6 +45,7 @@ import type {
   AiNoteTipType,
 } from './CallControl.view.interface';
 import { CallControlPanel } from './CallControlPanel';
+import i18n from './i18n';
 
 export function getLastCallInfoFromWebphoneSession(
   webphoneSession: NormalizedSession,
@@ -65,6 +67,8 @@ export function getLastCallInfoFromWebphoneSession(
     phoneNumber: sessionNumber,
   };
 }
+
+const AI_TAB_IDS = [CallLogSyncTabId.AI_NOTE, CallLogSyncTabId.TRANSCRIPTION];
 
 @injectable({
   name: 'CallControlView',
@@ -112,22 +116,33 @@ export class CallControlView extends RcViewModule {
     call,
     actionsDisabled,
   }: CallControlViewProps): ICallAction[] {
+    const { t } = useLocale(i18n);
     const telephonySessionId = call.telephonySessionId!;
     const {
       session,
       isWebphoneMode,
-      hasCallRecordingPermission,
       enableSmartNotes,
-      isCurrentAiNotesPauseable,
+      isCurrentAiNoteTranslating,
       isCurrentAiNotesLoading,
+      hasCallRecordingPermission,
+      isAutoCallRecording,
+      hasAutoCallRecordingMute,
     } = useConnector(() => ({
-      enableSmartNotes: this._callAction.enableSmartNotes,
+      enableSmartNotes:
+        this._appFeatures.hasSmartNotePermission &&
+        !this._callAction.hasAiNotesLoadError,
       isCurrentAiNotesLoading: this._callAction.isCurrentAiNotesLoading,
-      isCurrentAiNotesPauseable: this._callAction.isCurrentAiNotesPauseable,
+      isCurrentAiNoteTranslating: this._callAction.isCurrentAiNoteTranslating,
       session: this._activeCallControl.getActiveSession(telephonySessionId),
       flipNumbers: this._forwardingNumber.flipNumbers,
       isWebphoneMode: this._callingSettings.isWebphoneMode,
-      hasCallRecordingPermission: this._appFeatures.hasCallRecordingPermission,
+      hasCallRecordingPermission: this._appFeatures.hasCallRecordingPermission(
+        call.direction,
+      ),
+      isAutoCallRecording: this._appFeatures.isAutoCallRecording(
+        call.direction,
+      ),
+      hasAutoCallRecordingMute: this._appFeatures.hasAutoCallRecordingMute,
     }));
 
     const preinsert = isPreinsertCall(call);
@@ -176,25 +191,25 @@ export class CallControlView extends RcViewModule {
     /* --------------------- Record --------------------------- */
 
     const isRecording = recordStatus === recordStatuses.recording;
+    const isControlledByAdmin =
+      !hasCallRecordingPermission ||
+      (isAutoCallRecording && !hasAutoCallRecordingMute);
     const recordCtrlDisabled =
       isOnHold ||
       recordStatus === recordStatuses.pending ||
       recordStatus === recordStatuses.noAccess ||
       actionsDisabled ||
       !isWebphoneMode ||
-      !hasCallRecordingPermission;
+      isControlledByAdmin;
 
-    actions.push(
-      isRecording
-        ? {
-            type: 'stopRecord',
-            disabled: recordCtrlDisabled,
-          }
-        : {
-            type: 'record',
-            disabled: recordCtrlDisabled,
-          },
-    );
+    actions.push({
+      type: isRecording ? 'stopRecord' : 'record',
+      disabled: recordCtrlDisabled,
+      tooltip:
+        recordCtrlDisabled && isControlledByAdmin
+          ? t('callRecordingManagedByAdmin')
+          : undefined,
+    });
     /* --------------------- Flip --------------------------- */
 
     // actions.push({
@@ -218,8 +233,8 @@ export class CallControlView extends RcViewModule {
 
     if (enableSmartNotes) {
       actions.push({
-        type: isCurrentAiNotesPauseable ? 'stopNotes' : 'aiNotes',
-        disabled: isCurrentAiNotesLoading || actionsDisabled,
+        type: isCurrentAiNoteTranslating ? 'stopNotes' : 'aiNotes',
+        disabled: isOnHold || isCurrentAiNotesLoading || actionsDisabled,
       });
     }
 
@@ -233,7 +248,7 @@ export class CallControlView extends RcViewModule {
 
   @computed
   get currentAiNoteTipType(): AiNoteTipType {
-    return this._callAction.isCurrentAiNotesPauseable
+    return this._callAction.isCurrentAiNoteTranslating
       ? 'viewAiNote'
       : 'aiNoteStopped';
   }
@@ -245,9 +260,10 @@ export class CallControlView extends RcViewModule {
   > {
     const displayAiNoteTip =
       this.aiNoteTipsDisplayStatusMap[call.telephonySessionId!];
-    const aiNoteTipType = displayAiNoteTip
-      ? this.currentAiNoteTipType
-      : undefined;
+    const aiNoteTipType =
+      displayAiNoteTip && !this._callAction.hasAiNotesLoadError
+        ? this.currentAiNoteTipType
+        : undefined;
     return {
       call,
       aiNoteTipType,
@@ -268,29 +284,33 @@ export class CallControlView extends RcViewModule {
           const result = await handler('stopNotes');
           if (
             (result && !this._root.expanded) ||
-            this._syncTabView.tabInfo?.[SyncTabId.CALL_LOG]?.active !==
-              CallLogSyncTabId.AI_NOTE
+            !AI_TAB_IDS.includes(
+              this._syncTabView.getActive(
+                SyncTabId.CALL_LOG,
+              ) as CallLogSyncTabId,
+            )
           ) {
             this.updateAiNoteTipsDisplayStatusMap(telephonySessionId);
           }
 
           return result;
         }
-        case 'aiNotes':
-          {
-            const result = await handler('aiNotes');
-            if (
-              result &&
-              (!this._root.expanded ||
-                this._syncTabView.tabInfo?.[SyncTabId.CALL_LOG]?.active !==
-                  CallLogSyncTabId.AI_NOTE)
-            ) {
-              this.updateAiNoteTipsDisplayStatusMap(telephonySessionId);
-            }
-
-            return result;
+        case 'aiNotes': {
+          const result = await handler('aiNotes');
+          if (
+            result &&
+            (!this._root.expanded ||
+              !AI_TAB_IDS.includes(
+                this._syncTabView.getActive(
+                  SyncTabId.CALL_LOG,
+                ) as CallLogSyncTabId,
+              ))
+          ) {
+            this.updateAiNoteTipsDisplayStatusMap(telephonySessionId);
           }
-          break;
+
+          return result;
+        }
         default:
           await handler(actionType, ...args);
           break;
@@ -336,6 +356,7 @@ export class CallControlView extends RcViewModule {
     const isOriginal = relatedCall && warmTransferInfo?.isOriginal;
     const transferringCalls = useMemo(
       () =>
+        // eslint-disable-next-line no-nested-ternary
         relatedCall
           ? isOriginal
             ? ([relatedCall, call] as const)

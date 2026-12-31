@@ -52,11 +52,12 @@ export class RCI7784 extends Step {
             Login,
             ((_, { app }) => {
               const browserLogger = app.container.got(BrowserLogger)!;
-              jest
-                .spyOn(browserLogger as any, 'downloadSanitizedLogs')
-                .mockImplementation(() => {
-                  return firstValueFrom(downloadCompleted$);
-                });
+              vi.spyOn(
+                browserLogger as any,
+                'downloadSanitizedLogs',
+              ).mockImplementation(() => {
+                return firstValueFrom(downloadCompleted$);
+              });
             }) as StepFunction,
           ]}
         />

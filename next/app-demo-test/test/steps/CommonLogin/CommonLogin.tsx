@@ -2,7 +2,6 @@ import { Auth } from '@ringcentral-integration/micro-auth/src/app/services';
 import {
   ActiveCallControl,
   AudioSettings,
-  Webphone,
 } from '@ringcentral-integration/micro-phone/src/app/services';
 import { UserGuide } from '@ringcentral-integration/micro-setting/src/app/services';
 import {
@@ -100,7 +99,7 @@ export const CommonLogin: StepFunction<LoginProps> = async ({
       {
         (async (_, { app }) => {
           if (shouldMockWebphone) {
-            const webphone = app.container.got(Webphone)!;
+            const webphone = app.container.got('Webphone')!;
             if (webphone.connected) {
               return;
             }

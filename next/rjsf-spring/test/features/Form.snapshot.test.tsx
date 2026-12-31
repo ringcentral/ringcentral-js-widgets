@@ -3,14 +3,15 @@ import {
   SLIDER_CUSTOMIZE,
   TEXTAREA_CUSTOMIZE,
 } from '@rjsf/snapshot-tests';
+import { vi } from 'vitest';
 
 import { Form } from './Form';
 
 // The material-ui Slider is trying to call `findDOMNode()` within a useEffect() hook. Since the hook deals with
 // null nodes, we just mock it to always return null.
-jest.mock('react-dom', () => ({
-  ...jest.requireActual('react-dom'),
-  findDOMNode: jest.fn(() => null),
+vi.mock('react-dom', async () => ({
+  ...(await vi.importActual<typeof import('react-dom')>('react-dom')),
+  findDOMNode: vi.fn(() => null),
 }));
 
 formTests(Form, {
@@ -22,11 +23,11 @@ formTests(Form, {
       if (element.type === 'span' && element.props.id === 'root') {
         // Pretend to be an event listening component inside of an event listening document
         return {
-          addEventListener: jest.fn(),
-          removeEventListener: jest.fn(),
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
           ownerDocument: {
-            addEventListener: jest.fn(),
-            removeEventListener: jest.fn(),
+            addEventListener: vi.fn(),
+            removeEventListener: vi.fn(),
           },
         };
       }

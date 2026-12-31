@@ -4,6 +4,7 @@ import React from 'react';
 
 import DefaultAvatar from '../../../assets/images/DefaultAvatar.svg';
 import PlaceholderImage from '../../PlaceholderImage';
+
 import styles from '../styles.scss';
 
 export interface AvatarProps {

@@ -2,9 +2,9 @@ import debounce from '@ringcentral-integration/commons/lib/debounce';
 import clsx from 'clsx';
 import React, { Component } from 'react';
 
-import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import { CallAvatar } from '../CallAvatar';
 
+import dynamicsFont from '../../assets/DynamicsFont/DynamicsFont.scss';
 import i18n from './i18n';
 import styles from './styles.scss';
 

@@ -28,10 +28,6 @@
     "dscpVoice": 46,
     "dscpVideo": 34
   },
-  "sipErrorCodes": [
-    "503",
-    "502",
-    "504"
-  ],
+  "sipErrorCodes": ["503", "502", "504"],
   "pollingInterval": 7200
 }

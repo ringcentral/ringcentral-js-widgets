@@ -15,8 +15,6 @@ import { includes } from 'ramda';
 import { PartyStatusCode } from 'ringcentral-call-control/lib/Session';
 import { firstValueFrom, Subject } from 'rxjs';
 
-import type { PlatformMockOptions, ResponseData } from './PlatformMock';
-import { PlatformMock } from './PlatformMock';
 import type {
   ArraySchemaObject,
   MakeCallProps,
@@ -33,8 +31,8 @@ import companyPagerResponse from './platform/data/companyPager.json';
 import companyPagerInvalidResponse from './platform/data/companyPagerInvalid.json';
 import conferenceCallResponse from './platform/data/conferenceCall.json';
 import deviceBody from './platform/data/device.json';
-import dialInNumbersBody from './platform/data/dialInNumbers.json';
 import dialingPlanBody from './platform/data/dialingPlan.json';
+import dialInNumbersBody from './platform/data/dialInNumbers.json';
 import directoryEntries from './platform/data/directoryEntries.json';
 import discoveryExternalBody from './platform/data/discoveryExternal.json';
 import discoveryInitialBody from './platform/data/discoveryInitial.json';
@@ -115,6 +113,8 @@ import type {
   ExtensionCallerIdInfo,
   GetExtensionForwardingNumberListResponse,
 } from './platform/interfaces';
+import type { PlatformMockOptions, ResponseData } from './PlatformMock';
+import { PlatformMock } from './PlatformMock';
 import type { PubnubMock, WebSocketMock } from './subscription';
 import { WebphoneSessionMock } from './webphone';
 
@@ -279,7 +279,8 @@ export class RcMock extends PlatformMock {
       .add(this.postMessageThreadMessages)
       .add(this.getMessageThread)
       .add(this.getCallQueuesSmsRecipients)
-      .add(this.getOptOuts);
+      .add(this.getOptOuts)
+      .add(this.getQueueMessageSync);
 
     if (enableSeparateMessageSyncMock) {
       this.defaultInitMocks
@@ -441,9 +442,10 @@ export class RcMock extends PlatformMock {
       repeat,
       response: async (res) => {
         res.mockData = res.mockData ?? defaultOptOutsBody;
-        const processedData = await this.processors[
-          '/restapi/v1.0/account/~/a2p-sms/opt-outs'
-        ](res);
+        const processedData =
+          await this.processors['/restapi/v1.0/account/~/a2p-sms/opt-outs'](
+            res,
+          );
         return {
           body: processedData.mockData,
         };
@@ -457,7 +459,7 @@ export class RcMock extends PlatformMock {
       success ? 200 : undefined,
       {
         repeat,
-        response: (({ mockData }) => {
+        response: (({ mockData }: { mockData: any }) => {
           if (!success) {
             throw new Error('unknown error');
           }
@@ -805,8 +807,7 @@ export class RcMock extends PlatformMock {
         ).toString();
         schema.mockData.properties!.deliveryMode.properties!.encryptionAlgorithm.default =
           'AES';
-        schema.mockData.properties!.deliveryMode.properties!.encryption.default =
-          true;
+        schema.mockData.properties!.deliveryMode.properties!.encryption.default = true;
         schema.mockData.properties!.deliveryMode.properties!.encryptionKey.default =
           '7mP+gPXHHWjP49kd5cN5cg==';
         schema.mockData.properties!.deliveryMode.properties!.address.default = `channelName_${new Date().getTime()}`;
@@ -963,6 +964,23 @@ export class RcMock extends PlatformMock {
     );
   }
 
+  getQueueMessageSync(
+    props: MessageProps = {},
+    handler?: (mockData: GetMessageSyncResponse) => GetMessageSyncResponse,
+  ) {
+    return this.getMessageSync(
+      {
+        repeat: 0,
+        ...props,
+        query: {
+          ...props.query,
+          owner: 'Shared',
+        },
+      },
+      handler,
+    );
+  }
+
   deleteMessage() {
     this.delete(
       '/restapi/v1.0/account/:accountId/extension/:extensionId/message-store/:messageId',
@@ -975,7 +993,7 @@ export class RcMock extends PlatformMock {
     );
   }
 
-  getActiveCalls(repeat, { length = 0 } = {}) {
+  getActiveCalls(repeat: number, { length = 0 } = {}) {
     this.get(
       '/restapi/v1.0/account/:accountId/extension/:extensionId/active-calls',
       200,
@@ -1304,7 +1322,10 @@ export class RcMock extends PlatformMock {
   ) {
     this.post('/restapi/v1.0/number-parser/parse', 200, {
       repeat,
-      response: ({ body, mockData }) => {
+      response: (({
+        body,
+        mockData,
+      }: ResponseData<any, { originalStrings: string[] }, any>) => {
         let res;
         if (handler) {
           res = handler(parerPhoneNumbersResponse, body);
@@ -1323,7 +1344,7 @@ export class RcMock extends PlatformMock {
         return {
           body: res,
         };
-      },
+      }) as any,
     });
   }
 
@@ -1343,7 +1364,7 @@ export class RcMock extends PlatformMock {
           };
         }
         const numberParserResults = body.originalStrings.map(
-          (originalString) => ({
+          (originalString: string) => ({
             ...numberParserAPIResponse.results[0],
             formats: [
               {
@@ -2466,9 +2487,9 @@ export class RcMock extends PlatformMock {
   }
 
   generateActiveCalls(
-    webphoneSessions,
-    mockOtherDevice = [],
-    ringSessionIds = [],
+    webphoneSessions: NormalizedSession[],
+    mockOtherDevice: unknown[] = [],
+    ringSessionIds: string[] = [],
   ) {
     // TODO: mock with faker and fix type
     const commons = {
@@ -2480,7 +2501,7 @@ export class RcMock extends PlatformMock {
       },
       startTime: '2018-08-07T09:20:09.405Z',
     };
-    return webphoneSessions.reduce((calls, session) => {
+    return webphoneSessions.reduce((calls: any[], session) => {
       const telephonyStatus = includes(session.id, ringSessionIds)
         ? telephonyStatuses.ringing
         : telephonyStatuses.onHold;
@@ -2789,7 +2810,16 @@ export class RcMock extends PlatformMock {
     this._messageStoreTemplates = [];
   }
 
-  updateMessageStoreTemplates(data) {
+  updateMessageStoreTemplates(
+    data: {
+      id: string;
+      displayName: string;
+      body: {
+        text: string;
+      };
+      scope: string;
+    }[],
+  ) {
     this._messageStoreTemplates = data;
   }
 

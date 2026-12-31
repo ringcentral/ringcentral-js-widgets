@@ -1,27 +1,33 @@
 import { useDebounce } from '@ringcentral/spring-ui';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
+import { vi } from 'vitest';
 
 import { InputSelectWidget } from './InputSelectWidget';
 
 let mockAutocompleteProps: any;
 
-jest.mock('@ringcentral/spring-ui', () => ({
-  ...jest.requireActual('@ringcentral/spring-ui'),
-  Autocomplete: (props: any) => {
-    const React = jest.requireActual('react');
-    mockAutocompleteProps = props;
-    return React.createElement('input', {
-      'data-sign': 'input-select',
-      value: props.inputValue,
-      ref: props.inputRef,
-      onBlur: props.inputProps?.onBlur,
-      onChange: (event: any) => props.onInputChange(event.target.value),
-      onFocus: props.inputProps?.onFocus,
-    });
-  },
-  useDebounce: jest.fn(),
-}));
+vi.mock('@ringcentral/spring-ui', async () => {
+  const actual = await vi.importActual<typeof import('@ringcentral/spring-ui')>(
+    '@ringcentral/spring-ui',
+  );
+  const React = await vi.importActual<typeof import('react')>('react');
+  return {
+    ...actual,
+    Autocomplete: (props: any) => {
+      mockAutocompleteProps = props;
+      return React.createElement('input', {
+        'data-sign': 'input-select',
+        value: props.inputValue,
+        ref: props.inputRef,
+        onBlur: props.inputProps?.onBlur,
+        onChange: (event: any) => props.onInputChange(event.target.value),
+        onFocus: props.inputProps?.onFocus,
+      });
+    },
+    useDebounce: vi.fn(),
+  };
+});
 
 describe('InputSelectWidget', () => {
   beforeEach(() => {
@@ -29,7 +35,7 @@ describe('InputSelectWidget', () => {
 
     const instance = (fn: () => void) => {
       let token = 0;
-      const debounceMock = jest.fn(() => {
+      const debounceMock = vi.fn(() => {
         const currentToken = ++token;
         return Promise.resolve().then(() => {
           if (currentToken === token) {
@@ -37,21 +43,21 @@ describe('InputSelectWidget', () => {
           }
         });
       });
-      (debounceMock as any).cancel = jest.fn(() => {
+      (debounceMock as any).cancel = vi.fn(() => {
         token += 1;
       });
       return debounceMock;
     };
 
-    jest.mocked(useDebounce).mockImplementation(instance as any);
+    vi.mocked(useDebounce).mockImplementation(instance as any);
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('should debounce free-solo typing updates', async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
 
     render(<InputSelectWidget {...getProps({ onChange })} />);
 
@@ -71,7 +77,7 @@ describe('InputSelectWidget', () => {
   });
 
   it('should commit dropdown selection immediately', async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
 
     render(<InputSelectWidget {...getProps({ onChange })} />);
 
@@ -91,7 +97,7 @@ describe('InputSelectWidget', () => {
   });
 
   it('should use the actual input value when Spring reports an over-limit value', async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
 
     render(<InputSelectWidget {...getProps({ onChange, maxLength: 5 })} />);
 

@@ -17,9 +17,9 @@ import {
 import { Service } from '../interface';
 import { Initiator } from '../modules/Initiator';
 
-import type { RcViewModule } from './RcViewModule';
 import { userStorageKey } from './decorators';
 import { logger } from './logger';
+import type { RcViewModule } from './RcViewModule';
 import { fromWatchValue } from './rxjs';
 
 export interface IRcModule {

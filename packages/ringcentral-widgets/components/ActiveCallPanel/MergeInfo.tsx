@@ -113,9 +113,9 @@ class MergeInfo extends Component<MergeInfoProps, MergeInfoState> {
     const calleeName = isContacts
       ? lastCallInfo.name
       : showCallerIdName && isUnknown && lastCallInfo.name
-      ? lastCallInfo.name
-      : // @ts-expect-error TS(2722): Cannot invoke an object which is possibly 'undefin... Remove this comment to see the full error message
-        formatPhone(lastCallInfo.phoneNumber);
+        ? lastCallInfo.name
+        : // @ts-expect-error TS(2722): Cannot invoke an object which is possibly 'undefin... Remove this comment to see the full error message
+          formatPhone(lastCallInfo.phoneNumber);
     const loadingText = i18n.getString('loading');
     const loadingTimeoutText = i18n.getString('loadingTimeout');
     const showSpinner =

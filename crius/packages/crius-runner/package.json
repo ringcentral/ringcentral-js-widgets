@@ -3,7 +3,7 @@
   "version": "1.2.0",
   "description": "A Crius runner with Crius steps",
   "scripts": {
-    "test": "echo \"Error: no test specified\""
+    "test": "yarn run-test"
   },
   "author": "unadlib",
   "license": "MIT",

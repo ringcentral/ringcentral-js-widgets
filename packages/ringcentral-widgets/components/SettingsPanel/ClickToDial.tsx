@@ -4,8 +4,8 @@ import React from 'react';
 import IconLine from '../IconLine';
 import Switch from '../Switch';
 
-import type { ClickToDialProps } from './SettingsPanel.interface';
 import { t } from './i18n';
+import type { ClickToDialProps } from './SettingsPanel.interface';
 
 export const ClickToDial: FunctionComponent<ClickToDialProps> = ({
   currentLocale,

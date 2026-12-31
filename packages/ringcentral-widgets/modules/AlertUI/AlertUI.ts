@@ -7,9 +7,8 @@ import type {
   NotificationMessage,
   NotificationPanelProps,
 } from '../../components/NotificationPanel/NotificationPanel.interface';
-import type { NotificationContainerProps } from '../../containers/NotificationContainer/NotificationContainer.interface';
 
-import type { Deps } from './AlertUI.interface';
+import type { Deps, NotificationContainerProps } from './AlertUI.interface';
 
 @Module({
   name: 'AlertUI',

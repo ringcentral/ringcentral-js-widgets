@@ -12,8 +12,8 @@ import { Module } from '../../lib/di';
 import type { BrandThemeMap } from '../Brand/Brand.interface';
 import type { CssModuleVariable } from '../Brand/BrandConfig.interface';
 
-import type { Deps } from './Theme.interface';
 import { defaultCssVariable } from './defaultCssVariable';
+import type { Deps } from './Theme.interface';
 
 @Module({
   name: 'Theme',

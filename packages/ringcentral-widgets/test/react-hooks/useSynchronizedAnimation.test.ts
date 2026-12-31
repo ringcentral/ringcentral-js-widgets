@@ -1,4 +1,5 @@
 import { renderHook } from '@testing-library/react';
+import { vi } from 'vitest';
 
 import { useSynchronizedAnimation } from '../../react-hooks/useSynchronizedAnimation';
 
@@ -22,7 +23,7 @@ describe('useSynchronizedAnimation', () => {
 
     const tmp = Element.prototype.getAnimations;
 
-    Element.prototype.getAnimations = jest.fn(() =>
+    Element.prototype.getAnimations = vi.fn(() =>
       [elm1Ani, elm2Ani, elm3Ani].flat(),
     );
 
@@ -57,7 +58,7 @@ describe('useSynchronizedAnimation', () => {
     expect(elm1Ani[0].currentTime).not.toBe(elm3Ani[0].currentTime);
     const tmp = Element.prototype.getAnimations;
 
-    Element.prototype.getAnimations = jest.fn(() =>
+    Element.prototype.getAnimations = vi.fn(() =>
       [elm1Ani, elm2Ani, elm3Ani].flat(),
     );
 
@@ -92,7 +93,7 @@ describe('useSynchronizedAnimation', () => {
     expect(elm1Ani[0].currentTime).not.toBe(elm3Ani[0].currentTime);
 
     const tmp = Element.prototype.getAnimations;
-    Element.prototype.getAnimations = jest.fn(() =>
+    Element.prototype.getAnimations = vi.fn(() =>
       [elm1Ani, elm2Ani, elm3Ani].flat(),
     );
 

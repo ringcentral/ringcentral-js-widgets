@@ -7,7 +7,6 @@
  * Entry point(/s):
  * Login CTI APP > Settings > Calling
  */
-import { Webphone } from '@ringcentral-integration/micro-phone/src/app/services';
 import { whenStateChange } from '@ringcentral-integration/next-core/test';
 import {
   autorun,
@@ -85,7 +84,7 @@ export class RCI804 extends Step {
 
             (async (_, { app }) => {
               // TODO: check the reason why make sure to disconnect
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
               await whenStateChange(() => {
                 expect(webphone.disconnected).toBeTruthy();
               });

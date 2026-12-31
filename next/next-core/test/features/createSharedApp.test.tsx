@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   autorun,
   title,
@@ -9,6 +8,8 @@ import {
   Step,
   examples,
 } from '@ringcentral-integration/test-utils';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { vi } from 'vitest';
 
 import {
   injectable,
@@ -26,11 +27,11 @@ import {
 } from '../..';
 import { installedUpdate$ } from '../../src/modules/Initiator';
 
-let componentRenderFn = jest.fn();
+let componentRenderFn = vi.fn();
 let element: Element;
 
 beforeEach(() => {
-  componentRenderFn = jest.fn();
+  componentRenderFn = vi.fn();
   element = document.createElement('div');
   document.body.appendChild(element);
 });
@@ -65,7 +66,10 @@ class Counter extends RcModule {
   name: 'CounterView',
 })
 class CounterView extends RcViewModule {
-  constructor(public counter: Counter, public initiator: Initiator) {
+  constructor(
+    public counter: Counter,
+    public initiator: Initiator,
+  ) {
     super();
   }
 
@@ -226,7 +230,7 @@ class InitiatorCheckMfeInfoTest extends Step {
               configurable: true,
             });
 
-            const getServerLocalMfeInfoSpy = jest.spyOn(
+            const getServerLocalMfeInfoSpy = vi.spyOn(
               initiator,
               'getServerLocalMfeInfo',
             );
@@ -262,14 +266,14 @@ class InitiatorCheckMfeInfoTest extends Step {
               configurable: true,
             });
 
-            const getServerLocalMfeInfoSpy = jest
+            const getServerLocalMfeInfoSpy = vi
               .spyOn(initiator, 'getServerLocalMfeInfo')
               .mockResolvedValue({
                 mfe1: 'v1.0.0',
                 mfe2: 'v2.0.0',
               });
 
-            const reloadAllClientsSpy = jest
+            const reloadAllClientsSpy = vi
               .spyOn(initiator, 'reloadAllClients')
               .mockResolvedValue(undefined);
 
@@ -291,7 +295,7 @@ class InitiatorCheckMfeInfoTest extends Step {
           desc="checkMfeInfo should reload all clients when MFE versions differ"
           action={async () => {
             // Reset mocks
-            jest.clearAllMocks();
+            vi.clearAllMocks();
 
             // Mock non-empty localMfeInfo
             Object.defineProperty(initiator, 'localMfeInfo', {
@@ -315,14 +319,14 @@ class InitiatorCheckMfeInfoTest extends Step {
             });
 
             // Mock different server MFE info
-            const getServerLocalMfeInfoSpy = jest
+            const getServerLocalMfeInfoSpy = vi
               .spyOn(initiator, 'getServerLocalMfeInfo')
               .mockResolvedValue({
                 mfe1: 'v1.1.0', // Different version
                 mfe2: 'v2.0.0',
               });
 
-            const reloadAllClientsSpy = jest
+            const reloadAllClientsSpy = vi
               .spyOn(initiator, 'reloadAllClients')
               .mockResolvedValue(undefined);
 
@@ -344,7 +348,7 @@ class InitiatorCheckMfeInfoTest extends Step {
           desc="checkMfeInfo should not execute callback when installedUpdate$ emits false"
           action={async () => {
             // Reset mocks
-            jest.clearAllMocks();
+            vi.clearAllMocks();
 
             // Mock non-empty localMfeInfo
             Object.defineProperty(initiator, 'localMfeInfo', {
@@ -355,7 +359,7 @@ class InitiatorCheckMfeInfoTest extends Step {
               configurable: true,
             });
 
-            const getServerLocalMfeInfoSpy = jest
+            const getServerLocalMfeInfoSpy = vi
               .spyOn(initiator, 'getServerLocalMfeInfo')
               .mockResolvedValue({});
 
@@ -376,7 +380,7 @@ class InitiatorCheckMfeInfoTest extends Step {
           desc="checkMfeInfo should handle multiple MFE differences"
           action={async () => {
             // Reset mocks
-            jest.clearAllMocks();
+            vi.clearAllMocks();
 
             // Mock non-empty localMfeInfo with multiple MFEs
             Object.defineProperty(initiator, 'localMfeInfo', {
@@ -401,7 +405,7 @@ class InitiatorCheckMfeInfoTest extends Step {
             });
 
             // Mock server MFE info with multiple differences
-            const getServerLocalMfeInfoSpy = jest
+            const getServerLocalMfeInfoSpy = vi
               .spyOn(initiator, 'getServerLocalMfeInfo')
               .mockResolvedValue({
                 mfe1: 'v1.1.0', // Different
@@ -409,7 +413,7 @@ class InitiatorCheckMfeInfoTest extends Step {
                 mfe3: 'v3.0.0', // Same
               });
 
-            const reloadAllClientsSpy = jest
+            const reloadAllClientsSpy = vi
               .spyOn(initiator, 'reloadAllClients')
               .mockResolvedValue(undefined);
 
@@ -432,7 +436,7 @@ class InitiatorCheckMfeInfoTest extends Step {
           desc="checkMfeInfo should handle empty server MFE info gracefully"
           action={async () => {
             // Reset mocks
-            jest.clearAllMocks();
+            vi.clearAllMocks();
 
             // Mock non-empty localMfeInfo
             Object.defineProperty(initiator, 'localMfeInfo', {
@@ -455,11 +459,11 @@ class InitiatorCheckMfeInfoTest extends Step {
             });
 
             // Mock empty server MFE info (returns empty object instead of undefined)
-            const getServerLocalMfeInfoSpy = jest
+            const getServerLocalMfeInfoSpy = vi
               .spyOn(initiator, 'getServerLocalMfeInfo')
               .mockResolvedValue({});
 
-            const reloadAllClientsSpy = jest
+            const reloadAllClientsSpy = vi
               .spyOn(initiator, 'reloadAllClients')
               .mockResolvedValue(undefined);
 

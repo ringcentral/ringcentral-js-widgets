@@ -1,3 +1,4 @@
+import I18n from '@ringcentral-integration/i18n';
 import { fireEvent, render, screen } from '@ringcentral-integration/test-utils';
 import React from 'react';
 import { noop } from 'rxjs';
@@ -5,6 +6,10 @@ import { noop } from 'rxjs';
 import CallItem from '../../components/CallItem';
 
 describe('CallItem', () => {
+  beforeAll(async () => {
+    await I18n.setLocale('en-US');
+  });
+
   const mockCall = {
     direction: 'inbound',
     telephonyStatus: 'Ringing',

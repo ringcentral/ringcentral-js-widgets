@@ -4,7 +4,7 @@
   "description": "Babel preset for all Crius plugins.",
   "main": "lib/index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\""
+    "test": "yarn run-test"
   },
   "author": "unadlib",
   "license": "MIT",

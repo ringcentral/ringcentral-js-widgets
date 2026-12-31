@@ -11,8 +11,8 @@ import type { SDKConfig } from '../../lib/createSdkConfig';
 import { Module } from '../../lib/di';
 import { proxify } from '../../lib/proxy/proxify';
 
-import type { Deps, SetDataOptions } from './Environment.interface';
 import { localStorageDataTrackingTimestamp } from './enabledDataTrackingTimestamp';
+import type { Deps, SetDataOptions } from './Environment.interface';
 
 const DEFAULT_RECORDING_HOST =
   'https://apps.ringcentral.com/integrations/recording/v3.0/rc/index.html';
@@ -170,8 +170,8 @@ export class Environment extends RcModuleV2<Deps> {
         process.env.NODE_ENV === 'test') &&
         process.env.BUILD_ENVIRONMENT &&
         ['dev', 'local', 'reg'].includes(process.env.BUILD_ENVIRONMENT)) ||
-        // in development mode always use data tracking setting, to avoid data tracking in dev mode
-        process.env.NODE_ENV === 'development',
+      // in development mode always use data tracking setting, to avoid data tracking in dev mode
+      process.env.NODE_ENV === 'development',
     );
   }
 

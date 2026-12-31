@@ -5,7 +5,6 @@ import {
 } from '@ringcentral-integration/micro-phone/src/app/services';
 import { ModuleStatus } from '@ringcentral-integration/next-core/src/constant';
 import { whenStateChange } from '@ringcentral-integration/next-core/test';
-
 /**
  * RCI-1021: New call popups when user's editing a call log_actions
  * https://test_it_domain/test-cases/RCI-1021

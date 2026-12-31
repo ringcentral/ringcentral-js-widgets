@@ -12,6 +12,8 @@ export default {
   NumberPool: '번호 풀',
   BusinessMobileNumber: '비즈니스 모바일',
   IntegrationNumber: '통합',
+  search: '검색',
+  noMatchingCallerIds: '일치하는 발신자 ID가 없습니다',
 } as const;
 
 // @key: @#@"DirectNumber"@#@ @source: @#@"Direct number"@#@
@@ -26,3 +28,5 @@ export default {
 // @key: @#@"NumberPool"@#@ @source: @#@"Number Pool"@#@
 // @key: @#@"BusinessMobileNumber"@#@ @source: @#@"Business Mobile"@#@
 // @key: @#@"IntegrationNumber"@#@ @source: @#@"Integration"@#@
+// @key: @#@"search"@#@ @source: @#@"Search"@#@
+// @key: @#@"noMatchingCallerIds"@#@ @source: @#@"No matching caller IDs"@#@

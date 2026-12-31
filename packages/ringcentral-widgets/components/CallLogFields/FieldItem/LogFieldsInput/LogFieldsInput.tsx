@@ -5,6 +5,7 @@ import React, { Component } from 'react';
 
 import { bindDebounce } from '../../../../lib/bindDebounce';
 import { bindNextPropsUpdate } from '../../../../lib/bindNextPropsUpdate';
+
 import styles from '../styles.scss';
 
 type LogFieldsInputProps = {

@@ -36,27 +36,28 @@ type ProxyArgs<
   F extends (...args: any[]) => any,
   O extends EmitParameter<any>['respond'],
   P extends DelegateTypes = 'server',
-> = Parameters<F> extends []
-  ? [
-      /**
-       * Pass in the parameters for this method.
-       */
-      args?: Parameters<F>,
-      /**
-       * proxy execution options
-       */
-      options?: Options<O, P>,
-    ]
-  : [
-      /**
-       * Pass in the parameters for this method.
-       */
-      args: Parameters<F>,
-      /**
-       * proxy execution options
-       */
-      options?: Options<O, P>,
-    ];
+> =
+  Parameters<F> extends []
+    ? [
+        /**
+         * Pass in the parameters for this method.
+         */
+        args?: Parameters<F>,
+        /**
+         * proxy execution options
+         */
+        options?: Options<O, P>,
+      ]
+    : [
+        /**
+         * Pass in the parameters for this method.
+         */
+        args: Parameters<F>,
+        /**
+         * proxy execution options
+         */
+        options?: Options<O, P>,
+      ];
 
 type DelegateTypes = 'mainClient' | 'clients' | 'all' | 'server';
 
@@ -99,10 +100,10 @@ function delegate<
 ): P extends 'all' | 'clients'
   ? void
   : O extends false
-  ? void
-  : ReturnType<T[K]> extends Promise<infer R>
-  ? Promise<R>
-  : Promise<ReturnType<T[K]>>;
+    ? void
+    : ReturnType<T[K]> extends Promise<infer R>
+      ? Promise<R>
+      : Promise<ReturnType<T[K]>>;
 function delegate(
   type: DelegateTypes,
 ): (

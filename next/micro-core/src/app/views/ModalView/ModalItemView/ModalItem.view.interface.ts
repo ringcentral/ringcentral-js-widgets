@@ -1,5 +1,5 @@
-import type { ModalItemPanel, ModalItemProps } from './ModalItemPanel';
 import { CustomEventProps } from './contexts';
+import type { ModalItemPanel, ModalItemProps } from './ModalItemPanel';
 
 export interface ModalItemViewOptions {
   component?: typeof ModalItemPanel;

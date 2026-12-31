@@ -214,6 +214,13 @@ export const getBaseWebpackConfig = ({
     },
   ];
 
+  // @rc-ex packages publish TypeScript sources next to the compiled files, so
+  // their relative imports have to resolve to `.js` first.
+  rules.push({
+    include: /[\\/]node_modules[\\/]@rc-ex[\\/]/,
+    resolve: { extensions: ['.js', '...'] },
+  });
+
   // source-map-loader
   if (useDevtool) {
     rules.push({

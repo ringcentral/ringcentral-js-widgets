@@ -75,10 +75,7 @@ export class RCI2743 extends Step {
           desc="The value should be ${waitingRoomOpt}"
           action={({ waitingRoomOpt }: any) => [
             <CheckboxIsChecked isChecked dataSign="enableWaitingRoom" />,
-            <CheckboxIsLocked
-              isLocked={false}
-              dataSign="waitingRoomField"
-            />,
+            <CheckboxIsLocked isLocked={false} dataSign="waitingRoomField" />,
             <CheckDropDownStatus
               // all pmi status is default as disabled
               isDisabled

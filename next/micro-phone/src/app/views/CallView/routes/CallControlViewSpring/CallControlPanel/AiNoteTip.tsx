@@ -4,6 +4,8 @@ import React from 'react';
 
 import { CallControlViewPanelProps } from '../CallControl.view.interface';
 
+// @ts-ignore
+import aiGif from './ai.gif';
 import { t } from './i18n';
 
 export interface AiNoteTipProps {
@@ -24,7 +26,7 @@ export const AiNoteTip: React.FC<AiNoteTipProps> = ({
       {aiNoteTipType === 'viewAiNote' ? (
         <div className="flex items-center justify-center gap-2 typography-mainText text-neutral-b1 w-full">
           <Icon size="small">
-            <img src={require('./ai.gif')} alt="ai" />
+            <img src={aiGif} alt="ai" />
           </Icon>
 
           <div className="flex-1 truncate" title={t('viewAiNote')}>

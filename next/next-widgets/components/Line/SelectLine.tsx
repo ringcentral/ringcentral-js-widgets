@@ -1,8 +1,4 @@
 import {
-  BaseLineProps,
-  Line,
-} from '@ringcentral-integration/next-widgets/components';
-import {
   type HTMLDataAttribute,
   Option,
   Select,
@@ -11,6 +7,8 @@ import {
 import clsx from 'clsx';
 import type { ChangeEvent, FunctionComponent, PropsWithChildren } from 'react';
 import React from 'react';
+
+import { BaseLineProps, Line } from './Line';
 
 type SelectLineProps = PropsWithChildren<
   {
@@ -27,8 +25,9 @@ type SelectLineProps = PropsWithChildren<
      * @default `false`
      */
     border?: boolean;
+    className?: string;
   } & HTMLDataAttribute &
-    Pick<BaseLineProps, 'classes'>
+    Pick<BaseLineProps, 'classes' | 'divider'>
 >;
 
 export const SelectLine: FunctionComponent<SelectLineProps> = ({
@@ -84,7 +83,6 @@ export const SelectLine: FunctionComponent<SelectLineProps> = ({
           onChange={(e: ChangeEvent<{ value: string }>) =>
             onChange(e.target.value)
           }
-          {...rest}
         >
           {options.map(({ value, label }) => {
             return (
@@ -95,6 +93,7 @@ export const SelectLine: FunctionComponent<SelectLineProps> = ({
           })}
         </Select>
       }
+      {...rest}
     >
       <span data-sign={`${rest['data-sign']}_label`}>{children}</span>
     </Line>

@@ -6,6 +6,7 @@ import {
 import {
   RateLimiter,
   RingCentralExtensions,
+  trackEvent,
 } from '@ringcentral-integration/micro-auth/src/app/services';
 import {
   AppFooterNav,
@@ -28,6 +29,7 @@ import {
   computed,
   delegate,
   dynamic,
+  inject,
   fromWatch,
   injectable,
   optional,
@@ -79,18 +81,15 @@ import {
   isRingingCall,
   PreinsertCall,
   useLatestExistCall,
-  Webphone,
 } from '../../services';
-import type {
-  SmartNotes,
-  SmartNotesView,
-} from '../../services/CallAction/SmartNotes.interface';
+import type { SmartNotesSdkView } from '../../services/CallAction/SmartNotes.interface';
+import type { WebphoneLike } from '../../services/Webphone';
 import type { CallLogFormViewProps } from '../CallLogFormView';
 import { CallLogFormView } from '../CallLogFormView';
 import { QuickCallActionView } from '../QuickCallActionView';
-import { SmartNotesLogView } from '../SmartNotesLogView';
 
 import type { CallViewOptions } from './Call.view.interface';
+import { getSmartNotesTabViews } from './getSmartNotesTabViews';
 import i18n from './i18n';
 import { ActiveCallsView } from './routes/ActiveCallsViewSpring';
 import { AddCallView } from './routes/AddCallViewSpring';
@@ -158,11 +157,8 @@ export class CallView extends RcViewModule implements ModalRef {
     );
   }
 
-  @dynamic('SmartNotes')
-  protected readonly _smartNotes?: SmartNotes;
-
-  @dynamic('SmartNotesView')
-  protected readonly _smartNotesView?: SmartNotesView;
+  @dynamic('SmartNotesSdkView')
+  protected readonly _smartNotesSdkView?: SmartNotesSdkView;
 
   constructor(
     private _callAction: CallAction,
@@ -185,12 +181,10 @@ export class CallView extends RcViewModule implements ModalRef {
     private _portManager: PortManager,
     private _ringCentralExtensions: RingCentralExtensions,
     private _rateLimiter: RateLimiter,
-    private _webphone: Webphone,
+    @inject('Webphone') private _webphone: WebphoneLike,
     @optional() private _callLogFormView?: CallLogFormView,
     @optional('CallViewOptions')
     private _callViewOptions?: CallViewOptions,
-    @optional()
-    protected _smartNotesLogView?: SmartNotesLogView,
   ) {
     super();
 
@@ -198,15 +192,11 @@ export class CallView extends RcViewModule implements ModalRef {
       this._portManager.onServer(() => {
         this.bindCallListeners();
       });
-      this._portManager.onMainTab(() => {
-        this.bindBeforeunload();
-      });
       this._portManager.onClient(() => {
         this.initWebphoneEvent();
       });
     } else {
       this.bindCallListeners();
-      this.bindBeforeunload();
       this.initWebphoneEvent();
     }
   }
@@ -620,29 +610,12 @@ export class CallView extends RcViewModule implements ModalRef {
     });
   }
 
-  private bindBeforeunload() {
-    globalThis.window.addEventListener('beforeunload', (event) => {
-      const calling = this._webphone.sessions.length > 0;
-      if (calling) {
-        event.preventDefault();
-        event.returnValue = true;
-      }
-    });
-  }
-
-  @computed
-  get enableSmartNote() {
-    // if project provide the brandAllowsSmartNotes, and not support smart notes, early return false
-    if (this._callViewOptions?.brandAllowsSmartNotes === false) {
-      return false;
-    }
-
-    return !!this._smartNotes && !!this._smartNotesView;
-  }
-
   @autobind
   CallDetailForm({ variant = 'history', info }: CallLogFormViewProps) {
     const { t } = useLocale(i18n);
+    const showSmartNoteTab = useConnector(
+      () => this._smartNotesSdkView?.show || false,
+    );
 
     const afterCallEnd = variant === 'history' || variant === 'postCall';
 
@@ -661,51 +634,42 @@ export class CallView extends RcViewModule implements ModalRef {
         });
       }
 
-      // smart note
-      if (this.enableSmartNote) {
-        if (afterCallEnd && (info as HistoryCall).hasSmartNote) {
+      const _smartNotesSdkView = this._smartNotesSdkView;
+      if (showSmartNoteTab && _smartNotesSdkView) {
+        // smart note
+        const smartNotesViews = getSmartNotesTabViews({
+          isCallEnd: afterCallEnd,
+          hasSmartNote: Boolean((info as HistoryCall).hasSmartNote),
+          variant,
+        });
+
+        smartNotesViews.forEach((view) => {
           result.push({
-            id: CallLogSyncTabId.AI_NOTE,
-            label: t('aiNoteTitleInHistory'),
-            component: this._smartNotesView ? (
-              <this._smartNotesView.component
-                variant={afterCallEnd ? 'history' : 'expanded'}
-                info={info!}
-                mode="post-call"
-                logNotesButton={
-                  <>
-                    {this._smartNotesLogView && (
-                      <this._smartNotesLogView.component
-                        telephonySessionId={info?.telephonySessionId!}
-                        sessionId={info?.sessionId!}
-                      />
-                    )}
-                  </>
-                }
-                data-sign="ai-notes-panel"
-                data-tab-type="history"
-              />
-            ) : null,
-          });
-        } else if (variant === 'expanded' && this._smartNotes?.hasPermission) {
-          result.push({
-            id: CallLogSyncTabId.AI_NOTE,
-            label: t('aiNoteTitleInActiveCall'),
-            component: this._smartNotesView ? (
-              <this._smartNotesView.component
+            id:
+              view === 'transcript'
+                ? CallLogSyncTabId.TRANSCRIPTION
+                : CallLogSyncTabId.AI_NOTE,
+            label:
+              view === 'transcript'
+                ? t('transcriptionTitle')
+                : t(
+                    afterCallEnd
+                      ? 'aiNoteTitleInHistory'
+                      : 'aiNoteTitleInActiveCall',
+                  ),
+            component: (
+              <_smartNotesSdkView.component
                 variant={variant}
                 info={info!}
-                mode="in-call"
-                data-sign="ai-notes-panel"
-                data-tab-type="active-call"
+                view={view}
               />
-            ) : null,
+            ),
           });
-        }
+        });
       }
 
       return result;
-    }, [info, afterCallEnd, t, variant]);
+    }, [info, afterCallEnd, t, variant, showSmartNoteTab]);
 
     if (tabs.length === 0) {
       return null;
@@ -724,18 +688,25 @@ export class CallView extends RcViewModule implements ModalRef {
             data-sign="call-log-tabs"
             variant={!afterCallEnd ? 'scrollable' : 'standard'} // scrollable for during call
             pill={afterCallEnd}
+            pillGap={2}
+            size="small"
             tabs={tabs}
             onActiveChange={(value) => {
-              if (value === CallLogSyncTabId.AI_NOTE) {
+              if (
+                value === CallLogSyncTabId.AI_NOTE ||
+                value === CallLogSyncTabId.TRANSCRIPTION
+              ) {
+                trackEvent('call_log_ai_notes_tab_viewed', {
+                  tab: value,
+                });
                 this._callViewOptions?.onAiNotesTabViewed?.();
               }
             }}
-            className={clsx('flex-none', afterCallEnd && 'px-3')}
-            tabClassName="flex-none w-auto"
+            className={clsx('flex-none', afterCallEnd && 'px-2')}
+            tabClassName="!min-w-0 !max-w-none !px-2"
             {...(afterCallEnd && {
-              tabLabelClassName: 'typography-mainText max-w-[40%]',
               classes: {
-                tabList: '!py-0',
+                tabList: '!min-w-0 w-full !px-0 !py-0',
               },
             })}
           />
@@ -809,7 +780,10 @@ export class CallView extends RcViewModule implements ModalRef {
               <div
                 ref={logSectionRef}
                 data-sign="log-notes-transcript-section"
-                className="pointer-events-auto flex-auto flex flex-col overflow-y-auto overflow-x-hidden"
+                className={clsx(
+                  'pointer-events-auto flex-auto flex flex-col overflow-x-hidden',
+                  isPostCall ? 'overflow-y-auto' : 'overflow-hidden min-h-0',
+                )}
               >
                 {isPostCall && <this._postCallView.component variant="info" />}
                 {

@@ -1,13 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-/* eslint-disable func-names */
-import {
-  fork,
-  PortDetector,
-  delegate,
-  ProxyExecParams,
-} from 'reactant-share';
 import { getRef } from 'reactant';
+/* eslint-disable func-names */
+import { fork, PortDetector, delegate, ProxyExecParams } from 'reactant-share';
 
 import { isSerializable } from './validateArgsToWorker';
 

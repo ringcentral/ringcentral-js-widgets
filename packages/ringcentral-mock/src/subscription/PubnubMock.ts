@@ -1,10 +1,24 @@
 // @ts-nocheck
 // TODO: fix type
+
 import { sleep, waitUntilTo } from '@ringcentral-integration/commons/utils';
+import { getTestRunnerMock } from '@ringcentral-integration/test-utils/lib/testRunnerMock';
 
 import type { SubscriptionMock } from './interface';
 
-const RealPubnub = jest.requireActual('pubnub');
+// Native require bypasses Vitest's ESM module mocks for this vendor CJS module.
+// The Jest branch remains available to the excluded E2E consumers.
+const loadRealPubnub = () => {
+  if (typeof vi !== 'undefined' && typeof vi.isFakeTimers === 'function') {
+    return require('pubnub');
+  }
+  const runner = getTestRunnerMock();
+  if ('requireActual' in runner) {
+    return runner.requireActual('pubnub');
+  }
+  throw new Error('The legacy Pubnub loader requires Jest requireActual');
+};
+const RealPubnub = loadRealPubnub();
 
 let pubnub: FakePubnub | null;
 

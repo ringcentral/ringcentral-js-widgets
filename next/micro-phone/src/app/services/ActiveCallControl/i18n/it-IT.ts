@@ -21,6 +21,8 @@ export default {
     'Errore interno: impossibile inviare la chiamata alla segreteria telefonica',
   transferError: 'Impossibile trasferire la chiamata. Riprova più tardi.',
   forwardSuccess: 'Chiamata trasferita',
+  forwardUnconfirmed:
+    "Impossibile confermare l'inoltro. Verificare la chiamata prima di riprovare.",
   somethingWentWrong: 'Si è verificato un problema. Riprova.',
   noOutboundCallWithoutDL:
     "Con questo interno non è attualmente consentito effettuare chiamate in uscita con il browser. Contatta il rappresentante dell'account per un upgrade.",
@@ -44,6 +46,7 @@ export default {
 // @key: @#@"toVoiceMailError"@#@ @source: @#@"Cannot send call to voicemail due to internal error"@#@
 // @key: @#@"transferError"@#@ @source: @#@"Cannot transfer the call. Please try again later."@#@
 // @key: @#@"forwardSuccess"@#@ @source: @#@"Call forwarded"@#@
+// @key: @#@"forwardUnconfirmed"@#@ @source: @#@"Could not confirm forwarding. Check the call before trying again."@#@
 // @key: @#@"somethingWentWrong"@#@ @source: @#@"Something went wrong. Please try again."@#@
 // @key: @#@"noOutboundCallWithoutDL"@#@ @source: @#@"Your extension is not allowed to make outbound calls with browser currently, please contact your account representative for an upgrade."@#@
 // @key: @#@"tooManyParticipants"@#@ @source: @#@"Maximum number of participants is reached."@#@

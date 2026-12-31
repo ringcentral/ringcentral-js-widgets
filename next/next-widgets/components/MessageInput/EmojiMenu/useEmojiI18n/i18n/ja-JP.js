@@ -27,7 +27,7 @@ export default {
   skins_4: '普通',
   skins_5: 'やや濃い',
   skins_6: '濃い',
-} as const;
+};
 
 // @key: @#@"search"@#@ @source: @#@"Search"@#@
 // @key: @#@"search_no_results_1"@#@ @source: @#@"Oh no!"@#@

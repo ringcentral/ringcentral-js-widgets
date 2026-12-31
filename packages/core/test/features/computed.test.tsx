@@ -8,6 +8,7 @@ import {
   Step,
   examples,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { RcModuleV2, state, action, computed, createApp } from '../../lib';
 
@@ -19,7 +20,7 @@ const generateModule = (
   class Foo extends RcModuleV2 {
     num1 = 1;
 
-    fn = jest.fn();
+    fn = vi.fn();
 
     constructor() {
       super();
@@ -96,9 +97,9 @@ class ModuleComputedCheck extends Step {
         <Given
           desc="Generic RcModuleV2 instance fooInstance of class Foo"
           action={(_: any, context: any) => {
-            context.numberComputedFn = jest.fn();
-            context.listCountComputedFn = jest.fn();
-            context.sumComputedFn = jest.fn();
+            context.numberComputedFn = vi.fn();
+            context.listCountComputedFn = vi.fn();
+            context.sumComputedFn = vi.fn();
             const Foo = generateModule(
               context.numberComputedFn,
               context.listCountComputedFn,
@@ -164,7 +165,7 @@ class ModuleComputedCheckWithInheritance extends Step {
           desc="Generic RcModuleV2 instance barInstance of class Bar"
           action={(_: any, context: any) => {
             class BaseFoo<T = any> extends RcModuleV2<T> {
-              computedFn = jest.fn();
+              computedFn = vi.fn();
 
               @state
               count = 0;
@@ -293,7 +294,7 @@ class ComputedCheckWithErrorType extends Step {
         <When
           desc="run computed with error type"
           action={(_: any, context: any) => {
-            class Foo extends RcModuleV2 {
+            class FooComputed2 extends RcModuleV2 {
               @state
               count = 0;
 
@@ -303,7 +304,7 @@ class ComputedCheckWithErrorType extends Step {
                 return this.count + 1;
               }
             }
-            const foo = new Foo();
+            const foo = new FooComputed2();
             createApp({
               main: foo,
             });
@@ -338,7 +339,7 @@ class ComputedCheckWithMethod extends Step {
           desc="run computed with method"
           action={(_: any, context: any) => {
             try {
-              class Foo extends RcModuleV2 {
+              class FooComputed3 extends RcModuleV2 {
                 @state
                 count = 0;
 

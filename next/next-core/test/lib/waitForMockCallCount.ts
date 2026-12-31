@@ -1,7 +1,7 @@
 import { sleep } from '@ringcentral-integration/utils';
 
 export async function waitForMockCallCount(
-  mock: jest.Mock,
+  mock: import('vitest').Mock,
   expectedCallCount: number,
   timeout = 1000,
 ) {

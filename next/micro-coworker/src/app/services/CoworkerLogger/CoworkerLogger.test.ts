@@ -10,20 +10,23 @@ import {
 } from '@ringcentral-integration/next-core';
 import { SharedWorkerClientTransport } from 'data-transport';
 import { firstValueFrom, Subject } from 'rxjs';
+import { vi } from 'vitest';
 
 import { CoworkerLogger } from './CoworkerLogger';
 
 describe('CoworkerLogger', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
   test('should listen for toggleLogger event and enable/disable browserLogger on coworker', () => {
     const coworkerTransport = {
-      listen: jest.fn(),
+      listen: vi.fn(),
     };
-    jest
-      .spyOn(CoworkerLogger.prototype, 'coworkerTransport', 'get')
-      .mockReturnValue(coworkerTransport as never);
+    vi.spyOn(
+      CoworkerLogger.prototype,
+      'coworkerTransport',
+      'get',
+    ).mockReturnValue(coworkerTransport as never);
 
     const app = testBed({
       modules: [
@@ -55,7 +58,7 @@ describe('CoworkerLogger', () => {
               clientId: 'test-client-id',
               cachePrefix: 'custom-prefix-',
               clientSecret: 'test-client-secret',
-            } satisfies SDKConfig),
+            }) satisfies SDKConfig,
         },
       ],
       main: CoworkerLogger,
@@ -65,8 +68,8 @@ describe('CoworkerLogger', () => {
       expect.any(Function),
     );
     const browserLogger = app.container.get(BrowserLogger);
-    jest.spyOn(browserLogger, 'enable');
-    jest.spyOn(browserLogger, 'disable');
+    vi.spyOn(browserLogger, 'enable');
+    vi.spyOn(browserLogger, 'disable');
     const toggleLoggerCallback = coworkerTransport.listen.mock.calls[0][1];
     toggleLoggerCallback(true);
     expect(browserLogger.enable).toHaveBeenCalled();
@@ -79,11 +82,10 @@ describe('CoworkerLogger', () => {
 
   test('should initialize on client when browserLogger is available and not a coworker or main', async () => {
     const next$ = new Subject<void>();
-    jest.spyOn(CoworkerLogger.prototype, 'initializeOnClient' as never);
+    vi.spyOn(CoworkerLogger.prototype, 'initializeOnClient' as never);
 
     const original = CoworkerLogger.prototype['init'];
-    jest
-      .spyOn(CoworkerLogger.prototype, 'init' as never)
+    vi.spyOn(CoworkerLogger.prototype, 'init' as never)
       // @ts-ignore
       .mockImplementation(async function () {
         await firstValueFrom(next$);
@@ -110,11 +112,11 @@ describe('CoworkerLogger', () => {
             isCoworker: false,
             worker: {
               port: {
-                addEventListener: jest.fn(),
-                start: jest.fn(),
-                postMessage: jest.fn(),
+                addEventListener: vi.fn(),
+                start: vi.fn(),
+                postMessage: vi.fn(),
               },
-              addEventListener: jest.fn(),
+              addEventListener: vi.fn(),
             },
             useModules: [],
           },
@@ -130,7 +132,7 @@ describe('CoworkerLogger', () => {
               clientId: 'test-client-id',
               cachePrefix: 'custom-prefix-',
               clientSecret: 'test-client-secret',
-            } satisfies SDKConfig),
+            }) satisfies SDKConfig,
         },
       ],
       main: CoworkerLogger,
@@ -139,25 +141,25 @@ describe('CoworkerLogger', () => {
     const portManager = app.container.get(PortManager);
     const coworkerLogger = app.container.get(CoworkerLogger);
 
-    jest.spyOn(portManager, 'onMainTab');
+    vi.spyOn(portManager, 'onMainTab');
     next$.next();
     await Promise.resolve();
     expect(CoworkerLogger.prototype['initializeOnClient']).toHaveBeenCalled();
     expect(portManager.onMainTab).toHaveBeenCalled();
 
-    const onMainTabSpy = jest.mocked(portManager.onMainTab).mock.calls[0][0];
+    const onMainTabSpy = vi.mocked(portManager.onMainTab).mock.calls[0][0];
     expect(onMainTabSpy).toBeInstanceOf(Function);
 
     expect(coworkerLogger['transport']).toBeUndefined();
 
-    jest.spyOn(SharedWorkerClientTransport.prototype, 'listen');
+    vi.spyOn(SharedWorkerClientTransport.prototype, 'listen');
 
     onMainTabSpy(null as never);
 
     expect(coworkerLogger['transport']).toBeDefined();
     expect(SharedWorkerClientTransport.prototype.listen).toHaveBeenCalled();
 
-    const listenSpy = jest.mocked(SharedWorkerClientTransport.prototype.listen);
+    const listenSpy = vi.mocked(SharedWorkerClientTransport.prototype.listen);
 
     expect(listenSpy).toHaveBeenCalledWith(
       'sharedworker-connect',
@@ -165,10 +167,9 @@ describe('CoworkerLogger', () => {
     );
     expect(listenSpy).toHaveBeenCalledWith('syncLog', expect.any(Function));
 
-    const emitSpy = jest.spyOn(coworkerLogger['transport']!, 'emit');
-    const connectCallbacks = (
-      coworkerLogger['transport'] as any
-    )._onConnectCallback as Set<() => void>;
+    const emitSpy = vi.spyOn(coworkerLogger['transport']!, 'emit');
+    const connectCallbacks = (coworkerLogger['transport'] as any)
+      ._onConnectCallback as Set<() => void>;
     connectCallbacks.forEach((callback) => callback());
 
     expect(emitSpy).toHaveBeenCalledWith(
@@ -184,12 +185,14 @@ describe('CoworkerLogger', () => {
     )![1];
     expect(syncLogSpy).toBeInstanceOf(Function);
 
-    const writeSpy = jest.fn();
-    jest
-      .spyOn(BrowserLogger.prototype, 'storageTransport', 'get')
-      .mockReturnValue({
-        write: writeSpy,
-      } as any);
+    const writeSpy = vi.fn();
+    vi.spyOn(
+      BrowserLogger.prototype,
+      'storageTransport',
+      'get',
+    ).mockReturnValue({
+      write: writeSpy,
+    } as any);
 
     syncLogSpy('example');
 
@@ -202,19 +205,20 @@ describe('CoworkerLogger', () => {
 
   test('should emit toggleLogger event when be shared mode', async () => {
     const coworkerTransport = {
-      listen: jest.fn(),
-      emit: jest.fn(),
+      listen: vi.fn(),
+      emit: vi.fn(),
     };
-    jest
-      .spyOn(CoworkerLogger.prototype, 'coworkerTransport', 'get')
-      .mockReturnValue(coworkerTransport as never);
+    vi.spyOn(
+      CoworkerLogger.prototype,
+      'coworkerTransport',
+      'get',
+    ).mockReturnValue(coworkerTransport as never);
 
     const next$ = new Subject<void>();
-    jest.spyOn(CoworkerLogger.prototype, 'initializeOnClient' as never);
+    vi.spyOn(CoworkerLogger.prototype, 'initializeOnClient' as never);
 
     const original = CoworkerLogger.prototype['init'];
-    jest
-      .spyOn(CoworkerLogger.prototype, 'init' as never)
+    vi.spyOn(CoworkerLogger.prototype, 'init' as never)
       // @ts-ignore
       .mockImplementation(async function () {
         await firstValueFrom(next$);
@@ -241,10 +245,10 @@ describe('CoworkerLogger', () => {
             isCoworker: false,
             worker: {
               port: {
-                addEventListener: jest.fn(),
-                start: jest.fn(),
+                addEventListener: vi.fn(),
+                start: vi.fn(),
               },
-              addEventListener: jest.fn(),
+              addEventListener: vi.fn(),
             },
             useModules: [],
           },
@@ -257,9 +261,9 @@ describe('CoworkerLogger', () => {
         {
           provide: 'SdkConfig',
           useValue: {
-              clientId: 'test-client-id',
-              cachePrefix: 'custom-prefix-',
-              clientSecret: 'test-client-secret',
+            clientId: 'test-client-id',
+            cachePrefix: 'custom-prefix-',
+            clientSecret: 'test-client-secret',
           } satisfies SDKConfig,
         },
       ],
@@ -269,12 +273,12 @@ describe('CoworkerLogger', () => {
     const portManager = app.container.get(PortManager);
     const browserLogger = app.container.get(BrowserLogger);
 
-    jest.spyOn(portManager, 'onServer');
+    vi.spyOn(portManager, 'onServer');
     next$.next();
     await Promise.resolve();
     expect(portManager.onServer).toHaveBeenCalled();
 
-    const onServerTabSpy = jest.mocked(portManager.onServer).mock.calls[0][0];
+    const onServerTabSpy = vi.mocked(portManager.onServer).mock.calls[0][0];
     const destroy = onServerTabSpy(null as never);
 
     browserLogger['_disable']();

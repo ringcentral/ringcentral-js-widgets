@@ -1,3 +1,5 @@
+import { vi } from 'vitest';
+
 import { polyfillGetUserMedia } from './AudioSettings';
 
 describe('polyfillGetUserMedia', () => {
@@ -45,7 +47,7 @@ describe('polyfillGetUserMedia', () => {
 
     it('should not modify mediaDevices when already defined', () => {
       const existingMediaDevices = {
-        getUserMedia: jest.fn(),
+        getUserMedia: vi.fn(),
       } as unknown as MediaDevices;
       Object.defineProperty(navigator, 'mediaDevices', {
         value: existingMediaDevices,
@@ -69,7 +71,7 @@ describe('polyfillGetUserMedia', () => {
     });
 
     it('should use existing navigator.getUserMedia if available', () => {
-      const mockGetUserMedia = jest.fn();
+      const mockGetUserMedia = vi.fn();
       // @ts-ignore
       navigator.getUserMedia = mockGetUserMedia;
 
@@ -80,7 +82,7 @@ describe('polyfillGetUserMedia', () => {
     });
 
     it('should fallback to webkitGetUserMedia if getUserMedia is undefined', () => {
-      const mockWebkitGetUserMedia = jest.fn();
+      const mockWebkitGetUserMedia = vi.fn();
       (navigator as any).webkitGetUserMedia = mockWebkitGetUserMedia;
 
       polyfillGetUserMedia();
@@ -90,7 +92,7 @@ describe('polyfillGetUserMedia', () => {
     });
 
     it('should fallback to mozGetUserMedia if others are undefined', () => {
-      const mockMozGetUserMedia = jest.fn();
+      const mockMozGetUserMedia = vi.fn();
       (navigator as any).mozGetUserMedia = mockMozGetUserMedia;
 
       polyfillGetUserMedia();
@@ -100,9 +102,9 @@ describe('polyfillGetUserMedia', () => {
     });
 
     it('should use first available in priority order: getUserMedia > webkitGetUserMedia > mozGetUserMedia', () => {
-      const mockGetUserMedia = jest.fn();
-      const mockWebkitGetUserMedia = jest.fn();
-      const mockMozGetUserMedia = jest.fn();
+      const mockGetUserMedia = vi.fn();
+      const mockWebkitGetUserMedia = vi.fn();
+      const mockMozGetUserMedia = vi.fn();
 
       // @ts-ignore
       navigator.getUserMedia = mockGetUserMedia;
@@ -127,7 +129,7 @@ describe('polyfillGetUserMedia', () => {
     });
 
     it('should polyfill mediaDevices.getUserMedia when undefined and legacy getUserMedia exists', () => {
-      const mockLegacyGetUserMedia = jest.fn();
+      const mockLegacyGetUserMedia = vi.fn();
       // @ts-ignore
       navigator.getUserMedia = mockLegacyGetUserMedia;
 
@@ -138,7 +140,7 @@ describe('polyfillGetUserMedia', () => {
     });
 
     it('should not polyfill mediaDevices.getUserMedia when already defined', () => {
-      const existingGetUserMedia = jest.fn().mockResolvedValue({});
+      const existingGetUserMedia = vi.fn().mockResolvedValue({});
       Object.defineProperty(navigator, 'mediaDevices', {
         value: { getUserMedia: existingGetUserMedia },
         writable: true,
@@ -163,7 +165,7 @@ describe('polyfillGetUserMedia', () => {
   });
 
   describe('polyfilled getUserMedia promise behavior', () => {
-    let mockLegacyGetUserMedia: jest.Mock;
+    let mockLegacyGetUserMedia: import('vitest').Mock;
     const mockConstraints: MediaStreamConstraints = {
       audio: true,
       video: false,
@@ -171,7 +173,7 @@ describe('polyfillGetUserMedia', () => {
     const mockStream = { id: 'mock-stream' } as unknown as MediaStream;
 
     beforeEach(() => {
-      mockLegacyGetUserMedia = jest.fn();
+      mockLegacyGetUserMedia = vi.fn();
       // @ts-ignore
       navigator.getUserMedia = mockLegacyGetUserMedia;
 

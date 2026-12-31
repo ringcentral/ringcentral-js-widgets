@@ -10,8 +10,8 @@ import React, { forwardRef } from 'react';
 import type { PropsWithChildren } from 'react';
 
 import { useLocale } from '../../../../hooks';
-import i18n from '../../ModalItemView/ModalItemPanel/i18n';
 import { useModalItemView } from '../../ModalItemView/contexts';
+import i18n from '../../ModalItemView/ModalItemPanel/i18n';
 
 import { modalTitleWithCloseStyle } from './styles';
 

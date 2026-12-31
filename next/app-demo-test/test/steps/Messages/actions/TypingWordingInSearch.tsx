@@ -1,5 +1,6 @@
 import type { StepFunction } from '@ringcentral-integration/test-utils';
 import { fireEvent, screen } from '@testing-library/react';
+import { vi } from 'vitest';
 
 interface TypingWordingInSearchProps {
   chars?: string;
@@ -14,13 +15,13 @@ export const TypingWordingInSearch: StepFunction<
   fireEvent.focus(input);
 
   if (wait) {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
   }
 
   fireEvent.change(input, { target: { value: chars } });
 
   if (wait) {
-    jest.advanceTimersByTime(1000);
-    jest.useRealTimers();
+    vi.advanceTimersByTime(1000);
+    vi.useRealTimers();
   }
 };

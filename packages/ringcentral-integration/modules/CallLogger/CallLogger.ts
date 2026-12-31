@@ -11,13 +11,13 @@ import type { CallLoggerTriggerType } from '../../enums/callLoggerTriggerTypes';
 import { callLoggerTriggerTypes } from '../../enums/callLoggerTriggerTypes';
 import type { Call } from '../../interfaces/Call.interface';
 import type { ActiveCall } from '../../interfaces/Presence.model';
-import { LoggerBase } from '../../lib/LoggerBase';
 import {
   isInbound,
   isRinging,
   removeDuplicateSelfCalls,
 } from '../../lib/callLogHelpers';
 import { Module } from '../../lib/di';
+import { LoggerBase } from '../../lib/LoggerBase';
 import proxify from '../../lib/proxy/proxify';
 import type { HistoryCall } from '../CallHistory';
 import type { CallLogRecord } from '../CallLog';

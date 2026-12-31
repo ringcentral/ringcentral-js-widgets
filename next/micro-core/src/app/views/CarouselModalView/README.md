@@ -20,9 +20,9 @@ let iframe creator put that js file into page like below.
 
 ```html
 <script
-    defer
-    src="http://localhost:8081/bridge.js"
-    type="text/javascript"
+  defer
+  src="http://localhost:8081/bridge.js"
+  type="text/javascript"
 ></script>
 ```
 
@@ -32,11 +32,11 @@ when you need some action from iframe, call `RC_AEM.post('example', event)` on t
 
 ```html
 <a
-    onclick="RC_AEM.post('params', event)"
-    href="https://support.ringcentral.com/webinar/getting-started/intro-ringcentral-webinar.html"
-    title="Learn more"
+  onclick="RC_AEM.post('params', event)"
+  href="https://support.ringcentral.com/webinar/getting-started/intro-ringcentral-webinar.html"
+  title="Learn more"
 >
-    Learn more
+  Learn more
 </a>
 ```
 
@@ -47,14 +47,14 @@ if you not need that. set disabledGlobalActionListener at global before load bri
 
 ```html
 <script>
-    window.RC_AEM = {
-        disabledGlobalActionListener: true,
-    };
+  window.RC_AEM = {
+    disabledGlobalActionListener: true,
+  };
 </script>
 <script
-    defer
-    src="http://localhost:8081/bridge.js"
-    type="text/javascript"
+  defer
+  src="http://localhost:8081/bridge.js"
+  type="text/javascript"
 ></script>
 ```
 
@@ -62,10 +62,10 @@ and put attribute on that element which you want
 
 ```html
 <a
-    data-desktop-action='{"type": "event", "value": "value"}'
-    data-mobile-action='{"type": "event", "value": "value"}'
+  data-desktop-action='{"type": "event", "value": "value"}'
+  data-mobile-action='{"type": "event", "value": "value"}'
 >
-    Learn more 2
+  Learn more 2
 </a>
 ```
 
@@ -73,8 +73,8 @@ when user click that action anchor will `postMessage` to parent window with curr
 
 ```ts
 export type CarouselModalMessage = {
-    type: string;
-    data: unknown[];
+  type: string;
+  data: unknown[];
 };
 ```
 
@@ -84,7 +84,7 @@ or you can use js to add listener to that.
 
 ```ts
 element.addEventListener('click', (e) => {
-    RC_AEM.post('params', 'params2', e);
+  RC_AEM.post('params', 'params2', e);
 });
 ```
 
@@ -92,18 +92,18 @@ finally, you can add listener in your main app like below
 
 ```ts
 this._carouselModalView.action$
-    .pipe(
-        tap(async (e) => {
-            console.log('🐞 ~ index:', e.index);
-            console.log('🐞 ~ data:', e.data);
-            console.log('🐞 ~ origin:', e.origin);
+  .pipe(
+    tap(async (e) => {
+      console.log('🐞 ~ index:', e.index);
+      console.log('🐞 ~ data:', e.data);
+      console.log('🐞 ~ origin:', e.origin);
 
-            // do something that you want
+      // do something that you want
 
-            await this._carouselModalView.close();
-        }),
-    )
-    .subscribe();
+      await this._carouselModalView.close();
+    }),
+  )
+  .subscribe();
 ```
 
 ## Limit

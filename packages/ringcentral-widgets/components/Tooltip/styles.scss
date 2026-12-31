@@ -5,7 +5,8 @@ $background-color: #fff;
 .dropdownContainer {
   $background-color: #fff;
   box-shadow: $box-shadow;
-  transition: transform ease-in-out $transition-duration,
+  transition:
+    transform ease-in-out $transition-duration,
     opacity ease-in-out $transition-duration;
   transform: scale(0);
   transform-origin: center bottom;

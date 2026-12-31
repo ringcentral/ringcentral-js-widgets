@@ -49,12 +49,12 @@ import { MigrateToPluginAlert, RemoveMeetingWarn } from '../MeetingAlert';
 import { ExtendedTooltip } from '../MeetingConfigsV2/ExtendedTooltip';
 import { SpinnerOverlay } from '../SpinnerOverlay';
 
-import { SettingGroup } from './SettingGroup';
-import { VideoSecuritySettingItem } from './VideoSecuritySettingItem';
 import { RCV_SCHEDULE_ON_BEHALF_GUIDANCE_LINK } from './constants';
 import i18n, { type I18nKey } from './i18n';
+import { SettingGroup } from './SettingGroup';
 import styles from './styles.scss';
 import { getHelperTextForPasswordField } from './utils';
+import { VideoSecuritySettingItem } from './VideoSecuritySettingItem';
 
 const PanelRoot = styled.div`
   ${RcCheckbox} {

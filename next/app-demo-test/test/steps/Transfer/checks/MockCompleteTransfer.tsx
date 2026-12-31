@@ -9,14 +9,14 @@ const MockCompleteTransfer: StepFunction<MockCompleteTransferProps> = async (
   { app, rcMock },
 ) => {
   const activeCallControl = app.container.got(ActiveCallControl)!;
-  jest
-    .spyOn(activeCallControl, 'completeWarmTransfer')
-    .mockImplementation(async (telephonySession: any) => {
+  vi.spyOn(activeCallControl, 'completeWarmTransfer').mockImplementation(
+    async (telephonySession: any) => {
       const { relatedTelephonySessionId } =
         activeCallControl.transferCallMapping[telephonySession];
       await rcMock.goneCall(relatedTelephonySessionId);
       await rcMock.goneCall(telephonySession);
-    });
+    },
+  );
 };
 
 export { MockCompleteTransfer };

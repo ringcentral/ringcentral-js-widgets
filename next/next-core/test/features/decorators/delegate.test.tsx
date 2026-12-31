@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   autorun,
   Given,
@@ -9,6 +8,8 @@ import {
   When,
 } from '@ringcentral-integration/test-utils';
 import { act } from 'react';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { vi } from 'vitest';
 
 import {
   App,
@@ -42,8 +43,8 @@ afterEach(() => {
 @title('create a base app with @computed')
 class DelegateInWorkerShouldSerialize extends Step {
   run() {
-    const componentRenderFn = jest.fn();
-    const computedFn = jest.fn();
+    const componentRenderFn = vi.fn();
+    const computedFn = vi.fn();
     process.env.WORKER_TEST_ENABLED = 'true';
 
     @injectable({

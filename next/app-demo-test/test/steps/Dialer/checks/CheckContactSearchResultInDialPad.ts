@@ -25,6 +25,6 @@ export const CheckContactSearchResultInDialPad: StepFunction<{
   } else {
     expect(
       screen.queryByTestId('thirdPartyContactSearchResult'),
-    ).toHaveTextContent("0");
+    ).toHaveTextContent('0');
   }
 };

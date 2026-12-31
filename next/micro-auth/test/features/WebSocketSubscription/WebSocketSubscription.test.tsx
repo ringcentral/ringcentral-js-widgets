@@ -18,6 +18,7 @@ import {
   When,
 } from '@ringcentral-integration/test-utils';
 import { Subject } from 'rxjs';
+import { vi } from 'vitest';
 
 import {
   Auth,
@@ -28,7 +29,7 @@ import {
 
 const WS_URL = 'wss://ws.example.com/ws?access_token=token';
 
-const mockSubscribe = jest.fn();
+const mockSubscribe = vi.fn();
 const webSocketRecoveredSubject = new Subject<void>();
 
 const makeSubscription = (id: string) => ({
@@ -37,9 +38,9 @@ const makeSubscription = (id: string) => ({
     uri: `/restapi/v1.0/subscription/${id}`,
     eventFilters: [],
   },
-  revoke: jest.fn(),
-  refresh: jest.fn(),
-  remove: jest.fn(),
+  revoke: vi.fn(),
+  refresh: vi.fn(),
+  remove: vi.fn(),
 });
 
 @autorun(test)
@@ -90,7 +91,7 @@ class WebSocketSubscriptionTest extends Step {
                   useValue: {
                     service: {
                       platform: () => ({
-                        delete: jest.fn(),
+                        delete: vi.fn(),
                       }),
                     },
                   },

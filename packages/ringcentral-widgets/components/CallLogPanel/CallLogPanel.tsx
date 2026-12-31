@@ -1,6 +1,7 @@
 /**
  * Call log enhancement
  */
+import { sessionStatus } from '@ringcentral-integration/commons/modules/Webphone/sessionStatus';
 import clsx from 'clsx';
 import React, { Component } from 'react';
 
@@ -232,7 +233,6 @@ export default class CallLogPanel extends Component<
               enableReply,
               isCurrentDeviceCall,
               warmTransferActiveTelephonySessionId,
-
             )}
         </div>
       );
@@ -408,7 +408,9 @@ export default class CallLogPanel extends Component<
       if (
         !call ||
         !call.webphoneSession ||
-        call.webphoneSession.callStatus !== 'webphone-session-connecting'
+        ![sessionStatus.connecting, 'connecting'].includes(
+          call.webphoneSession.callStatus,
+        )
       ) {
         return null;
       }

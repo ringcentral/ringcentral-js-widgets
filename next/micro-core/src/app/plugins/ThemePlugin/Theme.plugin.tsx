@@ -6,6 +6,7 @@ import {
   useConnector,
 } from '@ringcentral-integration/next-core';
 import type { ThemeContainerProps } from '@ringcentral-integration/widgets/containers/ThemeContainer/ThemeContainer.interface';
+import type { RcThemeProviderProps } from '@ringcentral/juno';
 import {
   createGlobalStyle,
   RcThemeProvider,
@@ -91,7 +92,7 @@ export class ThemePlugin extends PluginModule {
 
     return (
       <StyleSheetManager target={this._hostStyleElement}>
-        <RcThemeProvider theme={theme}>
+        <RcThemeProvider theme={theme as RcThemeProviderProps['theme']}>
           <GlobalVariablesStyles variable={variable} addition={junoCss} />
           {children}
         </RcThemeProvider>

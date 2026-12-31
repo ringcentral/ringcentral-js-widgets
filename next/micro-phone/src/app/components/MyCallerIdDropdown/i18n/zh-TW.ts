@@ -12,6 +12,8 @@ export default {
   NumberPool: '號碼集區',
   BusinessMobileNumber: '商務行動電話',
   IntegrationNumber: '整合',
+  search: '搜尋',
+  noMatchingCallerIds: '沒有符合條件的來電者 ID',
 } as const;
 
 // @key: @#@"DirectNumber"@#@ @source: @#@"Direct number"@#@
@@ -26,3 +28,5 @@ export default {
 // @key: @#@"NumberPool"@#@ @source: @#@"Number Pool"@#@
 // @key: @#@"BusinessMobileNumber"@#@ @source: @#@"Business Mobile"@#@
 // @key: @#@"IntegrationNumber"@#@ @source: @#@"Integration"@#@
+// @key: @#@"search"@#@ @source: @#@"Search"@#@
+// @key: @#@"noMatchingCallerIds"@#@ @source: @#@"No matching caller IDs"@#@

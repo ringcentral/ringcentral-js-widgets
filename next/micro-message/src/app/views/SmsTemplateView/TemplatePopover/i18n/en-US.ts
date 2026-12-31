@@ -2,6 +2,22 @@ export default {
   useTemplate: 'Use template',
   addTemplate: 'New template',
   title: 'Text message templates',
+  personal: 'Personal',
+  company: 'Company',
+  noCompanyTemplatesYet: 'No company text message templates yet.',
+  companyTemplatesHint:
+    'Please contact your administrator for company text template.',
+  promotionTitleBefore: 'Your ',
+  promotionTitleFeature: 'SMS Company Templates',
+  promotionTitleAfter: ' early access has ended.',
+  promotionAdminDescriptionBefore:
+    'To keep using this feature, upgrade your account with the ',
+  promotionAdminDescriptionFeature: 'Business SMS Booster',
+  promotionAdminDescriptionAfter:
+    ' for access to templates, a company shared inbox, analytics, and more.',
+  promotionUserDescription:
+    'If you’d like to keep using this feature, ask your company admin to buy a license.',
+  learnMore: 'Learn more',
   fieldTitle: 'Template name',
   fieldTitlePlaceholder: 'Enter template name',
   fieldContent: 'Template content',

@@ -24,7 +24,8 @@ export interface ContactDetailsViewProps {
 }
 
 export interface ContactDetailsViewFunctionProps
-  extends formatNumber,
+  extends
+    formatNumber,
     onClickMailTo,
     clickToDial,
     clickToSMS,

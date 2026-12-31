@@ -9,6 +9,7 @@ import type { UIProps } from '@ringcentral-integration/next-core';
 import {
   action,
   delegate,
+  inject,
   injectable,
   optional,
   portal,
@@ -20,7 +21,8 @@ import { ModalContent } from '@ringcentral-integration/widgets/components/Active
 import { createGlobalStyle, spacing } from '@ringcentral/juno';
 import React from 'react';
 
-import { ActiveCallControl, ActiveSession, Webphone } from '../../services';
+import { ActiveCallControl, ActiveSession } from '../../services';
+import type { WebphoneLike } from '../../services/Webphone';
 
 import { t } from './i18n';
 import type { SwitchCallConfirmationProps } from './SwitchCallConfirm.view.interface';
@@ -45,7 +47,7 @@ export class SwitchCallConfirmView extends RcViewModule implements ModalRef {
   constructor(
     protected _modalView: ModalView,
     protected _regionSettings: RegionSettings,
-    protected _webphone: Webphone,
+    @inject('Webphone') protected _webphone: WebphoneLike,
     @optional() protected _activeCallControl?: ActiveCallControl,
   ) {
     super();

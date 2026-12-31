@@ -48,7 +48,7 @@ use %c"clearCustomEntryUrl()"%c to clear the custom entry URL`,
   );
 
   const script = document.createElement('script');
-  script.defer = true;
+  script.async = false;
   script.src = customEntryUrl;
   document.head.appendChild(script);
 }

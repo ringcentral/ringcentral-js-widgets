@@ -20,6 +20,7 @@ import {
   ut,
   type Context,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { RingCentralExtensions } from '../../../src/app/services';
 
@@ -112,7 +113,7 @@ export class RingCentralExtensionsPortManagerTest extends Step {
         <And
           desc="When client is disposed"
           action={() => {
-            jest.spyOn(ringCentralExtensions, 'enableAutoRecover');
+            vi.spyOn(ringCentralExtensions, 'enableAutoRecover');
             clientDisposer();
           }}
         />
@@ -128,7 +129,7 @@ export class RingCentralExtensionsPortManagerTest extends Step {
         <And
           desc="When server is disposed"
           action={() => {
-            jest.spyOn(ringCentralExtensions, 'disableAutoRecover');
+            vi.spyOn(ringCentralExtensions, 'disableAutoRecover');
             serverDisposer();
           }}
         />

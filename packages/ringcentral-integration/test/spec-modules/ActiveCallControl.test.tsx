@@ -8,8 +8,10 @@ import {
   When,
 } from '@ringcentral-integration/test-utils';
 import type { SessionData } from 'ringcentral-call-control/lib/Session';
+import { vi } from 'vitest';
 
 import { ActiveCallControl } from '../../modules/ActiveCallControl';
+import { normalizeSession } from '../../modules/ActiveCallControl/helpers';
 import { mockModuleGenerator as baseMockModuleGenerator } from '../lib/mockModule';
 
 const mockParty = {};
@@ -88,6 +90,84 @@ const createModuleDeps = {
 };
 
 @autorun(test)
+@title('ActiveCallControl Module computed getters')
+class ActiveCallControlComputedGetters extends Step {
+  run() {
+    return (
+      <Scenario desc="Access 'activeSessions' and 'sessionIdToTelephonySessionIdMapping'">
+        <Given
+          desc="A mock module with sessions and presence calls"
+          action={(_: any, context: any) => {
+            context.mockModule = mockModuleGenerator({
+              data: {
+                activeSessionId: null as any as string,
+                busyTimestamp: 0,
+                timestamp: 0,
+                sessions: [] as SessionData[],
+                ringSessionId: null as any as string,
+              },
+              sessions: [mockSessionData],
+              timestamp: 1234,
+              _deps: {
+                presence: {
+                  calls: [
+                    {
+                      sessionId: 'sessionId-1',
+                      telephonySessionId: 'telephonySessionId-1',
+                    },
+                    {
+                      sessionId: 'sessionId-2',
+                      telephonySessionId: 'telephonySessionId-2',
+                    },
+                  ],
+                },
+              },
+            });
+          }}
+        />
+        <When
+          desc="Access 'activeSessions' getter"
+          action={(_: any, context: any) => {
+            context.activeSessions = Object.getOwnPropertyDescriptor(
+              ActiveCallControl.prototype,
+              'activeSessions',
+            ).get.call(context.mockModule);
+          }}
+        />
+        <Then
+          desc="'activeSessions' should normalize sessions keyed by session id"
+          action={(_: any, context: any) => {
+            expect(context.activeSessions).toEqual({
+              testId: normalizeSession({
+                session: mockSessionData as any,
+              }),
+            });
+          }}
+        />
+        <When
+          desc="Access 'sessionIdToTelephonySessionIdMapping' getter"
+          action={(_: any, context: any) => {
+            context.mapping = Object.getOwnPropertyDescriptor(
+              ActiveCallControl.prototype,
+              'sessionIdToTelephonySessionIdMapping',
+            ).get.call(context.mockModule);
+          }}
+        />
+        <Then
+          desc="mapping should map sessionId to telephonySessionId"
+          action={(_: any, context: any) => {
+            expect(context.mapping).toEqual({
+              'sessionId-1': 'telephonySessionId-1',
+              'sessionId-2': 'telephonySessionId-2',
+            });
+          }}
+        />
+      </Scenario>
+    );
+  }
+}
+
+@autorun(test)
 @title('ActiveCallControl Module "updateActiveSessions" action')
 export class ActiveCallControlUpdateActiveSessions extends Step {
   run() {
@@ -107,7 +187,7 @@ export class ActiveCallControlUpdateActiveSessions extends Step {
           desc="Execute 'updateActiveSessions' method with mockModule"
           action={(_: any, context: any) => {
             context.mockModule = getMockModule();
-            Date.now = jest.fn().mockImplementation(() => 1234567);
+            Date.now = vi.fn().mockImplementation(() => 1234567);
             ActiveCallControl.prototype.updateActiveSessions.call(
               context.mockModule,
             );
@@ -146,7 +226,7 @@ export class ActiveCallControlBusyTimestamp extends Step {
           desc="Execute setCallControlBusyTimestamp method with mockModule"
           action={(_: any, context: any) => {
             context.mockModule = getMockModule();
-            Date.now = jest.fn().mockImplementation(() => 12345678);
+            Date.now = vi.fn().mockImplementation(() => 12345678);
             ActiveCallControl.prototype.setCallControlBusyTimestamp.call(
               context.mockModule,
             );
@@ -257,10 +337,10 @@ export class ActiveCallControlTransferCall extends Step {
                   checkIfHAError: () => false,
                 },
                 numberValidate: {
-                  validateNumbers: jest.fn(),
+                  validateNumbers: vi.fn(),
                 },
                 alert: {
-                  warning: jest.fn(),
+                  warning: vi.fn(),
                 },
               },
               _permissionCheck: false,
@@ -301,7 +381,7 @@ export class ActiveCallControlTransferCall extends Step {
                   checkIfHAError: () => false,
                 },
                 numberValidate: {
-                  validateNumbers: jest.fn().mockReturnValue({
+                  validateNumbers: vi.fn().mockReturnValue({
                     result: true,
                     errors: [],
                     numbers: [
@@ -312,7 +392,7 @@ export class ActiveCallControlTransferCall extends Step {
                   }),
                 },
                 alert: {
-                  warning: jest.fn(),
+                  warning: vi.fn(),
                 },
                 subscription: {
                   register() {},
@@ -356,14 +436,14 @@ export class ActiveCallControlTransferCall extends Step {
                   checkIfHAError: () => false,
                 },
                 numberValidate: {
-                  validateNumbers: jest.fn().mockReturnValue({
+                  validateNumbers: vi.fn().mockReturnValue({
                     result: false,
                     errors: [{ type: 'test', phoneNumber: '101' }],
                     numbers: [],
                   }),
                 },
                 alert: {
-                  warning: jest.fn(),
+                  warning: vi.fn(),
                 },
               },
               _permissionCheck: true,
@@ -410,7 +490,7 @@ export class ActiveCallControlHoldSession extends Step {
                     direction: 'Outbound',
                     id: 'testId',
                     otherParties: [],
-                    hold: jest.fn(),
+                    hold: vi.fn(),
                   },
                 ],
               },
@@ -452,14 +532,14 @@ export class ActiveCallControlForwardSession extends Step {
                   brandConfig: { allowRegionSettings: true },
                 },
                 numberValidate: {
-                  validateNumbers: jest.fn().mockReturnValue({
+                  validateNumbers: vi.fn().mockReturnValue({
                     result: false,
                     errors: [{ type: 'test', phoneNumber: '101' }],
                     numbers: [],
                   }),
                 },
                 alert: {
-                  warning: jest.fn(),
+                  warning: vi.fn(),
                 },
               },
               _permissionCheck: false,
@@ -469,7 +549,7 @@ export class ActiveCallControlForwardSession extends Step {
                     direction: 'Outbound',
                     id: 'testId',
                     otherParties: [],
-                    hold: jest.fn(),
+                    hold: vi.fn(),
                   },
                 ],
               },
@@ -505,14 +585,14 @@ export class ActiveCallControlForwardSession extends Step {
                   brandConfig: { allowRegionSettings: true },
                 },
                 numberValidate: {
-                  validateNumbers: jest.fn().mockReturnValue({
+                  validateNumbers: vi.fn().mockReturnValue({
                     result: false,
                     errors: [{ type: 'test', phoneNumber: '101' }],
                     numbers: [],
                   }),
                 },
                 alert: {
-                  warning: jest.fn(),
+                  warning: vi.fn(),
                 },
               },
               _permissionCheck: true,
@@ -522,7 +602,7 @@ export class ActiveCallControlForwardSession extends Step {
                     direction: 'Outbound',
                     id: 'testId',
                     otherParties: [],
-                    hold: jest.fn(),
+                    hold: vi.fn(),
                   },
                 ],
               },
@@ -567,7 +647,7 @@ export class ActiveCallControlHoldOtherCallsSession extends Step {
                     telephonySessionId: 'testId',
                     status: 'Answered',
                     webphoneSession: {
-                      hold: jest.fn(),
+                      hold: vi.fn(),
                     },
                     otherParties: [],
                   },
@@ -576,7 +656,7 @@ export class ActiveCallControlHoldOtherCallsSession extends Step {
                     telephonySessionId: 'testHoldId',
                     status: 'Answered',
                     webphoneSession: {
-                      hold: jest.fn(),
+                      hold: vi.fn(),
                     },
                     otherParties: [],
                   },
@@ -622,14 +702,14 @@ export class ActiveCallControlAnswerAndEndSession extends Step {
                     id: 'testId',
                     status: 'Answered',
                     webphoneSession: {},
-                    hangup: jest.fn(),
+                    hangup: vi.fn(),
                   },
                   {
                     direction: 'Outbound',
                     id: 'testOtherId',
                     status: 'Proceeding',
                     webphoneSession: {},
-                    hangup: jest.fn(),
+                    hangup: vi.fn(),
                   },
                 ],
               },

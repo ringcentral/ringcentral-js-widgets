@@ -12,7 +12,7 @@ import {
 
 type FromWatchOptions<
   P extends boolean,
-  T extends P extends true ? [...any] | readonly [...any] : any,
+  T extends (P extends true ? [...any] | readonly [...any] : any),
 > = {
   multiple?: P;
   isEqual?: (x: T, y: T) => boolean;
@@ -41,7 +41,7 @@ type FromWatchOptions<
  */
 export const fromWatch = <
   P extends boolean,
-  T extends P extends true ? [...any] | readonly [...any] : any,
+  T extends (P extends true ? [...any] | readonly [...any] : any),
 >(
   target: ThisService,
   cb: () => T,
@@ -78,7 +78,7 @@ export const fromWatch = <
  */
 export const fromWatchValue = <
   P extends boolean,
-  T extends P extends true ? [...any] | readonly [...any] : any,
+  T extends (P extends true ? [...any] | readonly [...any] : any),
 >(
   target: ThisService,
   cb: () => T,

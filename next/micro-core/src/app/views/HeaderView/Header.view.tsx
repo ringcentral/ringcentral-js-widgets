@@ -5,10 +5,8 @@ import type {
   Presence,
   UserInfo,
 } from '@ringcentral-integration/micro-auth/src/app/services';
-import type {
-  CallMonitor,
-  Webphone,
-} from '@ringcentral-integration/micro-phone/src/app/services';
+import type { CallMonitor } from '@ringcentral-integration/micro-phone/src/app/services';
+import type { WebphoneLike } from '@ringcentral-integration/micro-phone/src/app/services/Webphone';
 import type {
   QuickAccess,
   UserGuide,
@@ -48,7 +46,7 @@ export class HeaderView extends RcViewModule {
   protected readonly _callMonitor?: CallMonitor;
 
   @dynamic('Webphone')
-  protected readonly _webphone?: Webphone;
+  protected readonly _webphone?: WebphoneLike;
 
   @dynamic('Presence')
   protected readonly _presence?: Presence;

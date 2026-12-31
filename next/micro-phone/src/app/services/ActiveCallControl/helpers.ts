@@ -26,6 +26,7 @@ import {
 } from 'ringcentral-call-control/lib/Session';
 
 import { recordStatus } from '../Webphone/recordStatus';
+import type { SessionReplyOptions } from '../Webphone/Webphone.interface';
 
 import type {
   ActiveCallControlSessionData,
@@ -295,9 +296,11 @@ export const WEBPHONE_REPLY_TYPE = {
   callBack: 1,
   onMyWay: 2,
   inAMeeting: 5,
-};
+} as const;
 
-export function getWebphoneReplyMessageOption(params: ReplyWithTextParams) {
+export function getWebphoneReplyMessageOption(
+  params: ReplyWithTextParams,
+): SessionReplyOptions {
   if (params.replyWithText) {
     return {
       replyType: WEBPHONE_REPLY_TYPE.customMessage,

@@ -38,10 +38,10 @@ $blueWidth: math.div(110, 150) * 100%;
         background: linear-gradient(
           to right,
           $silver 0,
-          $silver math.div((100%-$blueWidth), 2),
-          $primary-color math.div((100%-$blueWidth), 2),
-          $primary-color math.div((100%-$blueWidth), 2) + $blueWidth,
-          $silver math.div((100%-$blueWidth), 2) + $blueWidth,
+          $silver math.div((100%- $blueWidth), 2),
+          $primary-color math.div((100%- $blueWidth), 2),
+          $primary-color math.div((100%- $blueWidth), 2) + $blueWidth,
+          $silver math.div((100%- $blueWidth), 2) + $blueWidth,
           $silver 0
         );
         display: block;

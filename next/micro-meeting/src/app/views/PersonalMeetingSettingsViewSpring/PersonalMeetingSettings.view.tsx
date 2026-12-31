@@ -27,12 +27,12 @@ import {
   getWhoCanJoinValue,
 } from '../shared';
 
+import { PersonalMeetingSettingsPanelSpring } from './components/PersonalMeetingSettingsPanelSpring';
 import {
   type PersonalMeetingSettingsViewSpringOptions,
   PersonalMeetingSettingsPanelSpringProps,
   PersonalMeetingSettingsPanelSpringFunctions,
 } from './PersonalMeetingSettings.view.interface';
-import { PersonalMeetingSettingsPanelSpring } from './components/PersonalMeetingSettingsPanelSpring';
 
 @injectable({
   name: 'PersonalMeetingSettingsViewSpring',

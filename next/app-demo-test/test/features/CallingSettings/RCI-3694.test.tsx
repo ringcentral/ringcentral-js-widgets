@@ -9,7 +9,6 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
-
 /* RCI-3694: Call from App(Jupiter) Jupiter App Name I18n Support
 https://test_it_domain/RCI-3694
 Preconditions:

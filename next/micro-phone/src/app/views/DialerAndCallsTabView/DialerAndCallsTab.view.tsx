@@ -13,7 +13,8 @@ import type { TabContentViewProps } from '@ringcentral-integration/widgets/compo
 import { hasActiveCalls } from '@ringcentral-integration/widgets/lib/hasActiveCalls';
 import React, { useRef } from 'react';
 
-import { CallingSettings, CallMonitor, Webphone } from '../../services';
+import { CallingSettings, CallMonitor } from '../../services';
+import type { WebphoneLike } from '../../services/Webphone';
 
 import type {
   DialerAndCallsTabViewOptions,
@@ -29,7 +30,7 @@ export class DialerAndCallsTabView extends RcViewModule {
     protected _locale: Locale,
     protected _router: RouterPlugin,
     protected _callingSettings: CallingSettings,
-    @optional() protected _webphone?: Webphone,
+    @optional('Webphone') protected _webphone?: WebphoneLike,
     @optional() protected _callMonitor?: CallMonitor,
     @optional('DialerAndCallsTabViewOptions')
     protected _dialerAndCallsTabViewOptions?: DialerAndCallsTabViewOptions,

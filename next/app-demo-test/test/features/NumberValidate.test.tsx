@@ -203,9 +203,9 @@ export class TestNumberValidate extends Step {
                   <CheckAlertMessage message="Please enter a valid phone number." />
                   {async () => {
                     (numberValidate as any)['_extensionInfo'] = null;
-                    expect(
-                      numberValidate['getAvailableExtension']('102'),
-                    ).toBeNull();
+                    expect(numberValidate['getAvailableExtension']('102')).toBe(
+                      '102',
+                    );
 
                     const result = await numberValidate['parseNumbers']([
                       '+111223102',
@@ -305,9 +305,10 @@ export class TestNumberValidate extends Step {
 }
 `);
 
-                    jest
-                      .spyOn(numberValidate, 'getAvailableExtension')
-                      .mockReturnValue('111111');
+                    vi.spyOn(
+                      numberValidate,
+                      'getAvailableExtension',
+                    ).mockReturnValue('111111');
 
                     expect(
                       numberValidate['handleAmbiguous']({
@@ -322,9 +323,10 @@ export class TestNumberValidate extends Step {
 }
 `);
 
-                    jest
-                      .spyOn(numberValidate, 'getAvailableExtension')
-                      .mockReturnValue(null);
+                    vi.spyOn(
+                      numberValidate,
+                      'getAvailableExtension',
+                    ).mockReturnValue(null);
 
                     expect(
                       numberValidate['handleAmbiguous']({

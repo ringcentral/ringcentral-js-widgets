@@ -1,5 +1,5 @@
 {
-  "extends": "../../ringcentral-js-widgets/tsconfig.test.json",
+  "extends": "../../packages/tsconfig.vitest.json",
   "include": ["src/**/*", "test/**/*", "typings/**/*.d.ts"],
   "exclude": ["node_modules", "build"]
 }

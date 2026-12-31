@@ -3,6 +3,22 @@ export default {
   useTemplate: 'Utiliser le modèle',
   addTemplate: 'Nouveau modèle',
   title: 'Modèles SMS',
+  personal: 'Personnel',
+  company: 'Entreprise',
+  noCompanyTemplatesYet: 'Aucun modèle SMS d’entreprise pour l’instant.',
+  companyTemplatesHint:
+    'Veuillez contacter votre administrateur pour créer un modèle SMS d’entreprise.',
+  promotionTitleBefore: 'Votre accès anticipé à ',
+  promotionTitleFeature: 'Modèles d’entreprise SMS',
+  promotionTitleAfter: ' a pris fin.',
+  promotionAdminDescriptionBefore:
+    'Pour continuer à utiliser cette fonctionnalité, mettez à niveau votre compte en ajoutant ',
+  promotionAdminDescriptionFeature: 'Boost de SMS professionnels',
+  promotionAdminDescriptionAfter:
+    ' pour accéder à des modèles, à une boîte de réception partagée au sein de l’entreprise, à des analyses et à d’autres fonctionnalités.',
+  promotionUserDescription:
+    'Si vous souhaitez continuer à utiliser cette fonctionnalité, demandez à l’administrateur de votre entreprise d’acheter une licence.',
+  learnMore: 'En savoir plus',
   fieldTitle: 'Nom du modèle',
   fieldTitlePlaceholder: 'Saisir le nom du modèle',
   fieldContent: 'Contenu du modèle',
@@ -27,6 +43,18 @@ export default {
 // @key: @#@"useTemplate"@#@ @source: @#@"Use template"@#@
 // @key: @#@"addTemplate"@#@ @source: @#@"New template"@#@
 // @key: @#@"title"@#@ @source: @#@"Text message templates"@#@
+// @key: @#@"personal"@#@ @source: @#@"Personal"@#@
+// @key: @#@"company"@#@ @source: @#@"Company"@#@
+// @key: @#@"noCompanyTemplatesYet"@#@ @source: @#@"No company text message templates yet."@#@
+// @key: @#@"companyTemplatesHint"@#@ @source: @#@"Please contact your administrator for company text template."@#@
+// @key: @#@"promotionTitleBefore"@#@ @source: @#@"Your "@#@
+// @key: @#@"promotionTitleFeature"@#@ @source: @#@"SMS Company Templates"@#@
+// @key: @#@"promotionTitleAfter"@#@ @source: @#@" early access has ended."@#@
+// @key: @#@"promotionAdminDescriptionBefore"@#@ @source: @#@"To keep using this feature, upgrade your account with the "@#@
+// @key: @#@"promotionAdminDescriptionFeature"@#@ @source: @#@"Business SMS Booster"@#@
+// @key: @#@"promotionAdminDescriptionAfter"@#@ @source: @#@" for access to templates, a company shared inbox, analytics, and more."@#@
+// @key: @#@"promotionUserDescription"@#@ @source: @#@"If you’d like to keep using this feature, ask your company admin to buy a license."@#@
+// @key: @#@"learnMore"@#@ @source: @#@"Learn more"@#@
 // @key: @#@"fieldTitle"@#@ @source: @#@"Template name"@#@
 // @key: @#@"fieldTitlePlaceholder"@#@ @source: @#@"Enter template name"@#@
 // @key: @#@"fieldContent"@#@ @source: @#@"Template content"@#@

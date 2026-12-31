@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 
 /* eslint-disable @typescript-eslint/no-use-before-define */
+import { vi } from 'vitest';
+
 import type { StepFunction } from '../src';
 import {
   autorun,
@@ -14,7 +16,7 @@ import {
 } from '../src';
 
 test('base builder with examples', async () => {
-  const jestFn = jest.fn();
+  const jestFn = vi.fn();
   const runner = async () => {
     const Login: StepFunction<any> = (props) => jestFn('Login', props.foo);
     const FooBar: StepFunction<any> = (props) => jestFn('FooBar', props.foo);

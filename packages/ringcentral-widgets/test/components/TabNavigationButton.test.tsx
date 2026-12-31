@@ -1,6 +1,7 @@
 import { render, screen } from '@ringcentral-integration/test-utils';
-import '@testing-library/jest-dom';
 import React from 'react';
+import '@testing-library/jest-dom/vitest';
+import { vi } from 'vitest';
 
 import { NavigationButton } from '../../components/TabNavigationButton';
 
@@ -12,7 +13,7 @@ const getProps = (overrides: any = {}) => ({
   label: 'Calls',
   width: 50,
   height: 50,
-  onClick: jest.fn(),
+  onClick: vi.fn(),
   keepStyle: false,
   activeClassName: 'active',
   inActiveClassName: 'inactive',

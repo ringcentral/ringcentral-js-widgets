@@ -1,5 +1,5 @@
-import RcModule from '../RcModule';
 import ensureExist from '../ensureExist';
+import RcModule from '../RcModule';
 
 import baseActionTypes from './baseActionTypes';
 import getProxyServerReducer from './getProxyServerReducer';

@@ -12,7 +12,6 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
-
 /**
  * RCI-3564: Message unread count
  * https://test_it_domain/test-cases/RCI-3564

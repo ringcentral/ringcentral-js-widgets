@@ -8,12 +8,11 @@ import {
   SelectLine,
   SwitchLine,
 } from '@ringcentral-integration/next-widgets/components';
-import { InfoMd, RefreshMd } from '@ringcentral/spring-icon';
+import { RefreshMd } from '@ringcentral/spring-icon';
 import {
   Button,
   CircularProgressIndicator,
   IconButton,
-  Tooltip,
 } from '@ringcentral/spring-ui';
 import clsx from 'clsx';
 import type { FunctionComponent } from 'react';
@@ -24,9 +23,9 @@ import { Section } from '../../../components/Section';
 import type { SettingsViewPanelProps } from '../Settings.view.interface';
 
 import { ClickToDial } from './ClickToDial';
+import i18n from './i18n';
 import { PresenceSetting } from './PresenceSetting';
 import { SelectToDial } from './SelectToDial';
-import i18n from './i18n';
 
 const LoadingIcon = () => <CircularProgressIndicator size="xsmall" />;
 
@@ -113,17 +112,13 @@ export const SettingsPanel: FunctionComponent<SettingsViewPanelProps> = ({
   version,
   versionContainer,
   showRemoveMeetingWarning,
-  showMatchesToggle,
-  showMatches,
-  onToggleShowMatches,
-  showPopUpForInboundCall,
-  popUpAppForInboundCall,
-  onTogglePopUpAppForInboundCall,
+  additionalPhoneItems,
   additionalLogItems,
+  additionalAIItems,
+  showAISection,
   additionalAnalytics,
   brandConfig,
   enableAcceptQueueCallsControl = true,
-  customRenderInfo,
   onCallQueueManagementClick,
   onConsentManagementClick,
   autoLogTextUpdating,
@@ -133,7 +128,12 @@ export const SettingsPanel: FunctionComponent<SettingsViewPanelProps> = ({
 }) => {
   const { t } = useLocale(i18n);
 
-  const showPhoneSection = showAudio || showCalling || showRegion || showReport;
+  const showPhoneSection =
+    showAudio ||
+    showCalling ||
+    showRegion ||
+    showReport ||
+    additionalPhoneItems;
   const showLogSection =
     showAutoLog ||
     showAutoLogNotes ||
@@ -141,6 +141,7 @@ export const SettingsPanel: FunctionComponent<SettingsViewPanelProps> = ({
     showLogSMSContent ||
     showLogExtCall ||
     additionalLogItems;
+  const shouldShowAISection = showAISection ?? !!additionalAIItems;
   const showAnalyticsSection = !!additionalAnalytics;
 
   return (
@@ -194,40 +195,7 @@ export const SettingsPanel: FunctionComponent<SettingsViewPanelProps> = ({
                     {t('region')}
                   </LinkLine>
                 )}
-                {showMatchesToggle && (
-                  <SwitchLine
-                    data-sign="showMatchedEntities"
-                    checked={showMatches}
-                    onChange={onToggleShowMatches}
-                  >
-                    {t('showMatches')}
-                  </SwitchLine>
-                )}
-                {showPopUpForInboundCall && (
-                  <SwitchLine
-                    data-sign="popUpAppForInboundCall"
-                    checked={popUpAppForInboundCall}
-                    onChange={onTogglePopUpAppForInboundCall}
-                  >
-                    {customRenderInfo?.popUpForInboundCall?.subject ||
-                      t('popUpAppForInboundCall')}
-                    {customRenderInfo?.popUpForInboundCall?.tooltip && (
-                      <Tooltip
-                        color="neutral"
-                        placement="bottom"
-                        title={customRenderInfo?.popUpForInboundCall?.tooltip}
-                      >
-                        <IconButton
-                          size="medium"
-                          symbol={InfoMd}
-                          color="neutral"
-                          variant="icon"
-                          data-sign="popUpAppForInboundCall-info-icon"
-                        />
-                      </Tooltip>
-                    )}
-                  </SwitchLine>
-                )}
+                {additionalPhoneItems}
               </Section>
             )}
 
@@ -318,6 +286,10 @@ export const SettingsPanel: FunctionComponent<SettingsViewPanelProps> = ({
                   </SwitchLine>
                 )}
               </Section>
+            )}
+
+            {shouldShowAISection && (
+              <Section label={t('ai')}>{additionalAIItems}</Section>
             )}
 
             {showAnalyticsSection && (

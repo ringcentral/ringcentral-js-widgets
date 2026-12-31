@@ -10,10 +10,10 @@ import { getExtensionPhoneNumberLabel } from '../../lib/contactHelper';
 import { Module } from '../../lib/di';
 import { proxify } from '../../lib/proxy/proxify';
 
-import type { Deps } from './CallingSettings.interface';
 import { callingModes } from './callingModes';
 import type { CallingOptionsType } from './callingOptions';
 import { callingOptions } from './callingOptions';
+import type { Deps } from './CallingSettings.interface';
 import { callingSettingsMessages } from './callingSettingsMessages';
 import { deprecatedCallingOptions } from './deprecatedCallingOptions';
 import { mapOptionToMode } from './mapOptionToMode';

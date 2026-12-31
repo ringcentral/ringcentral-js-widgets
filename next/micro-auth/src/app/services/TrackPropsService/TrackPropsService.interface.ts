@@ -80,7 +80,10 @@ export type CrmLogTrigger =
   | 'AAL - Automatically'
   | 'FE - Manually';
 export type TextSentType = 'Create' | 'Reply';
-export type TextType = 'SMS' | 'MMS';
+export type TextType = 'SMS' | 'MMS' | 'Pager' | 'Call Queue' | 'Shared Inbox';
+export type CrmLogTextType = 'Direct SMS' | 'Call Queue' | 'Shared Inbox';
+export type CallNotesStatus = 'On' | 'Off';
+export type CallNotesLanguage = string;
 export type IsGroupText = boolean;
 export type FaxPageCount = number;
 export type CrmName = string;
@@ -138,6 +141,9 @@ interface TrackEventProperty {
   callDuration?: CallDuration;
   crmLogType: CrmLogType;
   crmLogTrigger: CrmLogTrigger;
+  crmLogTextType: CrmLogTextType;
+  callNotesStatus: CallNotesStatus;
+  callNotesLanguage: CallNotesLanguage;
   textSentType: TextSentType;
   textType: TextType;
   isGroupText: IsGroupText;
@@ -215,14 +221,18 @@ export type TrackEventPropertyMap = {
   'Log Call': {
     aiNotesLogged: boolean;
   };
-  Int_CRM_logText: TrackEventPropertyData<'crmLogType' | 'crmLogTrigger'>;
+  Int_CRM_logText: TrackEventPropertyData<
+    'crmLogType' | 'crmLogTrigger' | 'crmLogTextType'
+  >;
   include_ai_notes_when_logging_the_call: {
     payload: AiNotesPreferencePayload;
   };
   save_to_crm_confirmation_checkbox_toggled: {
     payload: AiNotesPreferencePayload;
   };
-  call_log_ai_notes_tab_viewed: {};
+  call_log_ai_notes_tab_viewed: {
+    tab: string;
+  };
   ai_notes_tab_save_to_crm_clicked: {
     payload: AiNotesSavePayload;
   };
@@ -232,6 +242,8 @@ export type TrackEventPropertyMap = {
   Int_Con_ConnectionDetails_ActivitySyncToggle: TrackEventPropertyData<
     'crmName' | 'aalSwitchOption'
   >;
+  Int_Settings_automaticCallNotes: TrackEventPropertyData<'callNotesStatus'>;
+  Int_Settings_aiTranslationLanguage: TrackEventPropertyData<'callNotesLanguage'>;
   Int_Text_textSent: TrackEventPropertyData<
     'textSentType' | 'textType' | 'isGroupText' | 'isPager'
   >;

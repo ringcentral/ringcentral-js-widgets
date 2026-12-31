@@ -35,6 +35,7 @@ import {
   When,
 } from '@ringcentral-integration/test-utils';
 import dayjs from 'dayjs';
+import { vi } from 'vitest';
 
 import { CommonLogin } from '../../../../../steps/CommonLogin';
 import { CreateInstance } from '../../../../../steps/CreateInstance';
@@ -247,13 +248,14 @@ export class RCI578Entry1Number1 extends Step {
             <NavigateTo path="/composeText" />,
             (async (_, { app }) => {
               // Mock
-              jest
-                .spyOn(app.modules.MessageSender, '_validateToNumbers')
-                .mockImplementation(() => ({
-                  result: true,
-                  extNumbers: ['103'],
-                  noExtNumbers: [mockData.noMatchNumber1.number],
-                }));
+              vi.spyOn(
+                app.modules.MessageSender,
+                '_validateToNumbers',
+              ).mockImplementation(() => ({
+                result: true,
+                extNumbers: ['103'],
+                noExtNumbers: [mockData.noMatchNumber1.number],
+              }));
 
               // input sms send number
               const element = screen.getByTestId('recipientsInput');
@@ -365,13 +367,14 @@ export class RCI578Entry1Number1 extends Step {
             />,
             (async (_, { app }) => {
               // Mock
-              jest
-                .spyOn(app.modules.MessageSender, '_validateToNumbers')
-                .mockImplementation(() => ({
-                  result: true,
-                  extNumbers: [],
-                  noExtNumbers: [mockData.noMatchNumber1.number],
-                }));
+              vi.spyOn(
+                app.modules.MessageSender,
+                '_validateToNumbers',
+              ).mockImplementation(() => ({
+                result: true,
+                extNumbers: [],
+                noExtNumbers: [mockData.noMatchNumber1.number],
+              }));
 
               await whenStateChange(() => {
                 expect(screen.getByTestId('messageButton')).toBeEnabled();
@@ -552,7 +555,7 @@ export class RCI578Entry2Number1 extends Step {
           desc="Try to enter text in text area"
           action={() => {
             const textMessageOver1000Chars = new Array(1001).join('a');
-            jest.useFakeTimers();
+            vi.useFakeTimers();
             fireEvent.change(screen.getByTestId('messageInput'), {
               target: { value: textMessageOver1000Chars },
             });
@@ -573,20 +576,21 @@ export class RCI578Entry2Number1 extends Step {
           action={[
             (async (_, { app }) => {
               // Mock
-              jest
-                .spyOn(app.modules.MessageSender, '_validateToNumbers')
-                .mockImplementation(() => ({
-                  result: true,
-                  extNumbers: [],
-                  noExtNumbers: [mockData.noMatchNumber1.number],
-                }));
+              vi.spyOn(
+                app.modules.MessageSender,
+                '_validateToNumbers',
+              ).mockImplementation(() => ({
+                result: true,
+                extNumbers: [],
+                noExtNumbers: [mockData.noMatchNumber1.number],
+              }));
 
               // onchange fn is debounce
-              jest.advanceTimersByTime(1000);
+              vi.advanceTimersByTime(1000);
               await whenStateChange(() => {
                 expect(screen.getByTestId('messageButton')).toBeEnabled();
               });
-              jest.useRealTimers();
+              vi.useRealTimers();
               fireEvent.click(screen.getByTestId('messageButton'));
             }) as StepFunction,
           ]}

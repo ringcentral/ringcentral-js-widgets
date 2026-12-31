@@ -70,7 +70,6 @@ const ConfirmRemoveModal: React.FC<ConfirmRemoveModalProps> = ({
 ConfirmRemoveModal.defaultProps = {
   onRemove() {},
   onCancel() {},
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'object | un... Remove this comment to see the full error message
-  detail: null,
+  detail: undefined,
 };
 export default ConfirmRemoveModal;

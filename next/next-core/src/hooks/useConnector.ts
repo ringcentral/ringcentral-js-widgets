@@ -1,11 +1,9 @@
 import {
-  PortDetector,
-} from 'reactant-share';
-import {
   getRef,
   type ShallowEqual,
   useConnector as useConnectorWithReactant,
 } from 'reactant';
+import { PortDetector } from 'reactant-share';
 
 export const useConnector = <T>(
   selector: (getModules: <P>(moduleKey: string) => P) => T,

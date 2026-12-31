@@ -1,3 +1,5 @@
+import { vi } from 'vitest';
+
 import {
   createWithMemorizeByKey,
   createWithLocalCache,
@@ -7,7 +9,7 @@ describe('createWithMemorizeByKey', () => {
   it('should memoize the result based on cache key', async () => {
     const withMemorizeByKey = createWithMemorizeByKey<string>();
 
-    const fetchData = jest.fn(async () => 'data');
+    const fetchData = vi.fn(async () => 'data');
     const cacheKey = 'uniqueKey';
 
     const result1 = await withMemorizeByKey(fetchData, cacheKey);

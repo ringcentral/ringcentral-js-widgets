@@ -215,8 +215,8 @@ function getDisplayLabel(
   return displayLabel
     ? displayLabel
     : extension?.type === 'Site'
-    ? extension.name
-    : usageType
-    ? t(usageType as I18nKey)
-    : undefined;
+      ? extension.name
+      : usageType
+        ? t(usageType as I18nKey)
+        : undefined;
 }

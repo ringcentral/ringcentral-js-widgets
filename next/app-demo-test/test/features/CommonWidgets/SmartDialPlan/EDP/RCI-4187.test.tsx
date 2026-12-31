@@ -33,6 +33,7 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { generateDialPlanData } from '../../../../__mock__/generateDialPlanData';
 import { CheckPassAreaCode, MakeCall } from '../../../../steps/Call';
@@ -109,7 +110,7 @@ export class RCI4187 extends Step {
           action={[
             Login,
             ((_: any, { app }) => {
-              jest.spyOn(
+              vi.spyOn(
                 app.container.got(NumberValidate)!,
                 '_parsingPhoneNumber',
               );

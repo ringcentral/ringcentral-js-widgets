@@ -34,8 +34,8 @@ import type {
   TabsEnumType,
 } from '../ContactSearch.view.interface';
 
-import { HelpTextSection } from './HelpTextSection';
 import { generateOptionsMap, generateTabs, validateValidChars } from './helper';
+import { HelpTextSection } from './HelpTextSection';
 import i18n from './i18n';
 
 const PrimaryAvatar = ({
@@ -175,8 +175,8 @@ export const useContactSearchView = (
         ? defaultTab
         : 'company'
       : thirdPartySourceName
-      ? 'thirdParty'
-      : 'company',
+        ? 'thirdParty'
+        : 'company',
   );
   const contactSearchViewOptions = useContainer<ContactSearchViewOptions>(
     'ContactSearchViewOptions',

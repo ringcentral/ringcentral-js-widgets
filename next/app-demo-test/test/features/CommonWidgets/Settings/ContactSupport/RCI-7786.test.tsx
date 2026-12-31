@@ -12,6 +12,7 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { EntryWithLoggedNavToSettings } from '../../../../../../app-demo-test/test/steps/Entry';
 import {
@@ -22,8 +23,8 @@ import { ClickItemByDataSign } from '../../../../steps/Common';
 import { createMockFile } from '../../../../steps/Messages/Files/createMockFile';
 import { selectFileFn } from '../../../../steps/Messages/Files/selectFileFn';
 
-jest.mock('use-file-upload', () => {
-  const { selectFileFn } = jest.requireActual(
+vi.mock('use-file-upload', async () => {
+  const { selectFileFn } = await vi.importActual(
     '../../../../steps/Messages/Files/selectFileFn',
   );
 

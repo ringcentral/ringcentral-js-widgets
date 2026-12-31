@@ -34,8 +34,10 @@ export interface Deps {
   IncomingCallUIOptions?: IncomingCallUIOptions;
 }
 
-export interface IncomingCallContainerProps
-  extends Pick<IncomingCallUIPanelProps, 'getAvatarUrl'> {
+export interface IncomingCallContainerProps extends Pick<
+  IncomingCallUIPanelProps,
+  'getAvatarUrl'
+> {
   showContactDisplayPlaceholder?: boolean;
   showCallerIdName?: boolean;
   phoneSourceNameRenderer?: (type: string) => string;

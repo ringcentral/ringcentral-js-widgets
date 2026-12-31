@@ -37,20 +37,21 @@ export class RCI3089 extends Step {
     Entry,
     CommonLogin,
   ];
+  CheckSettingsPage: StepFunction<any, any> = CheckRCVPageDisplay;
   CheckEvent: StepFunction<any, any> = () => {};
   @examples(`
     | subject        | location                                               | body          |
     | 'Event1 title' | ' https://v.ringcentral.com/join/847615409' | 'Event1 body' |
   `)
   run() {
-    const { Login, CheckEvent } = this;
+    const { Login, CheckSettingsPage, CheckEvent } = this;
     return (
       <Scenario desc="User's event description should be kept when add meeting.">
         <Given desc="User has an outlook event (Event1) with description" />
         <When desc="User enter Entry point" action={Login} />
         <Then
           desc="Open settings config at the same time "
-          action={CheckRCVPageDisplay}
+          action={CheckSettingsPage}
         />
         <Then
           desc="The event1 's meeting detail below still kept on the event page

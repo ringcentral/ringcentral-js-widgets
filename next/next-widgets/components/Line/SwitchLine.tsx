@@ -1,4 +1,3 @@
-import { Line } from '@ringcentral-integration/next-widgets/components';
 import {
   CircularProgressIndicator,
   type HTMLDataAttribute,
@@ -7,12 +6,17 @@ import {
 import type { FunctionComponent, PropsWithChildren } from 'react';
 import React from 'react';
 
-export type SwitchLineProps = PropsWithChildren<{
-  disabled?: boolean;
-  checked?: boolean;
-  onChange?(checked: boolean): any;
-  loading?: boolean;
-} & HTMLDataAttribute>;
+import { Line } from './Line';
+
+export type SwitchLineProps = PropsWithChildren<
+  {
+    disabled?: boolean;
+    checked?: boolean;
+    onChange?(checked: boolean): any;
+    loading?: boolean;
+    className?: string;
+  } & HTMLDataAttribute
+>;
 
 export const SwitchLine: FunctionComponent<SwitchLineProps> = ({
   disabled,

@@ -70,7 +70,7 @@ function getTabSize({
   const width =
     tabWidth ?? (tabs.length > 0 ? `${(1 / tabs.length) * 100}%` : '0');
 
-  const height = isVertical ? tabHeight ?? '50px' : '100%';
+  const height = isVertical ? (tabHeight ?? '50px') : '100%';
 
   return { width, height };
 }

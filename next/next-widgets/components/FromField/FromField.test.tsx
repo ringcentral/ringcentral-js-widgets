@@ -1,9 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import React from 'react';
+import { vi } from 'vitest';
 
 import { FromField } from './FromField';
 
-jest.mock('@ringcentral-integration/micro-auth/src/app/components', () => {
+vi.mock('@ringcentral-integration/micro-auth/src/app/components', () => {
   const React = require('react');
 
   return {
@@ -12,7 +13,7 @@ jest.mock('@ringcentral-integration/micro-auth/src/app/components', () => {
   };
 });
 
-jest.mock('@ringcentral/spring-ui', () => {
+vi.mock('@ringcentral/spring-ui', () => {
   const React = require('react');
 
   return {
@@ -59,7 +60,7 @@ describe('FromField', () => {
             },
           },
         ]}
-        onChange={jest.fn()}
+        onChange={vi.fn()}
       />,
     );
 

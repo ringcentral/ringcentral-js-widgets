@@ -1,6 +1,6 @@
 import { storeKey } from '../constant';
 import type { Service } from '../interface';
-import { createSelectorWithArray } from '../utils/index';
+import { createSelectorWithArray } from '../utils';
 
 export const computed =
   (depsCallback: (instance: any) => any[]) =>

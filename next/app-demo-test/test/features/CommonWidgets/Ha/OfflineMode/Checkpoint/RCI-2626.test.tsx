@@ -1,28 +1,3 @@
-/**
- * RCI-2626: Verify the app enter offline mode when API return 503 in the Webphone is unavailable
- * https://test_it_domain/test-cases/RCI-2626
- * Preconditions:
- * Open the Charles
- * The webphone is unavailable
- * API Request:
- *
-  | API Request |Request URL |
-  | 1 |https://api-rcapps-xmnup.lab.nordigy.ru/restapi/v1.0/account/~/extension/~/sms |
-	| 2 |https://api-rcapps-xmnup.lab.nordigy.ru/restapi/oauth/token |
-	| 3 | https://api-rcapps-xmnup.lab.nordigy.ru/restapi/v1.0/status |
-
- * Note(/s): Webphone unavailable:Simulate 3 times sipProvisionError
- * >Intercept requesthttps://api-rcapps-xmnup.lab.nordigy.ru/restapi/v1.0/client-info/sip-provisionwith Charles
- * > ChangeHTTPS response's status code to 500
- * >Retry another 2 times sipProvisionError
- * > Enter WebRTC unavailable mode
- * Account type(/s):
- * RC US/CA/UK/EU/AU
- * Extension type(/s):
- * Entry point(/s):
- * Entry point(/s):
- * > Login app with rc account
- */
 import { AvailabilityMonitor } from '@ringcentral-integration/micro-auth/src/app/services';
 import {
   And,
@@ -37,6 +12,32 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+/**
+ * RCI-2626: Verify the app enter offline mode when API return 503 in the Webphone is unavailable
+ * https://test_it_domain/test-cases/RCI-2626
+ * Preconditions:
+ * Open the Charles
+ * The webphone is unavailable
+ * API Request:
+ *
+  | API Request |Request URL |
+  | 1 |https://labs_domain/restapi/v1.0/account/~/extension/~/sms |
+	| 2 |https://labs_domain/restapi/oauth/token |
+	| 3 | https://labs_domain/restapi/v1.0/status |
+
+ * Note(/s): Webphone unavailable:Simulate 3 times sipProvisionError
+ * >Intercept requesthttps://labs_domain/restapi/v1.0/client-info/sip-provisionwith Charles
+ * > ChangeHTTPS response's status code to 500
+ * >Retry another 2 times sipProvisionError
+ * > Enter WebRTC unavailable mode
+ * Account type(/s):
+ * RC US/CA/UK/EU/AU
+ * Extension type(/s):
+ * Entry point(/s):
+ * Entry point(/s):
+ * > Login app with rc account
+ */
+import { type MockInstance, vi } from 'vitest';
 
 import { CheckContainsAlertMessage } from '../../../../../steps/Alert';
 import {
@@ -76,12 +77,12 @@ export class RCI2626 extends Step {
   run() {
     const { CreateMock, Login } = this;
     let availabilityMonitor: AvailabilityMonitor;
-    let retrySpy: jest.Spied;
-    const checkConnectionFuncSpy = jest.fn();
+    let retrySpy: MockInstance;
+    const checkConnectionFuncSpy = vi.fn();
     return (
       <Scenario desc="Verify the app enter offline mode when API return 503 in the Webphone is unavailable">
         <When
-          desc="Intercept request https://api-rcapps-xmnup.lab.nordigy.ru/restapi/v1.0/client-info/sip-provision with Charles
+          desc="Intercept request https://labs_domain/restapi/v1.0/client-info/sip-provision with Charles
           * > ChangeHTTPS response's status code to 500"
           action={() => [
             CreateMock,
@@ -104,7 +105,7 @@ export class RCI2626 extends Step {
             ((_, { app }) => {
               availabilityMonitor = app.container.got(AvailabilityMonitor)!;
               expect(availabilityMonitor).toBeTruthy();
-              retrySpy = jest.spyOn(availabilityMonitor, '_retry');
+              retrySpy = vi.spyOn(availabilityMonitor, '_retry');
             }) as StepFunction,
           ]}
         />

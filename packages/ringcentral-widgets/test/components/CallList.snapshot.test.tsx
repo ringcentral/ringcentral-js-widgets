@@ -2,6 +2,7 @@ import { render } from '@ringcentral-integration/test-utils';
 import React from 'react';
 
 import CallList from '../../components/CallList';
+import noCallsI18n from '../../components/NoCalls/i18n';
 
 describe('CallList', () => {
   const calls = [
@@ -34,7 +35,9 @@ describe('CallList', () => {
     expect(document.body).toMatchSnapshot();
   });
 
-  it('renders NoCalls component when calls array is empty', () => {
+  it('renders NoCalls component when calls array is empty', async () => {
+    await noCallsI18n.load();
+
     const { getByText } = render(
       <CallList
         brand="Your Brand"

@@ -30,6 +30,7 @@ import {
   ut,
   type Context,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import {
   AudioSettings,
@@ -203,12 +204,15 @@ class WebphonePortManagerMainTabTest extends Step {
         <Then
           desc="Hook 'reloadPromise' should be removed"
           action={async () => {
+            const timerProbe = setTimeout(() => undefined, 0);
+            clearTimeout(timerProbe);
             const result = await new Promise((resolve) => {
               const id = (globalThis as any).externalSetTimeout(() => {
                 resolve('test');
                 (globalThis as any).externalClearTimeout(id);
               }, 0);
-              expect(typeof id === 'number').toBeTruthy();
+              expect(typeof id).toBe(typeof timerProbe);
+              expect(id.constructor).toBe(timerProbe.constructor);
             });
             expect(result).toBe('test');
           }}
@@ -219,11 +223,11 @@ class WebphonePortManagerMainTabTest extends Step {
             webphone._setConnectionStatus(connectionStatus.connected);
             const mockInstance = {
               userAgent: {
-                stop: jest.fn(),
-                once: jest.fn(),
+                stop: vi.fn(),
+                once: vi.fn(),
               },
             };
-            jest.spyOn(webphone, '_updateSessions').mockImplementation(() => {
+            vi.spyOn(webphone, '_updateSessions').mockImplementation(() => {
               return Promise.resolve();
             });
             webphone.rcWebphoneInstance$.next(mockInstance as any);
@@ -277,7 +281,7 @@ class WebphonePortManagerClientServerTransportTest extends Step {
           desc="When main client page is hide"
           action={() => {
             // mock client
-            jest.spyOn(webphone, 'connect');
+            vi.spyOn(webphone, 'connect');
             portManager.checkMainTabMapping.set(webphone, () => false);
             // fire 'pagehide' event on server
             webphone.isMainClient = true;

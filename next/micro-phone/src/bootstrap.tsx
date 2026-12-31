@@ -72,7 +72,7 @@ export default exposeMicroApp({
     ContactSearch,
     ContactMatcher,
     AudioSettings,
-    Webphone,
+    { provide: 'Webphone', useClass: Webphone },
     CompanyContacts,
     Softphone,
     Call,

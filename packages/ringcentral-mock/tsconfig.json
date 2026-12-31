@@ -5,6 +5,6 @@
   "compilerOptions": {
     "esModuleInterop": true,
     "noImplicitAny": false,
-    "skipLibCheck": true,
+    "skipLibCheck": true
   }
 }

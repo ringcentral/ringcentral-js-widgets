@@ -25,8 +25,8 @@ import type { Presence } from '../Presence';
 import type { RegionSettings } from '../RegionSettings';
 import type { Storage } from '../Storage';
 import type { TabManager } from '../TabManager';
-import type { WebSocketSubscription as Subscription } from '../WebSocketSubscription';
 import type { Webphone } from '../Webphone';
+import type { WebSocketSubscription as Subscription } from '../WebSocketSubscription';
 
 export interface ActiveCallControlOptions {
   polling?: boolean;

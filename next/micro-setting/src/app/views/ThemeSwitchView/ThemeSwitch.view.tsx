@@ -14,6 +14,7 @@ import {
 } from '@ringcentral-integration/next-core';
 import React, { useRef } from 'react';
 
+import { t } from './i18n';
 import type {
   ThemeSwitchViewOptions,
   ThemeSwitchViewPanelProps,
@@ -21,7 +22,6 @@ import type {
   ThemeTypeOption,
 } from './ThemeSwitch.view.interface';
 import { ThemeSwitchPanel } from './ThemeSwitchPanel';
-import { t } from './i18n';
 
 @injectable({
   name: 'ThemeSwitchView',

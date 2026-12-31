@@ -131,7 +131,10 @@ export const PageHeader = forwardRef<HTMLDivElement, PageHeaderProps>(
           )}
           ref={startRef}
         >
-          <div ref={startContentRef} className="flex items-center h-full">
+          <div
+            ref={startContentRef}
+            className="inline-flex items-center h-full"
+          >
             {onBackClick && <PageHeaderBackButton onClick={onBackClick} />}
             {startAdornment}
           </div>
@@ -146,7 +149,7 @@ export const PageHeader = forwardRef<HTMLDivElement, PageHeaderProps>(
           </div>
         )}
         <div ref={endRef} className="justify-end h-full flex-none">
-          <div ref={endContentRef} className="flex items-center h-full">
+          <div ref={endContentRef} className="inline-flex items-center h-full">
             {endAdornment}
           </div>
         </div>

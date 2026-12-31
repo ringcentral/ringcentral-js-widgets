@@ -4,8 +4,8 @@ import { useAudio, useMountState } from '@ringcentral/juno';
 import type { FunctionComponent } from 'react';
 import React, { useEffect, useRef, useState } from 'react';
 
-import type { AudioFileReaderProps, RingtoneProps } from './Ringtone.interface';
 import i18n from './i18n';
+import type { AudioFileReaderProps, RingtoneProps } from './Ringtone.interface';
 import styles from './styles.scss';
 
 const AudioFileReader: FunctionComponent<AudioFileReaderProps> = ({

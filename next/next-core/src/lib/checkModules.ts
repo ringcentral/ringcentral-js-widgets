@@ -10,13 +10,17 @@ if (process.env.NODE_ENV !== 'production') {
     const isObject = toString.call(needCheckModules) === '[object Object]';
     const _needCheckModules: any[] = isObject
       ? [needCheckModules]
-      : needCheckModules ?? Object.values(globalThis.app.modules ?? {});
+      : (needCheckModules ?? Object.values(globalThis.app.modules ?? {}));
     _needCheckModules.forEach((module) => {
       if (module && typeof module.ready === 'boolean' && !module.ready) {
         const notReadyModules = module[notReadyModulesKey];
         if (notReadyModules.length > 0 && !checkedModules.includes(module)) {
           checkedModules.push(module);
-          globalThis.checkModules(notReadyModules, checkedModules, pickedModules);
+          globalThis.checkModules(
+            notReadyModules,
+            checkedModules,
+            pickedModules,
+          );
           return;
         } else if (
           !pickedModules.includes(module) &&
@@ -57,12 +61,15 @@ if (process.env.NODE_ENV !== 'production') {
       } else if (!needCheckModules) {
         return Object.entries(
           (globalThis.app.modules ?? {}) as Record<string, any>,
-        ).reduce((obj, [key, value]) => {
-          if (value.ready === false) {
-            obj[key] = () => globalThis.checkModules(value);
-          }
-          return obj;
-        }, {} as Record<string, any>);
+        ).reduce(
+          (obj, [key, value]) => {
+            if (value.ready === false) {
+              obj[key] = () => globalThis.checkModules(value);
+            }
+            return obj;
+          },
+          {} as Record<string, any>,
+        );
       }
     }
   };

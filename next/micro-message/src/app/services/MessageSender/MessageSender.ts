@@ -409,7 +409,14 @@ export class MessageSender extends RcModule {
 
             trackEvent('Int_Text_textSent', {
               textSentType: replyOnMessageId ? 'Reply' : 'Create',
-              textType: hasAttachments ? 'MMS' : 'SMS',
+              // oxlint-disable-next-line no-nested-ternary
+              textType: shouldSendMessageThread
+                ? this._messageThread!.isCallQueueSmsSenderNumber(fromNumber)
+                  ? 'Call Queue'
+                  : 'Shared Inbox'
+                : hasAttachments
+                  ? 'MMS'
+                  : 'SMS',
               isGroupText: toNumbers.length > 1,
               isPager: false,
             });
@@ -525,7 +532,7 @@ export class MessageSender extends RcModule {
 
     trackEvent('Int_Text_textSent', {
       textSentType: replyOnMessageId ? 'Reply' : 'Create',
-      textType: 'SMS',
+      textType: 'Pager',
       isGroupText: toNumbers.length > 1,
       isPager: true,
     });

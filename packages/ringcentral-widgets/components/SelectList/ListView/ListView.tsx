@@ -50,6 +50,5 @@ export const ListView: FunctionComponent<ListViewProps> = ({
 
 ListView.defaultProps = {
   options: [],
-  // @ts-expect-error TS(2322): Type 'null' is not assignable to type 'ReactElemen... Remove this comment to see the full error message
-  nonShow: null,
+  nonShow: undefined,
 };

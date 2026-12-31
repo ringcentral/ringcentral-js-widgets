@@ -25,7 +25,7 @@ import {
 import {
   makeApiError,
   type ExampleData,
-} from '../../../Auth/MatchKnownRequestErrors.spec';
+} from '../../../../lib/mockAuthApiError';
 
 const exampleData: ExampleData[] = [
   {

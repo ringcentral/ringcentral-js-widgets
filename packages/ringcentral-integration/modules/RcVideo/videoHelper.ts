@@ -17,7 +17,6 @@ import type {
   RcVSettingLocksGET,
 } from '../../interfaces/Rcv.model';
 
-import type { RcvInvitationRequestV2, TopicProps } from './RcVideo.interface';
 import {
   RCV_E2EE_API_KEYS,
   RCV_PASSWORD_REGEX,
@@ -26,6 +25,7 @@ import {
   RCV_WAITING_ROOM_MODE_REVERSE,
 } from './constants';
 import i18n from './i18n';
+import type { RcvInvitationRequestV2, TopicProps } from './RcVideo.interface';
 
 /* TODO: this meetingProviderTypes is only used for calender-addon
  * if you want to use meetingProviderTypes

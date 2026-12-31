@@ -42,9 +42,9 @@ export const MOCK_PERSONAL_MEETING = {
   h323Password: '886918',
   status: 'NotStarted',
   links: {
-    startUri: 'https://rcm.rcdev.ringcentral.com/s/6993012426',
+    startUri: 'https://meetings.ringcentral.com/s/6993012426',
     joinUri:
-      'https://rcm.rcdev.ringcentral.com/j/6993012426?pwd=SU42dzV4NXdWT2ZJR0hSUXI3SmxDQT09',
+      'https://meetings.ringcentral.com/j/6993012426?pwd=SU42dzV4NXdWT2ZJR0hSUXI3SmxDQT09',
   },
   muteParticipantsOnEntry: false,
   enableWaitingRoom: false,

@@ -24,6 +24,11 @@ interface BuilderProps {
   action?: any;
 }
 
+interface TestRegistrar {
+  (name: string, run: () => Promise<void>): unknown;
+  skip?: TestRegistrar;
+}
+
 global.beforeEach?.(() => {
   global.instance = null;
 });
@@ -83,21 +88,27 @@ function testBuild(this: BaseScenario): any {
     );
   } else if (!isCriusNode(Action) && typeof Action !== 'undefined') {
     if (Array.isArray(Action)) {
+      // eslint-disable-next-line react/jsx-key -- Crius nodes do not use React reconciliation.
       Action = Action.map((item) => {
-        const Item = combine(item);
+        const Item: any = combine(item);
+        // @ts-expect-error Crius JSX uses the patched global React factory.
         return isCriusNode(item) ? item : <Item />;
       });
     } else {
       Action = combine(Action);
     }
-  } else if (!isCriusNode(Action) && typeof Action !== 'undefined') {
-    throw new Error(`
-      The action of Step with desc '${this.props.action}' is not a valid crius node.
-    `);
   }
+  const actionNode =
+    isCriusNode(Action) || Array.isArray(Action) ? (
+      Action
+    ) : (
+      // @ts-expect-error Crius JSX uses the patched global React factory.
+      <Action />
+    );
   return (
+    // @ts-expect-error Crius fragments are not React nodes.
     <>
-      {isCriusNode(Action) || Array.isArray(Action) ? Action : <Action />}
+      {actionNode}
       {this.props.children}
     </>
   );
@@ -163,7 +174,7 @@ class And<P = {}, C = {}> extends BaseAnd<BuilderProps & P, C> {
   refs: any;
 }
 
-const autorun = (_test: Function) => (_target: object) => {
+const autorun = (_test: TestRegistrar) => (_target: object) => {
   if (
     process.env.TEST_TYPE &&
     !testTypes.includes(process.env.TEST_TYPE as TestType)
@@ -176,10 +187,16 @@ const autorun = (_test: Function) => (_target: object) => {
   const skipCommonTest =
     !process.env.COMMON && Object.keys(_target).includes('common') && !!common;
   if (skipCommonTest) return;
-  const test =
-    process.env.TEST_TYPE && process.env.TEST_TYPE !== type
-      ? (_test as jest.It).skip
-      : _test;
+
+  let test = _test;
+  if (
+    process.env.TEST_TYPE &&
+    process.env.TEST_TYPE !== type &&
+    Object.prototype.hasOwnProperty.call(_test, 'skip') &&
+    typeof _test.skip === 'function'
+  ) {
+    test = _test.skip;
+  }
   return baseAutorun(test)(_target);
 };
 

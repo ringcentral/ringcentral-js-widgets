@@ -24,8 +24,8 @@ import React, {
 } from 'react';
 
 import i18n from '../i18n';
-import styles from '../styles.scss';
 
+import styles from '../styles.scss';
 import { Emoji as IEmoji } from './Emoji.interface';
 import { useEmojiI18n } from './useEmojiI18n';
 

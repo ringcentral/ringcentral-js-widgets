@@ -7,8 +7,8 @@ import { RcTypography, RcButton } from '@ringcentral/juno';
 import React, { useMemo } from 'react';
 
 import { t } from '../i18n';
-import styles from '../styles.scss';
 
+import styles from '../styles.scss';
 import { VolumeGauge } from './VolumeGauge';
 
 type VolumeTesterProps = {

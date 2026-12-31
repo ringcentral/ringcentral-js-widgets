@@ -3,6 +3,7 @@ import { phoneTypes } from '@ringcentral-integration/commons/enums/phoneTypes';
 import type { ContactModel } from '@ringcentral-integration/commons/interfaces/Contact.model';
 import { render, userEvent } from '@ringcentral-integration/test-utils';
 import React from 'react';
+import { vi } from 'vitest';
 
 import { ContactDetailsView } from '../../../components/ContactDetailsView';
 import type {
@@ -134,7 +135,7 @@ describe('Phone Section - Given at least one extension number', () => {
   `(
     'When canCallButtonShow is $canCallBtnShow, the call button should $result',
     ({ canCallBtnShow, expected }) => {
-      const canCallButtonShow = jest
+      const canCallButtonShow = vi
         .fn()
         .mockImplementation(() => canCallBtnShow);
       const { queryByTestId } = render(
@@ -160,7 +161,7 @@ describe('Phone Section - Given at least one extension number', () => {
   `(
     'When canTextButtonShow is $canTextBtnShow, then the text button should $result',
     ({ canTextBtnShow, expected }) => {
-      const canTextButtonShow = jest
+      const canTextButtonShow = vi
         .fn()
         .mockImplementation(() => canTextBtnShow);
       const { queryByTestId } = render(
@@ -194,9 +195,7 @@ describe('Phone Section - Given at least one extension number', () => {
       result,
     }) => {
       test(`FormattedNumber should ${result}`, () => {
-        const formatNumber = jest
-          .fn()
-          .mockImplementation(() => formattedNumber);
+        const formatNumber = vi.fn().mockImplementation(() => formattedNumber);
 
         const { queryByTestId } = render(
           <ContactDetailsView
@@ -212,7 +211,7 @@ describe('Phone Section - Given at least one extension number', () => {
         expect(numberDisplay).toHaveTextContent(displayNumber);
       });
       test(`When click call button, should dial to correct number`, async () => {
-        const onClickToDial = jest.spyOn(mockedProps, 'onClickToDial');
+        const onClickToDial = vi.spyOn(mockedProps, 'onClickToDial');
         const { getByRole } = render(
           <ContactDetailsView
             {...mockedProps}
@@ -229,7 +228,7 @@ describe('Phone Section - Given at least one extension number', () => {
         expect(onClickToDial).toHaveBeenCalledWith(expectedContact, useNumber);
       });
       test(`When click text button, should compose text to correct number`, async () => {
-        const onClickToSMS = jest.spyOn(mockedProps, 'onClickToSMS');
+        const onClickToSMS = vi.spyOn(mockedProps, 'onClickToSMS');
         const { getByRole } = render(
           <ContactDetailsView
             {...mockedProps}

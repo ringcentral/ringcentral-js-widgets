@@ -23,15 +23,32 @@
     "docs/**": true
   },
   "files.eol": "\n",
-  // Disable default VSCode formatting for JavaScript
-  "[javascript]": {
-    "editor.formatOnSave": false
+  // Lint and format with oxlint / oxfmt (install the "oxc.oxc-vscode" extension)
+  "oxc.requireConfig": true,
+  "oxc.lint.configPath": ".oxlintrc.json",
+  "oxc.fmt.configPath": ".oxfmtrc.json",
+  "[scss]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
   },
-  // Allow formatting for other languages
-  "editor.formatOnSave": false,
-  // Enable ESLint (with Prettier plugin) to format code on save
-  "eslint.autoFixOnSave": true,
-  "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": "explicit"
+  "[html]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
   }
 }

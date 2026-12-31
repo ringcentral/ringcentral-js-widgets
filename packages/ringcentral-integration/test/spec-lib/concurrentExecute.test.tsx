@@ -9,6 +9,7 @@ import {
 } from '@ringcentral-integration/test-utils';
 import type { SleepPromise } from '@ringcentral-integration/utils';
 import * as sleepModule from '@ringcentral-integration/utils/src/utils/sleep';
+import { vi } from 'vitest';
 
 import type { ConcurrentExecuteOptions } from '../../lib/concurrentExecute';
 import concurrentExecute from '../../lib/concurrentExecute';
@@ -21,7 +22,7 @@ type ConcurrentExecuteProps = {
 };
 
 afterEach(() => {
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
 });
 
 @autorun(test)
@@ -37,10 +38,10 @@ export class ConcurrentExecute extends Step {
     | [1, 2, 3, 4, 5, 6]    | 3           | 2           | 400       |
   `)
   run() {
-    const promiseSpyOn = jest.spyOn(Promise, 'all');
+    const promiseSpyOn = vi.spyOn(Promise, 'all');
     let delayCount = 0;
 
-    const sleepSpyOn = jest
+    const sleepSpyOn = vi
       .spyOn(sleepModule, 'sleep')
       .mockImplementation((delay: number) => {
         delayCount += delay;

@@ -2,11 +2,11 @@ import type { RcMMeetingModel } from '@ringcentral-integration/commons/modules/M
 import { RcButton, RcCheckbox } from '@ringcentral/juno';
 import React from 'react';
 
+import i18n from './i18n';
 import {
   MeetingScheduleButtonWrapper,
   ScheduleButton,
 } from './MeetingScheduleButtonWrapper';
-import i18n from './i18n';
 import styles from './styles.scss';
 
 export type MeetingScheduleButtonProps = {

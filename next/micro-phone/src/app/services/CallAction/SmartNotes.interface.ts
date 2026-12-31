@@ -1,38 +1,59 @@
-import type { ComponentType, ReactNode } from 'react';
+import type { Call } from '@ringcentral-integration/commons/interfaces/Call.interface';
+import type { FunctionComponent } from 'react';
+
+import type { HistoryCall } from '../CallHistory/CallHistory.interface';
 
 /**
- * Contracts for the optional AI notes services. Apps that include AI notes
- * provide implementations under these names through `@dynamic`; micro-phone
- * only relies on the members declared here.
+ * Contracts for optional AI notes services. A host app can register
+ * implementations under these names; micro-phone only relies on the members
+ * declared here (all injections are `@dynamic`, so they are absent by default).
  */
-export interface SmartNotes {
+export type SmartNotesSdkNoteStatus =
+  | 'idle'
+  | 'starting'
+  | 'resuming'
+  | 'inProgress'
+  | 'pausing'
+  | 'paused';
+
+/** Registered as `SmartNotesSdkService`. */
+export interface SmartNotesSdkService {
   readonly hasPermission: boolean;
+  readonly hasLoadError: boolean;
+  getNoteStatus(callId: string): SmartNotesSdkNoteStatus;
+  startNotes(callId: string): Promise<boolean>;
+  pauseNotes(callId: string): Promise<boolean>;
+}
+
+/** Registered as `SmartNotesSdkState`. */
+export interface SmartNotesSdkState {
   /** Whether a call (by telephony session id) has AI notes. */
-  readonly aiNotedCallMapping: Record<string, boolean>;
-  verifySessionFromId(telephonySessionId: string): Promise<void> | void;
+  readonly aiNotedCallMapping: Record<string, boolean | undefined>;
+  fetchAiNotesForTelephonySessionIds(
+    telephonySessionIds: string[],
+    force?: boolean,
+  ): Promise<void>;
 }
 
-export interface SmartNoteClient {
-  readonly isAiNotesLoading: boolean;
-  readonly isAiNotesPauseable: boolean;
-  startOrResume(): Promise<boolean>;
-  stopNotes(): Promise<boolean>;
+export interface SmartNotesSdkViewProps {
+  info?: Call | HistoryCall;
+  variant?: 'expanded' | 'history' | 'postCall';
+  view?: unknown;
 }
 
-export interface SmartNotesViewProps {
-  variant: string;
-  info: unknown;
-  mode: 'in-call' | 'post-call';
-  logNotesButton?: ReactNode;
-  'data-sign'?: string;
-  'data-tab-type'?: string;
+/** Registered as `SmartNotesSdkView`. */
+export interface SmartNotesSdkView {
+  readonly show: boolean;
+  component: FunctionComponent<SmartNotesSdkViewProps>;
 }
 
-export interface SmartNotesView {
-  component: ComponentType<SmartNotesViewProps>;
+/** Registered as `DialerSmartNotesView`. */
+export interface DialerSmartNotesView {
+  component: FunctionComponent;
 }
 
-export interface LogNotesButtonProps {
-  sessionId: string;
-  telephonySessionId: string;
+/** Registered as `SmartNotesLogView`. */
+export interface SmartNotesLogView {
+  readonly display: boolean;
+  component: FunctionComponent<any>;
 }

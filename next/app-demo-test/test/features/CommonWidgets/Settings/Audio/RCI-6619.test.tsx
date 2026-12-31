@@ -21,7 +21,7 @@
  * Go to Settings > Audio >Output> Ringtones, click the dropdown list
  */
 // need to import at the top
-// eslint-disable-next-line prettier/prettier
+// oxfmt-ignore
 import '../../../../steps/Mock/MockDefaultRingtoneSource';
 import { RingtoneConfiguration } from '@ringcentral-integration/micro-phone/src/app/services';
 import {
@@ -43,7 +43,7 @@ import {
 } from '../../../../steps/AudioSettings';
 import { CheckButton } from '../../../../steps/Common';
 import { CommonLogin } from '../../../../steps/CommonLogin';
-// eslint-disable-next-line prettier/prettier
+// oxfmt-ignore
 import { CreateMock } from '../../../../steps/Mock';
 import { NavigateTo } from '../../../../steps/Router';
 

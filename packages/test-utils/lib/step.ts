@@ -18,5 +18,7 @@ export interface Context<T = any> {
 
 export * from '@ringcentral-integration/crius';
 
-export interface StepFunction<P = {}, C = {}>
-  extends BaseStepFunction<P, C & Context> {}
+export interface StepFunction<P = {}, C = {}> extends BaseStepFunction<
+  P,
+  C & Context
+> {}

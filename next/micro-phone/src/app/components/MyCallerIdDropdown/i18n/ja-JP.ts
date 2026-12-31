@@ -12,6 +12,8 @@ export default {
   NumberPool: '番号プール',
   BusinessMobileNumber: 'ビジネスモバイル',
   IntegrationNumber: '統合',
+  search: '検索',
+  noMatchingCallerIds: '一致する発信者番号がありません',
 } as const;
 
 // @key: @#@"DirectNumber"@#@ @source: @#@"Direct number"@#@
@@ -26,3 +28,5 @@ export default {
 // @key: @#@"NumberPool"@#@ @source: @#@"Number Pool"@#@
 // @key: @#@"BusinessMobileNumber"@#@ @source: @#@"Business Mobile"@#@
 // @key: @#@"IntegrationNumber"@#@ @source: @#@"Integration"@#@
+// @key: @#@"search"@#@ @source: @#@"Search"@#@
+// @key: @#@"noMatchingCallerIds"@#@ @source: @#@"No matching caller IDs"@#@

@@ -1,5 +1,4 @@
 import 'reflect-metadata';
-
 import { find } from 'ramda';
 
 const sDefinition = Symbol('definition');
@@ -26,12 +25,12 @@ function factory<T>(
 }
 
 export type ObjectMapKey<D> = D extends ObjectMap<infer D, infer K, infer V> &
-  infer D
+  (infer D)
   ? K
   : never;
 
 export type ObjectMapValue<D> = D extends ObjectMap<infer D, infer K, infer V> &
-  infer D
+  (infer D)
   ? V
   : never;
 

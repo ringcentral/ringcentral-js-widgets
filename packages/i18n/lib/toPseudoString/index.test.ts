@@ -1,5 +1,6 @@
-import { toPseudoStringWithPadding, toAccentString, processVars } from '.';
 import faker from '@faker-js/faker';
+
+import { toPseudoStringWithPadding, toAccentString, processVars } from '.';
 
 describe('toAccentString', () => {
   test('should be a function', () => {

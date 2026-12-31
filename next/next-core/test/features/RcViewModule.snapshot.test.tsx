@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   autorun,
   title,
@@ -11,6 +10,8 @@ import {
 } from '@ringcentral-integration/test-utils';
 import { sleep } from '@ringcentral-integration/utils';
 import { act, createElement, JSXElementConstructor, ReactElement } from 'react';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { vi } from 'vitest';
 
 import {
   injectable,
@@ -27,11 +28,11 @@ import {
 } from '../..';
 import { waitForMockCallCount } from '../lib/waitForMockCallCount';
 
-let componentRenderFn = jest.fn();
+let componentRenderFn = vi.fn();
 let element: Element;
 
 beforeEach(() => {
-  componentRenderFn = jest.fn();
+  componentRenderFn = vi.fn();
   element = document.createElement('div');
   document.body.appendChild(element);
 });
@@ -154,7 +155,7 @@ class Base extends Step {
 @title('RcModule should work with Reset action')
 class BaseResetModule extends Step {
   run() {
-    const getModuleStatus = jest.fn();
+    const getModuleStatus = vi.fn();
 
     @injectable({
       name: 'FooView',
@@ -348,7 +349,7 @@ class BaseResetModule extends Step {
 @title('RcViewModule should work with lifecycle APIs')
 class BaseLifecycle extends Step {
   run() {
-    const getLifecycleStatus = jest.fn();
+    const getLifecycleStatus = vi.fn();
 
     @injectable({
       name: 'FooView',

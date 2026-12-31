@@ -22,12 +22,12 @@ and it does not attempt to identify arbitrary names or addresses in prose.
 
 ### Files
 
-| File | Role |
-| --- | --- |
-| `logger.ts` | Logger factory, SharedWorker transport helpers, and default middleware setup |
-| `PiiLoggerMiddlewares.ts` | Live sanitization and serialization boundary |
-| `piiSanitizer.ts` | Structured-value and free-text sanitization |
-| `logSanitizationPolicy.ts` | Registered path-scoped metadata policies for trusted replay |
+| File                       | Role                                                                         |
+| -------------------------- | ---------------------------------------------------------------------------- |
+| `logger.ts`                | Logger factory, SharedWorker transport helpers, and default middleware setup |
+| `PiiLoggerMiddlewares.ts`  | Live sanitization and serialization boundary                                 |
+| `piiSanitizer.ts`          | Structured-value and free-text sanitization                                  |
+| `logSanitizationPolicy.ts` | Registered path-scoped metadata policies for trusted replay                  |
 
 ZIP sanitization lives in
 `apps/micro-core/src/app/services/BrowserLogger/sanitizeLogZip.ts` and is used
@@ -38,11 +38,11 @@ are in `ringcentral-js-widgets/core/test/features/piiSanitizer.test.tsx`.
 
 Every scalar receives one of three treatments:
 
-| Treatment | Use | Output |
-| --- | --- | --- |
-| Preserve | Non-PII and approved operational values | Original value |
+| Treatment              | Use                                                                                      | Output                                                           |
+| ---------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Preserve               | Non-PII and approved operational values                                                  | Original value                                                   |
 | Correlatable redaction | IDs, phones, emails, usernames, tokens, authorization codes, JWTs, and network addresses | Safe preview where useful plus an exact-value equality reference |
-| Fully hidden | Passwords, credentials, cookies, client/API secrets, SSNs, valid cards, and addresses | `[Secret:v2]` or `[Restricted:v2]`, with no preview or reference |
+| Fully hidden           | Passwords, credentials, cookies, client/API secrets, SSNs, valid cards, and addresses    | `[Secret:v2]` or `[Restricted:v2]`, with no preview or reference |
 
 Equality references are generated synchronously with a per-installation HMAC
 key. The exact logged string is hashed; values are not normalized first.
@@ -75,12 +75,12 @@ while only bounded pagination values and explicit safe enums are preserved.
 `sanitizeLogZip` walks the final archive after optional attachments and nested
 archives have been merged.
 
-| Entry | Treatment |
-| --- | --- |
-| Trusted `recent.log` and direct `history/*.log` | Parse ` MSG: ` JSON and replay structured policies |
-| Allowlisted text | Run deterministic free-text sanitization |
-| Nested `.zip` | Sanitize recursively without trusted policy, up to depth 3 |
-| Opaque or unsupported content | Retain bytes, sanitize the path, and disclose it in the manifest |
+| Entry                                           | Treatment                                                        |
+| ----------------------------------------------- | ---------------------------------------------------------------- |
+| Trusted `recent.log` and direct `history/*.log` | Parse `MSG:` JSON and replay structured policies                 |
+| Allowlisted text                                | Run deterministic free-text sanitization                         |
+| Nested `.zip`                                   | Sanitize recursively without trusted policy, up to depth 3       |
+| Opaque or unsupported content                   | Retain bytes, sanitize the path, and disclose it in the manifest |
 
 Archive paths use Windows-safe `__PII_V2_<TYPE>[_<REF>]__` markers rather than
 content markers. Processing is sequential with event-loop yields. Corrupt,

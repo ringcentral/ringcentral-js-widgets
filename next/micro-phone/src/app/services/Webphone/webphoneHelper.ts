@@ -4,6 +4,10 @@ import type {
   PartyData,
   WebphoneSession,
 } from '@ringcentral-integration/commons/interfaces/Webphone.interface';
+import type {
+  NumberValidate,
+  ValidateParsingResult,
+} from '@ringcentral-integration/micro-contacts/src/app/services';
 import camelCase from 'lodash/camelCase';
 
 import { recordStatus } from './recordStatus';
@@ -65,6 +69,31 @@ export function isWebRTCSupport() {
 
 export function isBrowserSupport() {
   return isWebSocketSupport() && isWebRTCSupport();
+}
+
+/** Return false when number validation has already reported an error. */
+export async function validateForwardTarget(
+  forwardNumber: string,
+  numberValidate: Pick<
+    NumberValidate,
+    'validate' | 'validateNumbers' | 'parseNumbers' | 'handleValidateToasts'
+  >,
+  isEDPEnabled?: boolean,
+): Promise<string | false | undefined> {
+  const validated = isEDPEnabled
+    ? numberValidate.validate([forwardNumber])
+    : await numberValidate.validateNumbers([forwardNumber]);
+  if (!validated.result) {
+    numberValidate.handleValidateToasts(validated);
+    return false;
+  }
+  if (!isEDPEnabled)
+    return (validated as ValidateParsingResult).numbers?.[0]?.e164;
+
+  const parsed = await numberValidate.parseNumbers([forwardNumber]);
+  if (parsed && parsed.length === 0)
+    throw new Error('Unable to resolve the forward number');
+  return parsed?.[0]?.availableExtension ?? parsed?.[0]?.parsedNumber;
 }
 
 export function readPartyDataFromHeaders(

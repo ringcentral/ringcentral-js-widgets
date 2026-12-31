@@ -5,6 +5,7 @@ import type { StepFunction } from '@ringcentral-integration/test-utils';
 import { waitForRenderReady } from '@ringcentral-integration/test-utils';
 import { fireEvent, getByText, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { vi } from 'vitest';
 
 import { SelectOptionFromDropDown } from '../../Common';
 import type { RcvCheckboxDataSign } from '../Meeting.interface';
@@ -123,13 +124,13 @@ export const ClickScheduleButton: StepFunction = async (_, { app, rcMock }) => {
     response: { body: { ...postRcvBridgesBody, ...data, name: meetingName } },
   });
 
-  jest.useFakeTimers();
+  vi.useFakeTimers();
   const scheduleButton = screen.getByTestId('videoScheduleButton');
   scheduleButton.click();
 
-  jest.advanceTimersByTime(5e3);
+  vi.advanceTimersByTime(5e3);
   await waitForRenderReady();
-  jest.useRealTimers();
+  vi.useRealTimers();
 };
 
 export const ClickScheduleButtonWithoutTimer: StepFunction = async (

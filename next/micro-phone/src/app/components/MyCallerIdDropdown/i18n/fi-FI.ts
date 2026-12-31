@@ -12,6 +12,8 @@ export default {
   NumberPool: 'Numeropooli',
   BusinessMobileNumber: 'Yrityksen matkapuhelin',
   IntegrationNumber: 'Integraatio',
+  search: 'Hae',
+  noMatchingCallerIds: 'Ei vastaavia soittajatunnuksia',
 } as const;
 
 // @key: @#@"DirectNumber"@#@ @source: @#@"Direct number"@#@
@@ -26,3 +28,5 @@ export default {
 // @key: @#@"NumberPool"@#@ @source: @#@"Number Pool"@#@
 // @key: @#@"BusinessMobileNumber"@#@ @source: @#@"Business Mobile"@#@
 // @key: @#@"IntegrationNumber"@#@ @source: @#@"Integration"@#@
+// @key: @#@"search"@#@ @source: @#@"Search"@#@
+// @key: @#@"noMatchingCallerIds"@#@ @source: @#@"No matching caller IDs"@#@

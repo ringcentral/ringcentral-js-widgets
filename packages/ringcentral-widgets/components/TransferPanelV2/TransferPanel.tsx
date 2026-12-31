@@ -10,6 +10,7 @@ import BackHeader from '../BackHeaderV2';
 import { CommunicationSetupPanel } from '../CommunicationSetupPanel';
 import { TabsEnum } from '../ContactSearchPanel/ContactSearchPanelEnum';
 
+import i18n from './i18n';
 import {
   CommunicationSetupPanelWrap,
   DefaultIcon,
@@ -20,7 +21,6 @@ import {
   TransferPage,
 } from './StyledTransferPanel';
 import type { recipientProps } from './TransferPanel.interface';
-import i18n from './i18n';
 
 export type TransferPanelProps = {
   children?: React.ReactNode;

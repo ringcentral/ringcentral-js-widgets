@@ -7,6 +7,7 @@ import {
   SERIALIZED_LOG_SANITIZATION_POLICY_KEY,
   SENSITIVE_WORDS,
   diagnosticLogValue,
+  hashLogIdentifier,
   logParamsWithSanitizationPolicy,
   registerLogSanitizationPolicy,
   resetPiiDeviceKeyForTests,
@@ -25,6 +26,19 @@ describe('piiSanitizer', () => {
   beforeEach(() => {
     resetPiiDeviceKeyForTests();
     setPiiDeviceKeyForTests(new Uint8Array(32).fill(7));
+  });
+
+  it('uses the device key by default and honors an explicit compatibility key', () => {
+    const installedKey = new Uint8Array(32).fill(7);
+    const otherKey = new Uint8Array(32).fill(8);
+
+    const defaultHash = hashLogIdentifier('account-123');
+
+    expect(defaultHash).toMatch(piiV2('user-id'));
+    expect(hashLogIdentifier('account-123', installedKey)).toBe(defaultHash);
+    expect(hashLogIdentifier('account-123', 'legacy', otherKey)).not.toBe(
+      defaultHash,
+    );
   });
 
   it('keeps Fiji foundation sensitive and mask word lists in sync', () => {
@@ -1228,6 +1242,50 @@ describe('piiSanitizer', () => {
     expect(largeResponse.responseBody).toBe(BINARY_MARKER_V2);
   });
 
+  it('redacts the display name of a top-level extension record', () => {
+    // Shape of the GET /restapi/v1.0/account/~/extension/~ response body.
+    const extensionInfo = {
+      id: 1404,
+      extensionNumber: '101',
+      contact: {
+        firstName: 'John',
+        lastName: 'Doe701',
+        email: 'john.doe@example.com',
+        pronouncedName: { type: 'Recorded', text: 'Jo01' },
+      },
+      name: 'John Doe701',
+      type: 'User',
+      status: 'Enabled',
+      serviceFeatures: [{ featureName: 'SMS', enabled: true }],
+    };
+
+    const response = sanitizeLogData({
+      responseBody: JSON.stringify(extensionInfo, null, 2),
+    }) as { responseBody: string };
+    const body = JSON.parse(response.responseBody);
+
+    expect(body.name).toMatch(piiV2('person-name'));
+    expect(body.id).toMatch(piiV2('user-id'));
+    expect(body.type).toBe('User');
+    expect(body.status).toBe('Enabled');
+    expect(body.serviceFeatures).toEqual([
+      { featureName: 'SMS', enabled: true },
+    ]);
+    expect(response.responseBody).not.toMatch(/John|Doe701|Jo01|john\.doe/);
+
+    const direct = sanitizeLogData(extensionInfo) as typeof extensionInfo;
+    expect(direct.name).toMatch(piiV2('person-name'));
+
+    // Objects without the extension record shape keep a readable name.
+    expect(
+      (
+        sanitizeLogData({ name: 'PerfTracker', extensionNumber: 101 }) as {
+          name: string;
+        }
+      ).name,
+    ).toBe('PerfTracker');
+  });
+
   it('sanitizes multipart headers and applies field and inherited secret policies', () => {
     const multipart = sanitizeLogData({
       requestBody: [
@@ -1343,6 +1401,25 @@ describe('piiSanitizer', () => {
       true,
     );
     expect(sanitized.__proto__).toEqual({ status: 'ok' });
+  });
+
+  it('continues to redact fields if extension detection throws', () => {
+    const input = new Proxy(
+      { password: 'private-value', status: 'connected' },
+      {
+        has(target, property) {
+          if (property === 'extensionNumber') {
+            throw new Error('Extension detection failed');
+          }
+          return Reflect.has(target, property);
+        },
+      },
+    );
+
+    const result = sanitizeLogData(input);
+
+    expect(result.password).toBe(SECRET_MARKER_V2);
+    expect(result.status).toBe('connected');
   });
 
   it('replaces a throwing field with a marker without dropping siblings', () => {

@@ -4,10 +4,8 @@ import {
   type Theme,
 } from '@ringcentral-integration/micro-core/src/app/services';
 import { slideOutViewTransition } from '@ringcentral-integration/micro-core/src/app/views';
-import type {
-  CallingSettings,
-  Webphone,
-} from '@ringcentral-integration/micro-phone/src/app/services';
+import type { CallingSettings } from '@ringcentral-integration/micro-phone/src/app/services';
+import type { WebphoneLike } from '@ringcentral-integration/micro-phone/src/app/services/Webphone';
 import {
   dynamic,
   injectable,
@@ -49,7 +47,7 @@ export class CallingSettingsView extends RcViewModule {
   protected readonly _callingSettings!: CallingSettings;
 
   @dynamic('Webphone')
-  protected readonly _webphone?: Webphone;
+  protected readonly _webphone?: WebphoneLike;
 
   get showSetting() {
     return !!this._callingSettings;

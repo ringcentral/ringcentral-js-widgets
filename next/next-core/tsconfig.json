@@ -1,6 +1,6 @@
 {
   "extends": "../../packages/tsconfig.json",
   "include": ["./**/*.ts", "./**/*.tsx"],
-  "exclude": ["./test/**/*"],
+  "exclude": ["./test/**/*", "./unit/**/*"],
   "files": ["./typings/typings.d.ts"]
 }

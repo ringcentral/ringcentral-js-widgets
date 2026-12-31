@@ -1,3 +1,5 @@
+import { vi } from 'vitest';
+
 import { MergeCallConfirmView } from './MergeCallConfirm.view';
 
 describe('MergeCallConfirmView contactName', () => {
@@ -10,7 +12,7 @@ describe('MergeCallConfirmView contactName', () => {
   }) {
     const view = Object.create(MergeCallConfirmView.prototype) as any;
     view._callMonitor = { allCalls };
-    view._activeCallControl = { getSession: jest.fn() };
+    view._activeCallControl = { getSession: vi.fn() };
     view.contextData = contextData;
     return view;
   }

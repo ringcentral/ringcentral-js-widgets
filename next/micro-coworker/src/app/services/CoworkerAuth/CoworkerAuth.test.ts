@@ -6,37 +6,38 @@ import {
   SymmetricTransport,
   testBed,
 } from '@ringcentral-integration/next-core';
+import { vi } from 'vitest';
 
 import { CoworkerAuth } from './CoworkerAuth';
 import type { CoworkerAuthOptions } from './CoworkerAuth.interface';
 
 describe('CoworkerAuth', () => {
-  let mockClient: jest.Mocked<Client>;
-  let mockRoot: jest.Mocked<Root>;
-  let mockSdkConfig: jest.Mocked<SDKConfig>;
-  let mockTransport: jest.Mocked<SymmetricTransport<any>>;
+  let mockClient: import('vitest').Mocked<Client>;
+  let mockRoot: import('vitest').Mocked<Root>;
+  let mockSdkConfig: import('vitest').Mocked<SDKConfig>;
+  let mockTransport: import('vitest').Mocked<SymmetricTransport<any>>;
   let mockPlatform: any;
   let mockAuth: any;
 
   beforeEach(() => {
     mockAuth = {
-      accessTokenValid: jest.fn(),
+      accessTokenValid: vi.fn(),
     };
 
     mockPlatform = {
-      refresh: jest.fn(),
-      auth: jest.fn(() => mockAuth),
-      ensureLoggedIn: jest.fn(),
+      refresh: vi.fn(),
+      auth: vi.fn(() => mockAuth),
+      ensureLoggedIn: vi.fn(),
     };
 
     mockTransport = {
-      listen: jest.fn(),
-      emit: jest.fn(),
+      listen: vi.fn(),
+      emit: vi.fn(),
     } as any;
 
     mockClient = {
       service: {
-        platform: jest.fn(() => mockPlatform),
+        platform: vi.fn(() => mockPlatform),
       },
     } as any;
 
@@ -47,11 +48,12 @@ describe('CoworkerAuth', () => {
     } as any;
   });
 
-  const createMockCoworker = (isMain: boolean, isCoworker: boolean) => ({
-    isMain,
-    isCoworker,
-    transport: mockTransport,
-  } as any);
+  const createMockCoworker = (isMain: boolean, isCoworker: boolean) =>
+    ({
+      isMain,
+      isCoworker,
+      transport: mockTransport,
+    }) as any;
 
   describe('when running in main context', () => {
     test('should initialize in main and set up refresh token listener', () => {

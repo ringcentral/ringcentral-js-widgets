@@ -5,8 +5,8 @@ import {
 import type {
   AudioSettings,
   CallingSettings,
-  Webphone,
 } from '@ringcentral-integration/micro-phone/src/app/services';
+import type { WebphoneLike } from '@ringcentral-integration/micro-phone/src/app/services/Webphone';
 import {
   computed,
   injectable,
@@ -53,7 +53,7 @@ class ConnectivityManager extends RcModule {
   protected readonly _audioSettings?: AudioSettings;
 
   @dynamic('Webphone')
-  protected readonly _webphone?: Webphone;
+  protected readonly _webphone?: WebphoneLike;
 
   override onInitOnce() {
     watch(

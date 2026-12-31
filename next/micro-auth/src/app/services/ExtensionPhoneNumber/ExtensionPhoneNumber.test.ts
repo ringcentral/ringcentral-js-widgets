@@ -2,6 +2,7 @@ import type ExtensionInfoEventBody from '@rc-ex/core/lib/definitions/ExtensionIn
 import { subscriptionFilters } from '@ringcentral-integration/commons/enums/subscriptionFilters';
 import { subscriptionHints } from '@ringcentral-integration/commons/enums/subscriptionHints';
 import { BehaviorSubject, NEVER, Subject } from 'rxjs';
+import { vi } from 'vitest';
 
 import type { Client } from '../Client';
 import type { DataFetcher } from '../DataFetcher';
@@ -20,22 +21,22 @@ function createExtensionPhoneNumber({
   const grant$ = new Subject<unknown>();
   const dataFetcher = {
     ready$: NEVER,
-    register: jest.fn(),
-    fetchData: jest.fn().mockResolvedValue(undefined),
-    getData: jest.fn(),
-    getTimestamp: jest.fn(),
+    register: vi.fn(),
+    fetchData: vi.fn().mockResolvedValue(undefined),
+    getData: vi.fn(),
+    getTimestamp: vi.fn(),
   } as unknown as DataFetcher;
   let messageStreamIndex = 0;
   const subscription = {
-    register: jest.fn(),
-    fromMessage$: jest.fn(() => {
+    register: vi.fn(),
+    fromMessage$: vi.fn(() => {
       const stream = messageStreamIndex === 0 ? extensionInfo$ : grant$;
       messageStreamIndex += 1;
       return stream.asObservable();
     }),
   } as unknown as Subscription & {
-    register: jest.Mock;
-    fromMessage$: jest.Mock;
+    register: any;
+    fromMessage$: any;
   };
   const extensionFeatures = {
     ready: true,
@@ -45,9 +46,9 @@ function createExtensionPhoneNumber({
       },
     },
   } as unknown as ExtensionFeatures;
-  const skipAutoInitOnce = jest
+  const skipAutoInitOnce = vi
     .spyOn(ExtensionPhoneNumber.prototype as any, 'onInitOnce')
-    .mockImplementation();
+    .mockImplementation(() => undefined);
 
   const extensionPhoneNumber = new ExtensionPhoneNumber(
     {} as Client,
@@ -66,13 +67,15 @@ function createExtensionPhoneNumber({
     value: new BehaviorSubject(ready),
   });
 
-  jest.spyOn(DataFetcherConsumer.prototype, 'onInitOnce').mockImplementation();
+  vi.spyOn(DataFetcherConsumer.prototype, 'onInitOnce').mockImplementation(
+    () => undefined,
+  );
   (extensionPhoneNumber as any).onInitOnce();
 
   return {
     dataFetcher: dataFetcher as DataFetcher & {
-      register: jest.Mock;
-      fetchData: jest.Mock;
+      register: any;
+      fetchData: any;
     },
     extensionPhoneNumber,
     extensionInfo$,
@@ -83,7 +86,7 @@ function createExtensionPhoneNumber({
 
 describe('ExtensionPhoneNumber subscription updates', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('registers extension info subscription filter', () => {

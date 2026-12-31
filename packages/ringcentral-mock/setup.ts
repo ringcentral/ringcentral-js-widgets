@@ -1,63 +1,129 @@
 import 'isomorphic-fetch';
 
-jest.mock(
-  'pubnub',
-  () => jest.requireActual('@ringcentral-integration/mock').FakePubnub,
-);
+/*
+ * Dual-runtime module mocks: this setup file is loaded both by packages that
+ * still run on Jest and by packages migrated to Vitest.
+ *
+ * - Under Vitest the `vi.mock(...)` calls below are hoisted to the module top
+ *   by Vitest's mock hoister (it requires top-level mock calls, so they cannot
+ *   sit inside an if-branch).
+ * - Under Jest those calls stay inline but would throw on the missing `vi`
+ *   global, so a no-op `vi` stub is installed first; the real Jest mocks are
+ *   registered through the literal `jest.mock(...)` block at the bottom
+ *   (babel-jest hoists those with the correct requireActual context).
+ *
+ * NOTE: do not import from 'vitest' statically here — a static import throws
+ * under Jest (Vitest's CJS entry rejects require()).
+ */
 
-jest.mock('ringcentral-web-phone', () => ({
-  __esModule: true,
-  default: jest.requireActual('@ringcentral-integration/mock').FakeWebphone,
-}));
+const isVitest =
+  typeof vi !== 'undefined' &&
+  typeof (vi as { isFakeTimers?: unknown }).isFakeTimers === 'function';
 
-jest.mock('@ringcentral/sdk', () => {
-  const { SDK: BaseSDK } = jest.requireActual('@ringcentral/sdk');
+if (!isVitest) {
+  // Jest run: inert stub so the vitest-style registrations below are no-ops
+  (globalThis as { vi?: unknown }).vi = {
+    mock: () => {},
+  };
+}
+
+vi.mock('pubnub', async () => {
+  const { FakePubnub } = await import('@ringcentral-integration/mock');
+  return { default: FakePubnub, FakePubnub };
+});
+
+vi.mock('ringcentral-web-phone', async () => {
+  const { FakeWebphone } = await import('@ringcentral-integration/mock');
+  return {
+    __esModule: true,
+    default: FakeWebphone,
+  };
+});
+
+vi.mock('@ringcentral/sdk', async () => {
+  const actual = await import('@ringcentral/sdk');
+  const { SDK: BaseSDK } = actual as any;
+  class MockRequest extends global.Request {
+    /** Preserve the caller's body for mock processors before native encoding. */
+    readonly mockBody: BodyInit | null | undefined;
+
+    constructor(input: RequestInfo | URL, init?: RequestInit) {
+      super(input, init);
+      this.mockBody = init?.body;
+    }
+  }
   class SDK extends BaseSDK {
     constructor(options: any) {
       super({
         ...options,
-        Request: global.Request,
+        Request: MockRequest,
         Response: global.Response,
         Headers: global.Headers,
         fetch: (request, options) =>
           typeof request === 'object'
-            ? global.fetch(request?.url, request)
+            ? global.fetch(request.url, {
+                method: request.method,
+                headers: request.headers,
+                body: request.mockBody ?? request.body,
+                signal: request.signal,
+              })
             : global.fetch(request, options),
       });
     }
   }
   return {
     __esModule: true,
-    ...jest.requireActual('@ringcentral/sdk'),
+    ...actual,
     SDK,
   };
 });
 
-jest.mock('isomorphic-ws', () => {
-  const { WebSocket } = jest.requireActual('mock-socket');
+vi.mock('isomorphic-ws', async () => {
+  const { WebSocket } = (await import('mock-socket')) as any;
   return {
     __esModule: true,
     default: WebSocket,
   };
 });
 
-global.navigator.mediaDevices = {
-  getUserMedia: jest.fn().mockReturnValue(true),
-  enumerateDevices: jest.fn().mockReturnValue([
-    {
-      deviceId: 'default',
-      kind: 'audioinput',
-      label: 'Default - Internal Microphone (Built-in)',
-      groupId:
-        '2303aeba3eb3b5b69d8712798dc9f41b1f1a526f23d032cf53353248d9f6ba83',
-    },
-    {
-      deviceId:
-        'b2473af34652a04d9f8d463a4f11640695162b9c08db67d73e2a37f1a2e062a8',
-      kind: 'audioinput',
-      label: 'Internal Microphone (Built-in)',
-      groupId:
-        '2303aeba3eb3b5b69d8712798dc9f41b1f1a526f23d032cf53353248d9f6ba83',
-    },
-  ]),
-};
+if (!isVitest) {
+  // Jest registrations
+  jest.mock(
+    'pubnub',
+    () => jest.requireActual('@ringcentral-integration/mock').FakePubnub,
+  );
+
+  jest.mock('ringcentral-web-phone', () => ({
+    __esModule: true,
+    default: jest.requireActual('@ringcentral-integration/mock').FakeWebphone,
+  }));
+
+  jest.mock('@ringcentral/sdk', () => {
+    const actual = jest.requireActual('@ringcentral/sdk');
+    const { SDK: BaseSDK } = actual;
+    class SDK extends BaseSDK {
+      constructor(options: any) {
+        super({
+          ...options,
+          Request: global.Request,
+          Response: global.Response,
+          Headers: global.Headers,
+          fetch: (request, options) =>
+            typeof request === 'object'
+              ? global.fetch(request?.url, request)
+              : global.fetch(request, options),
+        });
+      }
+    }
+    return {
+      __esModule: true,
+      ...actual,
+      SDK,
+    };
+  });
+
+  jest.mock('isomorphic-ws', () => ({
+    __esModule: true,
+    default: jest.requireActual('mock-socket').WebSocket,
+  }));
+}

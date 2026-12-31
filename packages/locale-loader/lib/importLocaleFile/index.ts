@@ -3,10 +3,9 @@ import { parse } from '@babel/parser';
 import formatLocale from '@ringcentral-integration/i18n/lib/formatLocale';
 import fs from 'fs-extra';
 import path from 'path';
-// @ts-ignore
-import prettier from 'prettier';
 
 import defaultConfig from '../defaultConfig';
+import formatLocaleSource from '../formatLocaleSource';
 import isLocaleFile, {
   getLocaleFromFilePath,
   replaceLocaleInFilePath,
@@ -129,16 +128,21 @@ export default async function importLocaleFile({
     throw new Error('options.targetRelativePath is missing');
   }
 
-  const { sourceLocale: resolvedSourceLocale, sourcePath, targetPath } =
-    resolveLocalePaths({
-      sourceFolder,
-      sourceLocale,
-      targetRelativePath,
-      targetLocale,
-    });
+  const {
+    sourceLocale: resolvedSourceLocale,
+    sourcePath,
+    targetPath,
+  } = resolveLocalePaths({
+    sourceFolder,
+    sourceLocale,
+    targetRelativePath,
+    targetLocale,
+  });
 
   if (!isLocaleFile(sourcePath, resolvedSourceLocale)) {
-    throw new Error(`'${sourcePath}' is not a valid '${resolvedSourceLocale}' locale file`);
+    throw new Error(
+      `'${sourcePath}' is not a valid '${resolvedSourceLocale}' locale file`,
+    );
   }
   if (!(await fs.pathExists(sourcePath))) {
     throw new Error(`Source locale file not found: '${sourcePath}'`);
@@ -229,17 +233,12 @@ export default async function importLocaleFile({
 
   const eslint = disableEslint ? '/* eslint-disable */\n' : '';
   const { code } = generate(ast);
-  const output = prettier.format(`${eslint}${code}\n\n${getAnnotations(
-    Array.from(annotations.entries()),
-  )}\n`, {
-    parser: 'typescript',
-    bracketSpacing: true,
-    singleQuote: true,
-    trailingComma: 'all',
-    arrowParens: 'always',
-    bracketSameLine: false,
-    endOfLine: 'auto',
-  });
+  const output = await formatLocaleSource(
+    targetPath,
+    `${eslint}${code}\n\n${getAnnotations(
+      Array.from(annotations.entries()),
+    )}\n`,
+  );
 
   await fs.ensureDir(path.dirname(targetPath));
   await fs.writeFile(targetPath, output);

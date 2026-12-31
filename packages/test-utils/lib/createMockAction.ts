@@ -1,5 +1,7 @@
 import { Subject, tap } from 'rxjs';
 
+import { getTestRunnerMock } from './testRunnerMock';
+
 /**
  * create mock action like `window.addEventListener` which have key at listener
  */
@@ -20,11 +22,11 @@ export const createMockAction = () => {
     .subscribe();
 
   return {
-    addListener: jest.fn((key, cb: any) => {
+    addListener: getTestRunnerMock().fn((key, cb: any) => {
       if (!listeners[key]) listeners[key] = [];
       listeners[key].push(cb);
     }),
-    removeListener: jest.fn((key, cb: any) => {
+    removeListener: getTestRunnerMock().fn((key, cb: any) => {
       const fns = listeners[key];
       const index = fns.indexOf(cb);
 
@@ -55,10 +57,10 @@ export const createNonKeyMockAction = () => {
     .subscribe();
 
   return {
-    addListener: jest.fn((cb) => {
+    addListener: getTestRunnerMock().fn((cb) => {
       listeners.push(cb);
     }),
-    removeListener: jest.fn((cb: any) => {
+    removeListener: getTestRunnerMock().fn((cb: any) => {
       const index = listeners.indexOf(cb);
 
       if (index !== -1) listeners.splice(index, 1);

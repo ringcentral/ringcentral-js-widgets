@@ -9,9 +9,11 @@ import { AppExpandedContent } from './AppExpandedContent';
  * Similar to `AppExpandedContent`, but renders children in an AnchorOverlay that covers the expanded area.
  * Use this when you want content in the expanded layout but not in the main content flow.
  */
-export const ExpandedLayoutPopper: FunctionComponent<{
-  expanded: boolean;
-} & PropsWithChildren<{}>> = ({ children, expanded }) => {
+export const ExpandedLayoutPopper: FunctionComponent<
+  {
+    expanded: boolean;
+  } & PropsWithChildren<{}>
+> = ({ children, expanded }) => {
   const [expandedElm, setExpandedElm] = useState<HTMLDivElement | null>(null);
   const { mainContentRef } = useContext(AppRefsContext);
 

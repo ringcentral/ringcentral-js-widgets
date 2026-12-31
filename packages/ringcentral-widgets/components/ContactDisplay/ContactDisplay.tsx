@@ -19,8 +19,8 @@ import React, { useState } from 'react';
 
 import type { ContactDisplayItemProps } from './ContactDisplayItem';
 import { ContactDisplayItem } from './ContactDisplayItem';
-import type { Entity } from './Entity.interface';
 import { displayFormatter } from './displayFormatter';
+import type { Entity } from './Entity.interface';
 import i18n from './i18n';
 import styles from './styles.scss';
 
@@ -112,8 +112,8 @@ export const Title = styled(_Title)`
     missed
       ? palette2('danger', 'f02')
       : unread
-      ? palette2('interactive', 'f01')
-      : palette2('neutral', 'f06')};
+        ? palette2('interactive', 'f01')
+        : palette2('neutral', 'f06')};
   ${ellipsis};
   line-height: 1.3;
 `;

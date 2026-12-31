@@ -9,15 +9,15 @@ import {
 import type { LogOptions } from './LoggerBase.interface';
 import { convertListToMap, defaultIdentityFunction } from './loggerBaseHelper';
 
-export abstract class LoggerBase extends RcModule {
+export abstract class LoggerBase<TResult = void> extends RcModule {
   protected _identityFunction: (...args: any) => string =
     defaultIdentityFunction;
 
-  abstract _logFunction: <P, S>(options: LogOptions<P, S>) => Promise<void>;
+  abstract _logFunction: <P, S>(options: LogOptions<P, S>) => Promise<TResult>;
 
   abstract _readyCheckFunction: () => boolean;
 
-  protected _logPromises = new Map<string, Promise<void>>();
+  protected _logPromises = new Map<string, Promise<TResult>>();
 
   @state
   loggingList: string[] = [];
@@ -74,9 +74,10 @@ export abstract class LoggerBase extends RcModule {
       this.setLoggingList(id);
       const promise = this._logFunction({ item, ...options });
       this._logPromises.set(id, promise);
-      await promise;
+      const result = await promise;
       this._logPromises.delete(id);
       this.filterLoggingListById(id);
+      return result;
     } catch (error) {
       this._logPromises.delete(id);
       this.filterLoggingListById(id);
@@ -94,7 +95,7 @@ export abstract class LoggerBase extends RcModule {
         `${this.constructor.name}.log: options.item is undefined.`,
       );
     }
-    await this._log({ item, ...options });
+    return await this._log({ item, ...options });
   }
 
   @computed

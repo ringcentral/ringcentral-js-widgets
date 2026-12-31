@@ -1,4 +1,5 @@
 import { of } from 'rxjs';
+import { vi, type Mock } from 'vitest';
 
 import { Locale } from './Locale';
 
@@ -8,31 +9,31 @@ describe('Locale client locale sync', () => {
   ) => {
     const locale = Object.create(Locale.prototype) as Locale & {
       _clientLocaleReady: Promise<void>;
-      _innerSetAndLoadLocale: jest.Mock<Promise<string>, [string]>;
+      _innerSetAndLoadLocale: Mock<(...args: [string]) => Promise<string>>;
       _portManager: { clientId?: string; isClient: boolean };
-      _setClientLocaleSuccess: jest.Mock<void, [string, string]>;
-      logger: { error: jest.Mock<void, [string, unknown]> };
-      normalizeLocale: jest.Mock<string, [string]>;
-      setClientLocaleSuccess: jest.Mock<Promise<void>, [string, string]>;
-      setLocale: jest.Mock<Promise<void>, [string, boolean?]>;
+      _setClientLocaleSuccess: Mock<(...args: [string, string]) => void>;
+      logger: { error: Mock<(...args: [string, unknown]) => void> };
+      normalizeLocale: Mock<(...args: [string]) => string>;
+      setClientLocaleSuccess: Mock<
+        (...args: [string, string]) => Promise<void>
+      >;
+      setLocale: Mock<(...args: [string, boolean?]) => Promise<void>>;
     };
 
     Object.assign(locale, {
       _clientLocaleReady: Promise.resolve(),
-      _innerSetAndLoadLocale: jest.fn(async (nextLocale: string) => nextLocale),
+      _innerSetAndLoadLocale: vi.fn(async (nextLocale: string) => nextLocale),
       _portManager: {
         clientId: 'client-1',
         isClient: true,
       },
-      _setClientLocaleSuccess: jest.fn(),
+      _setClientLocaleSuccess: vi.fn(),
       logger: {
-        error: jest.fn(),
+        error: vi.fn(),
       },
-      normalizeLocale: jest.fn((nextLocale: string) =>
-        nextLocale.toUpperCase(),
-      ),
-      setClientLocaleSuccess: jest.fn(async () => {}),
-      setLocale: jest.fn(async () => {}),
+      normalizeLocale: vi.fn((nextLocale: string) => nextLocale.toUpperCase()),
+      setClientLocaleSuccess: vi.fn(async () => {}),
+      setLocale: vi.fn(async () => {}),
       ...overrides,
     });
 
@@ -87,7 +88,7 @@ describe('Locale client locale sync', () => {
   it('logs and suppresses client locale loading failures', async () => {
     const error = new Error('locale load failed');
     const locale = createLocale({
-      _innerSetAndLoadLocale: jest.fn().mockRejectedValue(error),
+      _innerSetAndLoadLocale: vi.fn().mockRejectedValue(error),
     });
 
     await locale.setClientLocale('raw-locale', false);
@@ -108,7 +109,7 @@ describe('Locale client locale sync', () => {
         detectBrowser: false,
         syncServerLocaleToClients: false,
       },
-      _setClientLocaleSuccess: jest.fn(function (
+      _setClientLocaleSuccess: vi.fn(function (
         this: Locale & { clientLocales: Record<string, string | null> },
         clientId: string,
         nextLocale: string,
@@ -118,14 +119,15 @@ describe('Locale client locale sync', () => {
       clientLocales: {},
       locale: 'de-DE',
       logger: {
-        error: jest.fn(),
-        log: jest.fn(),
+        error: vi.fn(),
+        log: vi.fn(),
       },
       ready$: of(undefined),
     });
 
-    await (locale as unknown as { _listenServerToClientLocaleLoad: () => void })
-      ._listenServerToClientLocaleLoad();
+    await (
+      locale as unknown as { _listenServerToClientLocaleLoad: () => void }
+    )._listenServerToClientLocaleLoad();
     await Promise.resolve();
 
     expect(locale._innerSetAndLoadLocale).toHaveBeenCalledTimes(1);

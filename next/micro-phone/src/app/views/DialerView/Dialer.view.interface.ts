@@ -5,6 +5,9 @@ import type { DialerPanel } from '@ringcentral-integration/widgets/components/Di
 import type { Recipient } from '../../services';
 
 export interface DialerViewOptions {
+  /**
+   * only use in old project
+   */
   useV2: boolean;
   component?: typeof DialerPanel;
 }
@@ -40,7 +43,7 @@ export interface DialerViewPanelProps {
   clearRecipient: () => Promise<void>;
   searchContact: (searchString: string) => Promise<void>;
   // spring-ui only
-  isSmartNoteEnabled: boolean;
+  DialerSmartNotes?: () => JSX.Element | null;
   ContactSearch?: (props: any) => JSX.Element;
 }
 

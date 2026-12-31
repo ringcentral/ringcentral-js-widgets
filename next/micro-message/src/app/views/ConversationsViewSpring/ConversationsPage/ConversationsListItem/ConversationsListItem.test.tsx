@@ -1,16 +1,17 @@
 import { render, screen } from '@ringcentral-integration/test-utils';
 import React from 'react';
+import { vi } from 'vitest';
 
 import { ConversationsListItem } from './ConversationsListItem';
 
-jest.mock('../../../MessageThreadsView/useThreadInfoDisplay', () => ({
+vi.mock('../../../MessageThreadsView/useThreadInfoDisplay', () => ({
   useThreadInfoDisplay: () => ({
     ThreadStatus: () => <span data-testid="thread-status" />,
     queueName: undefined,
   }),
 }));
 
-jest.mock('../../useConversationActionButtons', () => ({
+vi.mock('../../useConversationActionButtons', () => ({
   useConversationActionButtons: () => null,
 }));
 
@@ -25,9 +26,11 @@ const MockUnread = (props: any) => (
 const buildInfo = ({
   isFax,
   isTextMessage,
+  logged,
 }: {
   isFax: boolean;
   isTextMessage: boolean;
+  logged?: React.ReactNode;
 }) => ({
   DisplayName: () => <span data-testid="display-name">John Doe</span>,
   displayType: isFax ? 'Fax' : isTextMessage ? 'Text' : 'Voicemail',
@@ -38,26 +41,28 @@ const buildInfo = ({
   isFax,
   isTextMessage,
   creationTime: '10:00 AM',
-  logged: null,
+  logged: logged ?? null,
 });
 
 const renderItem = ({
   isFax,
   isTextMessage,
+  logged,
   typeFilter,
 }: {
   isFax: boolean;
   isTextMessage: boolean;
+  logged?: React.ReactNode;
   typeFilter: 'Text' | 'Fax' | 'Voicemail';
 }) => {
-  const useConversationItemInfo = jest.fn(() => ({
-    info: buildInfo({ isFax, isTextMessage }),
+  const useConversationItemInfo = vi.fn(() => ({
+    info: buildInfo({ isFax, isTextMessage, logged }),
     actions: [],
     extensionId: 'ext-1',
     threadInfo: undefined,
     queueName: undefined,
   }));
-  const useActionsHandler = jest.fn(() => jest.fn());
+  const useActionsHandler = vi.fn(() => vi.fn());
 
   return render(
     <ConversationsListItem
@@ -66,7 +71,7 @@ const renderItem = ({
       typeFilter={typeFilter}
       useConversationItemInfo={useConversationItemInfo as any}
       useActionsHandler={useActionsHandler as any}
-      useItemRender={jest.fn()}
+      useItemRender={vi.fn()}
     />,
   );
 };
@@ -91,5 +96,19 @@ describe('ConversationsListItem unread count badge (RCINT-49645)', () => {
 
     expect(screen.getByTestId('unread-count-badge')).toBeInTheDocument();
     expect(screen.getByTestId('unread-conversationItem')).toBeInTheDocument();
+  });
+
+  it('right-aligns the log status independently from the time row width', () => {
+    renderItem({
+      isFax: false,
+      isTextMessage: true,
+      logged: <span data-sign="log-status">Logged</span>,
+      typeFilter: 'Text',
+    });
+
+    expect(screen.getByTestId('log-status').parentElement).toHaveClass(
+      'flex',
+      'justify-end',
+    );
   });
 });

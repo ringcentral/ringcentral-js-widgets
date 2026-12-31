@@ -2,7 +2,6 @@ import {
   Auth,
   OAuth,
 } from '@ringcentral-integration/micro-auth/src/app/services';
-import { Webphone } from '@ringcentral-integration/micro-phone/src/app/services';
 import { UserGuide } from '@ringcentral-integration/micro-setting/src/app/services';
 import { whenStateChange } from '@ringcentral-integration/next-core/test';
 import {
@@ -21,7 +20,7 @@ export const Login: StepFunction<LoginProps> = async (
   { app },
 ) => {
   const auth = app.container.got(Auth)!;
-  const webphone = app.container.got(Webphone)!;
+  const webphone = app.container.got('Webphone')!;
   const userGuide = app.container.got(UserGuide)!;
   const oAuth = app.container.got(OAuth)!;
   await whenStateChange(() => {

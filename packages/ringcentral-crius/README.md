@@ -29,7 +29,7 @@ Bad practice (some case testing may be skipped when running with some CLI):
 @p0
 @autorun(test)
 @title('demo title desc')
-class Demo extends Step{}
+class Demo extends Step {}
 ```
 
 Good practice:
@@ -39,9 +39,8 @@ Good practice:
 @ut
 @p0
 @title('demo title desc')
-class Demo extends Step{}
+class Demo extends Step {}
 ```
-
 
 # Extend test case
 
@@ -53,7 +52,7 @@ When you need extend case like below, also make sure add `@common` at be extende
 @p0
 @title('demo title desc')
 @common
-class Demo extends Step{}
+class Demo extends Step {}
 
 @autorun(test)
 @ut

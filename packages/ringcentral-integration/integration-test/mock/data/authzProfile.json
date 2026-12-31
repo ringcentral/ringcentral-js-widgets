@@ -13,9 +13,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -29,9 +27,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -45,9 +41,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -61,9 +55,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -77,9 +69,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -93,9 +83,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -109,9 +97,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -125,9 +111,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -141,9 +125,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -157,9 +139,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -173,9 +153,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -189,9 +167,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -205,9 +181,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -221,9 +195,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -237,9 +209,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -253,9 +223,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -269,9 +237,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -285,9 +251,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -301,9 +265,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -317,9 +279,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -333,9 +293,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -349,9 +307,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -365,9 +321,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -381,9 +335,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -397,9 +349,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -413,9 +363,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -429,9 +377,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -445,9 +391,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -461,9 +405,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -477,9 +419,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -493,9 +433,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -509,9 +447,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -525,9 +461,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -541,9 +475,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -557,9 +489,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -573,9 +503,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -589,9 +517,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -605,9 +531,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -621,9 +545,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -637,9 +559,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -653,9 +573,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -669,9 +587,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -685,9 +601,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -701,9 +615,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -717,9 +629,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -733,9 +643,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -749,9 +657,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -765,9 +671,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -781,9 +685,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -797,9 +699,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -813,9 +713,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -829,9 +727,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -845,9 +741,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -861,9 +755,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -877,9 +769,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -893,9 +783,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -909,9 +797,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -925,9 +811,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Account"
-      ]
+      "scopes": ["Account"]
     },
     {
       "permission": {
@@ -941,9 +825,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Account"
-      ]
+      "scopes": ["Account"]
     },
     {
       "permission": {
@@ -957,9 +839,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -973,9 +853,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Account"
-      ]
+      "scopes": ["Account"]
     },
     {
       "permission": {
@@ -989,9 +867,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -1005,9 +881,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -1021,9 +895,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -1037,9 +909,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -1053,9 +923,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -1069,9 +937,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -1085,9 +951,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Federation"
-      ]
+      "scopes": ["Federation"]
     },
     {
       "permission": {
@@ -1101,9 +965,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Account"
-      ]
+      "scopes": ["Account"]
     },
     {
       "permission": {
@@ -1117,9 +979,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -1133,9 +993,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -1149,9 +1007,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -1165,9 +1021,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -1181,9 +1035,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -1197,9 +1049,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -1213,9 +1063,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -1229,9 +1077,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -1245,9 +1091,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -1261,9 +1105,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -1277,9 +1119,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -1293,9 +1133,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     },
     {
       "permission": {
@@ -1309,9 +1147,7 @@
         "uri": "https://platform.ringcentral.com/restapi/v1.0/dictionary/user-role/3",
         "id": "3"
       },
-      "scopes": [
-        "Self"
-      ]
+      "scopes": ["Self"]
     }
   ]
 }

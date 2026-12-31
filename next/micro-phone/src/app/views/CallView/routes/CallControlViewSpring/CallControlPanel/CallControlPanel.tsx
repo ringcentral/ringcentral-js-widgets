@@ -40,6 +40,7 @@ export const CallControlPanel: React.FC<CallControlViewPanelProps> = (
         getButtonProps={(actionType) => ({
           menuPlacement: actionType === 'audio' ? 'right' : undefined,
           menuList:
+            // eslint-disable-next-line no-nested-ternary
             actionType === 'flip' ? (
               <MenuList onChange={(value: string) => onAction('flip', value)}>
                 {flipNumbers.map((item, index) => (

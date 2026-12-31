@@ -5,6 +5,7 @@ import {
   SharedAppOptions,
   testBed,
 } from '@ringcentral-integration/next-core';
+import { vi } from 'vitest';
 
 import {
   createMeetingOperationError,
@@ -23,11 +24,11 @@ const createGenericMeeting = ({
   isRCM: boolean;
   isRCV?: boolean;
 }) => {
-  const deleteMeeting = jest.fn();
-  const meetingGetMeeting = jest.fn();
-  const meetingUpdateMeeting = jest.fn();
-  const rcVideoGetMeeting = jest.fn();
-  const rcVideoUpdateMeeting = jest.fn();
+  const deleteMeeting = vi.fn();
+  const meetingGetMeeting = vi.fn();
+  const meetingUpdateMeeting = vi.fn();
+  const rcVideoGetMeeting = vi.fn();
+  const rcVideoUpdateMeeting = vi.fn();
   const genericMeeting = testBed({
     main: GenericMeeting,
     modules: [
@@ -61,7 +62,7 @@ const createGenericMeeting = ({
       },
       {
         provide: Initiator,
-        useValue: { beforeInitialize: jest.fn() },
+        useValue: { beforeInitialize: vi.fn() },
       },
     ],
   }).instance;

@@ -5,8 +5,8 @@ import { props } from 'ramda';
 import type { FunctionComponent } from 'react';
 import React, { useEffect, useRef, useState } from 'react';
 
-import type { MoreActionComponentProps } from './MoreActionComponent.interface';
 import i18n from './i18n';
+import type { MoreActionComponentProps } from './MoreActionComponent.interface';
 import styles from './styles.scss';
 
 export const LeaveConferenceCall: FunctionComponent<{

@@ -1,5 +1,5 @@
 import { render, screen } from '@ringcentral-integration/test-utils';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import React from 'react';
 
 import { CallIcon } from '../../components/CallHistoryPanel/CallIcon/CallIcon';

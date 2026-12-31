@@ -1,113 +1,16 @@
+import exportLocale from '@ringcentral-integration/locale-loader/lib/exportLocale';
+import importLocale from '@ringcentral-integration/locale-loader/lib/importLocale';
+import transformLoader from '@ringcentral-integration/locale-loader/lib/transformLoader';
+import localeSettings from '@ringcentral-integration/locale-settings';
 import cp from 'child_process';
-import path from 'path';
-import babelIstanbul from 'babel-istanbul';
 import fs from 'fs-extra';
 import gulp from 'gulp';
 import babel from 'gulp-babel';
-import istanbul from 'gulp-istanbul';
-import mocha from 'gulp-mocha';
 import sourcemaps from 'gulp-sourcemaps';
+import path from 'path';
 import yargs from 'yargs';
 
-import transformLoader from '@ringcentral-integration/locale-loader/lib/transformLoader';
-import localeSettings from '@ringcentral-integration/locale-settings';
-import exportLocale from '@ringcentral-integration/locale-loader/lib/exportLocale';
-import importLocale from '@ringcentral-integration/locale-loader/lib/importLocale';
-
-const TIMEOUT = 30000;
 const { argv } = yargs;
-
-function getTestSources() {
-  const src = new Set();
-
-  // check --folder
-  if (argv.folder) {
-    if (Array.isArray(argv.folder)) {
-      argv.folder.forEach((str) => {
-        str.split(',').forEach((f) => {
-          src.add(`${f}/**/*.test.js`);
-          src.add(`${f}/**/*.test.ts`);
-        });
-      });
-    } else {
-      argv.folder.split(',').forEach((f) => {
-        src.add(`${f}/**/*.test.js`);
-        src.add(`${f}/**/*.test.ts`);
-      });
-    }
-  }
-
-  // check --file
-  if (argv.file) {
-    if (Array.isArray(argv.file)) {
-      argv.file.forEach((str) => {
-        str.split(',').forEach((f) => {
-          src.add(f);
-        });
-      });
-    } else {
-      argv.file.split(',').forEach((f) => {
-        src.add(f);
-      });
-    }
-  }
-
-  if (!src.size) {
-    src.add('./**/*.test.js');
-    src.add('./**/*.test.ts');
-    src.add('!./node_modules{/**,}');
-  }
-
-  return [...src];
-}
-
-function preCoverage() {
-  const testSources = getTestSources();
-
-  return gulp
-    .src([
-      'enums/**/*.js',
-      'lib/**/*.js',
-      'modules/**/*.js',
-      '!./**/*.test.js',
-      '!./**/*.test.ts',
-    ])
-    .pipe(
-      istanbul({
-        includeUntested:
-          testSources.length === 2 &&
-          (testSources[0] === './**/*.test.js' ||
-            testSources[0] === './**/*.test.ts'),
-        instrumenter: babelIstanbul.Instrumenter,
-      }),
-    )
-    .pipe(istanbul.hookRequire());
-}
-
-function runTest() {
-  return gulp
-    .src(getTestSources())
-    .pipe(
-      mocha({
-        require: ['integration-test/setup.ts'],
-        timeout: TIMEOUT,
-        compilers: 'js:@ringcentral-integration/babel-settings/lib/register',
-      }),
-    )
-    .pipe(istanbul.writeReports());
-}
-
-export const test = gulp.series(preCoverage, runTest);
-
-export function quickTest() {
-  return gulp.src(getTestSources()).pipe(
-    mocha({
-      require: ['integration-test/setup.ts'],
-      timeout: TIMEOUT,
-      compilers: 'js:@ringcentral-integration/babel-settings/lib/register',
-    }),
-  );
-}
 const BUILD_PATH = path.resolve(
   __dirname,
   '../../build/ringcentral-integration',

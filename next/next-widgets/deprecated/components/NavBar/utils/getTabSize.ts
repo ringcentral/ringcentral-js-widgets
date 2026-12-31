@@ -13,9 +13,9 @@ export function getTabSize({
   tabWidth,
   tabLength = 1,
 }: TabSizeParams) {
-  const width = tabWidth ?? tabLength > 0 ? `${(1 / tabLength) * 100}%` : '0';
+  const width = (tabWidth ?? tabLength > 0) ? `${(1 / tabLength) * 100}%` : '0';
 
-  const height = isVertical ? tabHeight ?? '50px' : '100%';
+  const height = isVertical ? (tabHeight ?? '50px') : '100%';
 
   return { width, height };
 }

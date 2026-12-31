@@ -405,17 +405,20 @@ pages list: ${originalPages
     );
   }
 
-  const mainEntries = projectConfigFileSchema.pages.reduce((acc, curr) => {
-    const entryName = path
-      .basename(curr.main)
-      .split('.')
-      .slice(0, -1)
-      .join('.');
+  const mainEntries = projectConfigFileSchema.pages.reduce(
+    (acc, curr) => {
+      const entryName = path
+        .basename(curr.main)
+        .split('.')
+        .slice(0, -1)
+        .join('.');
 
-    acc[entryName] = path.resolve(rootPath, curr.main);
+      acc[entryName] = path.resolve(rootPath, curr.main);
 
-    return acc;
-  }, {} as { [key: string]: string });
+      return acc;
+    },
+    {} as { [key: string]: string },
+  );
 
   const distPath = projectConfigFileSchema.distPath
     ? path.resolve(rootPath, projectConfigFileSchema.distPath)

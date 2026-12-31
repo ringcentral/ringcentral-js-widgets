@@ -1,0 +1,73 @@
+diff --git a/node_modules/oxfmt/dist/cli.js b/node_modules/oxfmt/dist/cli.js
+index 57cdf01..a6208f5 100644
+--- a/node_modules/oxfmt/dist/cli.js
++++ b/node_modules/oxfmt/dist/cli.js
+@@ -1,53 +1,36 @@
+ import { n as toNullable, t as toFormatFileResult } from "./napi-callbacks-Sb-usWTs.js";
+ import { n as runCli } from "./bindings-BSaKOmSM.js";
+-import Tinypool from "tinypool";
++import { i as sortTailwindClassesApi, n as formatEmbeddedDocApi, r as formatFileApi, t as formatEmbeddedCodeApi } from "./apis-Cx2cKO8T.js";
+ import { fileURLToPath, pathToFileURL } from "node:url";
+ import { extname } from "node:path";
+ //#region src-js/cli/worker-proxy.ts
+-let pool = null;
+-let poolSize = null;
+-async function initExternalServices(numThreads) {
+-	poolSize ??= numThreads;
+-}
+-async function getPool() {
+-	if (poolSize === null) throw new Error("External services are not initialized");
+-	pool ??= new Tinypool({
+-		filename: new URL("./cli-worker.js", import.meta.url).href,
+-		minThreads: poolSize,
+-		maxThreads: poolSize,
+-		runtime: "child_process",
+-		env: process.env
+-	});
+-	return pool;
+-}
+-async function disposeExternalServices() {
+-	await pool?.destroy();
+-	pool = null;
+-	poolSize = null;
+-}
++// ringcentral-widgets: run formatters in-process. oxfmt's tinypool child_process
++// runtime throws `spawn EBADF` on Darwin once the parent has many open fds.
++async function initExternalServices() {}
++async function disposeExternalServices() {}
+ function formatFile(options, code) {
+-	return toFormatFileResult(getPool().then((pool) => pool.run({
++	return toFormatFileResult(formatFileApi({
+ 		options,
+ 		code
+-	}, { name: "formatFile" })));
++	}));
+ }
+ function formatEmbeddedCode(options, code) {
+-	return toNullable(getPool().then((pool) => pool.run({
++	return toNullable(formatEmbeddedCodeApi({
+ 		options,
+ 		code
+-	}, { name: "formatEmbeddedCode" })));
++	}));
+ }
+ function formatEmbeddedDoc(options, code) {
+-	return toNullable(getPool().then((pool) => pool.run({
++	return toNullable(formatEmbeddedDocApi({
+ 		options,
+ 		code
+-	}, { name: "formatEmbeddedDoc" })));
++	}));
+ }
+ function sortTailwindClasses(options, classes) {
+-	return toNullable(getPool().then((pool) => pool.run({
+-		classes,
+-		options
+-	}, { name: "sortTailwindClasses" })));
++	return toNullable(sortTailwindClassesApi({
++		options,
++		classes
++	}));
+ }
+ //#endregion
+ //#region ../shared/src-js/utils.ts

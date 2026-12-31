@@ -1,7 +1,7 @@
 import type { Alert } from '@ringcentral-integration/commons/modules/Alert';
 import type { AudioSettings } from '@ringcentral-integration/commons/modules/AudioSettings';
-import type { CallMonitor } from '@ringcentral-integration/commons/modules/CallMonitor';
 import type { CallingSettings } from '@ringcentral-integration/commons/modules/CallingSettings';
+import type { CallMonitor } from '@ringcentral-integration/commons/modules/CallMonitor';
 import type { Locale } from '@ringcentral-integration/commons/modules/Locale';
 import type { RingtoneConfiguration } from '@ringcentral-integration/commons/modules/RingtoneConfiguration';
 import type { VolumeInspector } from '@ringcentral-integration/commons/modules/VolumeInspector';

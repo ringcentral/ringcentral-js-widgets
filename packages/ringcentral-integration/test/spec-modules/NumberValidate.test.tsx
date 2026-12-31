@@ -8,6 +8,7 @@ import {
   And,
   title,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { NumberValidate } from '../../modules/NumberValidate';
 
@@ -214,9 +215,9 @@ export class validateWithNumberParser extends Step {
               } as any,
               extensionInfo: {} as any,
             });
-            jest
-              .spyOn(context.instance, '_numberParser')
-              .mockImplementation((args) => args);
+            vi.spyOn(context.instance, '_numberParser').mockImplementation(
+              (args) => args,
+            );
           }}
         />
         <Then
@@ -232,7 +233,7 @@ export class validateWithNumberParser extends Step {
         <And
           desc="should not return error result value for Special number"
           action={async (_: any, context: any) => {
-            const spy = jest
+            const spy = vi
               .spyOn(context.instance, '_isSpecial')
               .mockImplementation(() => true);
 
@@ -246,7 +247,7 @@ export class validateWithNumberParser extends Step {
         <And
           desc="should return error result value"
           action={async (_: any, context: any) => {
-            const spy = jest
+            const spy = vi
               .spyOn(context.instance, 'getAvailableExtension')
               .mockImplementation(() => false);
 

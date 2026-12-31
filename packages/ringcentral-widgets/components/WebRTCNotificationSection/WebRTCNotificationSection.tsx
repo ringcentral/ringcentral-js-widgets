@@ -17,9 +17,9 @@ import HoldAnswerIcon from '../../assets/images/HoldAnswer.svg';
 import { MoreActionWithIncomingCall } from '../CallLogCallCtrlComponent/MoreActionWithIncomingCall';
 import CircleButton from '../CircleButton';
 
-import type { WebRTCNotificationProps } from './WebRTCNotificationSection.interface';
 import i18n from './i18n';
 import styles from './styles.scss';
+import type { WebRTCNotificationProps } from './WebRTCNotificationSection.interface';
 
 const ForwardActiveList = styled.div`
   max-width: 170px;

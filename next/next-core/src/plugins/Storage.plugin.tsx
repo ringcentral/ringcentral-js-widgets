@@ -1,12 +1,5 @@
 import localForage from 'localforage';
 import {
-  IStorageOptions as BaseIStorageOptions,
-  SetStorageOptions,
-  PortDetector,
-  Storage as BaseStorage,
-  StorageOptions,
-} from 'reactant-share';
-import {
   action,
   defaultStateKey,
   getRef,
@@ -20,6 +13,13 @@ import {
   stateKey,
   watch,
 } from 'reactant';
+import {
+  IStorageOptions as BaseIStorageOptions,
+  SetStorageOptions,
+  PortDetector,
+  Storage as BaseStorage,
+  StorageOptions,
+} from 'reactant-share';
 import type { Reducer } from 'redux';
 
 import {
@@ -28,12 +28,12 @@ import {
   userIdReadyKey,
 } from '../constant';
 import type { Service } from '../interface';
-import { IRcModule } from '../lib/RcModule';
 import { checkIndexDB } from '../lib/checkIndexDB';
 import { globalStorageKey } from '../lib/decorators/globalStorage';
 import { localStorageOnlyKey } from '../lib/decorators/localStorage';
 import { storageKey } from '../lib/decorators/storage';
 import { userStorageKey } from '../lib/decorators/userStorage';
+import { IRcModule } from '../lib/RcModule';
 
 export { StorageOptions } from 'reactant-share';
 
@@ -99,7 +99,7 @@ export class StoragePlugin extends BaseStorage implements IRcModule {
         const data = (await this._migratedStorage?.getItem(oldKey)) as {
           value?: any;
         };
-        if (data?.value) {
+        if (data && Object.prototype.hasOwnProperty.call(data, 'value')) {
           this.operationCallbacks.push(() => {
             (target as Record<string, any>)[key] = data.value;
             this._migratedStorage?.removeItem(oldKey);

@@ -3,10 +3,11 @@ import {
   createRepeatTrackingManager,
   type RepeatTrackingItems,
 } from '@ringcentral-integration/utils';
+import { vi } from 'vitest';
 
 describe('createRepeatTrackingManager', () => {
-  const mockSendToServer = jest.fn().mockResolvedValue(undefined);
-  const mockValidate = jest.fn().mockReturnValue(true);
+  const mockSendToServer = vi.fn().mockResolvedValue(undefined);
+  const mockValidate = vi.fn().mockReturnValue(true);
 
   const defaultOptions = {
     sendToServer: mockSendToServer,
@@ -17,12 +18,12 @@ describe('createRepeatTrackingManager', () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.useFakeTimers();
+    vi.clearAllMocks();
+    vi.useFakeTimers();
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('should create manager with default options', () => {
@@ -43,7 +44,7 @@ describe('createRepeatTrackingManager', () => {
     manager.link({ accountId: 'acc1', extensionId: 'ext1' });
     manager.link({ accountId: 'acc1', extensionId: 'ext2' });
 
-    jest.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(1000);
 
     expect(mockSendToServer).toHaveBeenCalledWith([['acc1', ['ext1', 'ext2']]]);
 
@@ -57,17 +58,17 @@ describe('createRepeatTrackingManager', () => {
     manager.link({ accountId: 'acc1', extensionId: 'ext1' });
     manager.link({ accountId: 'acc1', extensionId: 'ext2' });
 
-    jest.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(1000);
 
     manager.unlink({ accountId: 'acc1', extensionId: 'ext1' });
 
-    jest.advanceTimersByTime(5000);
+    vi.advanceTimersByTime(5000);
 
     expect(mockSendToServer).toHaveBeenLastCalledWith([['acc1', ['ext2']]]);
 
     manager.unlink({ accountId: 'acc1', extensionId: 'ext2' });
 
-    jest.advanceTimersByTime(5000);
+    vi.advanceTimersByTime(5000);
 
     expect(mockSendToServer).toHaveBeenLastCalledWith([]);
 
@@ -80,7 +81,7 @@ describe('createRepeatTrackingManager', () => {
 
     manager.setListenerDataFromClient('client1', clientData);
 
-    const mockServerRequest = jest.fn().mockResolvedValue(['ext1', 'ext2']);
+    const mockServerRequest = vi.fn().mockResolvedValue(['ext1', 'ext2']);
     const subscription = manager
       .fromServerListener(mockServerRequest)
       .subscribe();
@@ -103,7 +104,7 @@ describe('createRepeatTrackingManager', () => {
     ] as RepeatTrackingItems[];
     manager.setListenerDataFromClient('client1', clientData);
 
-    const mockServerRequest = jest.fn().mockResolvedValue(['ext1', 'ext2']);
+    const mockServerRequest = vi.fn().mockResolvedValue(['ext1', 'ext2']);
     const subscription = manager
       .fromServerListener(mockServerRequest)
       .subscribe();
@@ -123,7 +124,7 @@ describe('createRepeatTrackingManager', () => {
     manager.setListenerDataFromClient('client1', clientData);
     manager.clear();
 
-    const mockServerRequest = jest.fn().mockResolvedValue([]);
+    const mockServerRequest = vi.fn().mockResolvedValue([]);
     const subscription = manager
       .fromServerListener(mockServerRequest)
       .subscribe();
@@ -142,7 +143,7 @@ describe('createRepeatTrackingManager', () => {
     const clientData = [['acc1', ['ext1']]] as RepeatTrackingItems[];
     manager.setListenerDataFromClient('client1', clientData);
 
-    const mockServerRequest = jest.fn().mockResolvedValue(['ext1']);
+    const mockServerRequest = vi.fn().mockResolvedValue(['ext1']);
     const subscription = manager
       .fromServerListener(mockServerRequest)
       .subscribe();
@@ -152,11 +153,11 @@ describe('createRepeatTrackingManager', () => {
 
     await waitForRenderReady();
     // Should not call before TTL
-    jest.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(1000);
     expect(mockServerRequest).toHaveBeenCalledTimes(1);
 
     // Should call after TTL
-    jest.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(1000);
     expect(mockServerRequest).toHaveBeenCalledTimes(2);
 
     subscription.unsubscribe();

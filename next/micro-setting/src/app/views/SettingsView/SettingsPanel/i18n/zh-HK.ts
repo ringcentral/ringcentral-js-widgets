@@ -48,9 +48,8 @@ export default {
   text: '文字',
   consentManagement: '同意管理',
   log: '記錄',
+  ai: 'AI',
   general: '一般',
-  showMatches: '顯示來電的相符項目',
-  popUpAppForInboundCall: '有來電時快顯應用程式',
   theme: '主題',
   syncSettings: '同步最新的管理員設定',
 } as const;
@@ -102,8 +101,7 @@ export default {
 // @key: @#@"text"@#@ @source: @#@"Text"@#@
 // @key: @#@"consentManagement"@#@ @source: @#@"Consent management"@#@
 // @key: @#@"log"@#@ @source: @#@"Log"@#@
+// @key: @#@"ai"@#@ @source: @#@"AI"@#@
 // @key: @#@"general"@#@ @source: @#@"General"@#@
-// @key: @#@"showMatches"@#@ @source: @#@"Show matches for inbound calls"@#@
-// @key: @#@"popUpAppForInboundCall"@#@ @source: @#@"Pop up the app for inbound calls"@#@
 // @key: @#@"theme"@#@ @source: @#@"Theme"@#@
 // @key: @#@"syncSettings"@#@ @source: @#@"Sync latest admin settings"@#@

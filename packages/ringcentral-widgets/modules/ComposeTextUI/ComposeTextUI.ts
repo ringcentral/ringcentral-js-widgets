@@ -151,9 +151,8 @@ export class ComposeTextUI extends RcUIModuleV2<Deps> {
       detectPhoneNumbers: async (input: string) => {
         const promises = input.split(/,\s*/g).map(async (item) => {
           item = item.trim();
-          const isValid = await this._deps.composeText.validatePhoneNumber(
-            item,
-          );
+          const isValid =
+            await this._deps.composeText.validatePhoneNumber(item);
           return isValid ? item : '';
         });
         const results = await Promise.all(promises);

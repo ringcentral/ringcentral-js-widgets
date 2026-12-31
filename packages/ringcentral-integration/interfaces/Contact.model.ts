@@ -64,11 +64,10 @@ export interface TypedContact extends IContact {
   entityType: string;
 }
 
-export interface ContactModel
-  extends Pick<
-    PersonalContactResource,
-    Exclude<keyof PersonalContactResource, 'id'>
-  > {
+export interface ContactModel extends Pick<
+  PersonalContactResource,
+  Exclude<keyof PersonalContactResource, 'id'>
+> {
   type: string;
   phoneNumbers: [];
   emails: string[];

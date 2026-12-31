@@ -179,7 +179,8 @@ export interface onLinkLineItemClick {
 }
 
 export interface SettingsViewPanelProps
-  extends BasePanelProps,
+  extends
+    BasePanelProps,
     ReportProps,
     CallingProps,
     AudioProps,
@@ -204,21 +205,18 @@ export interface SettingsViewPanelProps
     VersionProps,
     Pick<
       SettingsViewOptions,
-      'customRenderInfo' | 'onRefreshLog' | 'isLogRefreshing'
+      'onRefreshLog' | 'isLogRefreshing'
     > {
   additional?: ReactNode;
+  additionalPhoneItems?: ReactNode;
   additionalLogItems?: ReactNode;
+  additionalAIItems?: ReactNode;
+  showAISection?: boolean;
   additionalAnalytics?: ReactNode;
   brandConfig: BrandConfig;
   crmService?: string;
   showRemoveMeetingWarning: boolean;
   showPresenceSettings?: boolean;
-  showMatchesToggle?: boolean;
-  showMatches?: boolean;
-  onToggleShowMatches?: () => void;
-  showPopUpForInboundCall?: boolean;
-  popUpAppForInboundCall?: boolean;
-  onTogglePopUpAppForInboundCall?: (checked?: boolean) => void;
   isEnablePendo?: boolean;
   /**
    * @deprecated
@@ -229,30 +227,24 @@ export interface SettingsViewPanelProps
 export interface SettingsViewOptions {
   component?: typeof SettingsPanel;
   additional?: ReactNode;
+  additionalPhoneItems?: ReactNode;
   additionalLogItems?: ReactNode;
+  /**
+   * Content rendered in the AI section immediately below Log.
+   */
+  additionalAIItems?: ReactNode;
+  showAISection?: boolean;
   additionalAnalytics?: ReactNode;
   showRemoveMeetingWarning?: boolean;
-  showMatches?: boolean;
   autoLogSMSEnabled?: boolean;
-  onToggleShowMatches?: () => void;
   onAutoLogSMSChange?: (checked?: boolean) => any;
   /**
    * does show feedback link
    */
   showFeedback?: boolean;
   onFeedBackSettingsLink?: (reason?: 'click' | 'auto') => void;
-  showMatchesToggle?: boolean;
-  showPopUpForInboundCall?: boolean;
-  /**
-   * if you want to custom the pop up for inbound call render information, you can use this props to render the subject and tooltip
-   */
-  customRenderInfo?: {
-    popUpForInboundCall?: { subject?: string; tooltip?: string };
-  };
   showAutoLogSMS?: true;
   autoLogSMSTitle?: string;
-  onTogglePopUpAppForInboundCall?: (checked?: boolean) => void;
-  popUpAppForInboundCall?: boolean;
   versionContainer?: ReactNode;
   /**
    * trigger when click the refresh log button
@@ -279,8 +271,4 @@ export interface SettingsViewProps extends AutoLogCallProps, AutoLogSMSProps {
   callingSettingsUrl?: string;
   autoCallLogSettingsUrl?: string;
   audioSettingsUrl?: string;
-  showMatchesToggle?: boolean;
-  showPopUpForInboundCall?: boolean;
-  showMatches?: boolean;
-  onToggleShowMatches?: () => void;
 }

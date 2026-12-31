@@ -39,7 +39,7 @@ export const ReceiveOneNewSms: StepFunction<ReceiveOneNewSmsProps> = async (
       return [
         {
           ...firstRecord,
-          messageStatus: type === 'Fax' ?  'Sent' : firstRecord.messageStatus,
+          messageStatus: type === 'Fax' ? 'Sent' : firstRecord.messageStatus,
           direction,
           from: {
             ...firstRecord.from,

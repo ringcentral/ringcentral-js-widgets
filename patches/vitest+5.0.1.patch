@@ -1,0 +1,12 @@
+diff --git a/node_modules/vitest/dist/chunks/index.DNv8WNGe.js b/node_modules/vitest/dist/chunks/index.DNv8WNGe.js
+--- a/node_modules/vitest/dist/chunks/index.DNv8WNGe.js
++++ b/node_modules/vitest/dist/chunks/index.DNv8WNGe.js
+@@ -172,7 +172,7 @@
+ 	testRunner.onAfterRunFiles = async (files) => {
+ 		const state = getWorkerState();
+ 		const coverage = await takeCoverageInsideWorker(config.coverage, moduleRunner);
+-		if (coverage) rpc().onAfterSuiteRun({
++		if (coverage) await rpc().onAfterSuiteRun({
+ 			coverage,
+ 			testFiles: files.map((file) => file.name).sort(),
+ 			environment: state.environment.viteEnvironment || state.environment.name,

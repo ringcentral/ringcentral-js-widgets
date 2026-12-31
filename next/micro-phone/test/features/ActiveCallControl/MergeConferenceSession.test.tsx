@@ -9,6 +9,7 @@ import {
   title,
 } from '@ringcentral-integration/test-utils';
 import { PartyStatusCode } from 'ringcentral-call-control/lib/Session';
+import { vi } from 'vitest';
 
 import { ActiveCallControl } from '../../../src/app/services';
 import { LoginWithMock } from '../../steps/Entry';
@@ -38,7 +39,7 @@ function createConnectedSession({
     },
     otherParties: [],
     recordings: [],
-    bringInParty: jest.fn().mockResolvedValue(undefined),
+    bringInParty: vi.fn().mockResolvedValue(undefined),
   };
 }
 
@@ -83,10 +84,10 @@ function setupMergeConference(
   mergingConferenceSessionIds.clear();
   (activeCallControl as any)._rcCallControl = {
     sessions: [sessionA, sessionB],
-    createConference: jest.fn().mockResolvedValue(conferenceSession),
+    createConference: vi.fn().mockResolvedValue(conferenceSession),
   };
 
-  const initVoiceCallSpy = jest.spyOn(
+  const initVoiceCallSpy = vi.spyOn(
     activeCallControl,
     '_initConferenceVoiceCall',
   );
@@ -96,24 +97,19 @@ function setupMergeConference(
     initVoiceCallSpy.mockResolvedValue(undefined as never);
   }
 
-  jest
-    .spyOn((activeCallControl as any)._preInsertCall, 'setPreinsert')
+  vi.spyOn((activeCallControl as any)._preInsertCall, 'setPreinsert')
     .mockResolvedValue(undefined)
     .mockClear();
-  jest
-    .spyOn(activeCallControl as any, '_updateSessionsHandler')
+  vi.spyOn(activeCallControl as any, '_updateSessionsHandler')
     .mockResolvedValue(undefined)
     .mockClear();
-  jest
-    .spyOn((activeCallControl as any)._toast, 'success')
-    .mockImplementation()
+  vi.spyOn((activeCallControl as any)._toast, 'success')
+    .mockImplementation(() => undefined)
     .mockClear();
-  jest
-    .spyOn((activeCallControl as any)._toast, 'danger')
-    .mockImplementation()
+  vi.spyOn((activeCallControl as any)._toast, 'danger')
+    .mockImplementation(() => undefined)
     .mockClear();
-  jest
-    .spyOn(activeCallControl, 'getSession')
+  vi.spyOn(activeCallControl, 'getSession')
     .mockReturnValue(undefined as never)
     .mockClear();
 
@@ -294,9 +290,9 @@ class MergeConferenceSessionUT extends Step {
           action={
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
-              const consoleSpy = jest
+              const consoleSpy = vi
                 .spyOn(console, 'log')
-                .mockImplementation();
+                .mockImplementation(() => undefined);
 
               try {
                 await withThemeSystem('spring-ui', async () => {

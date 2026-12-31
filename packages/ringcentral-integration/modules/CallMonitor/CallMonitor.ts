@@ -53,8 +53,8 @@ import {
   sortByLastActiveTimeDesc,
 } from '../Webphone/webphoneHelper';
 
-import type { CallEventCallback, Deps } from './CallMonitor.interface';
 import { callEvents } from './callEvents';
+import type { CallEventCallback, Deps } from './CallMonitor.interface';
 import {
   isCurrentDeviceEndCall,
   matchWebphoneSessionWithActiveCall,

@@ -1,3 +1,19 @@
+import { ActiveCallControl } from '@ringcentral-integration/micro-phone/src/app/services';
+import { spyOnWebphone } from '@ringcentral-integration/micro-phone/test/utils/spyOnWebphone';
+import {
+  autorun,
+  common,
+  examples,
+  Given,
+  it,
+  p2,
+  Scenario,
+  Step,
+  StepFunction,
+  Then,
+  title,
+  When,
+} from '@ringcentral-integration/test-utils';
 /**
  * RCI-5916: Multiple calls: End & Answer should end 'Ringing' and 'Answer' call
  * https://test_it_domain/test-cases/RCI-5916
@@ -16,24 +32,7 @@
  * PSTN: Should make call both to PSTN and non-PSTN number, due to call status of outbound call(not answered) is different between PSTN and non-PSTN call
  * End & Answer' will end 'Ringing' and ''Answer' status call for outbound call but only end 'Answer' call for inbound call
  */
-import {
-  ActiveCallControl,
-  Webphone,
-} from '@ringcentral-integration/micro-phone/src/app/services';
-import {
-  autorun,
-  common,
-  examples,
-  Given,
-  it,
-  p2,
-  Scenario,
-  Step,
-  StepFunction,
-  Then,
-  title,
-  When,
-} from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import { MakeCall } from '../../../../../steps/Call';
 import { ClickItemByDataSign } from '../../../../../steps/Common';
@@ -102,7 +101,7 @@ export class RCI5916 extends Step {
             />,
             ((_, { app, rcMock }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
               this.call1SessionId =
                 activeCallControl.data.sessions[0].telephonySessionId;
               const session = activeCallControl.data.sessions.find(
@@ -113,8 +112,8 @@ export class RCI5916 extends Step {
                 rcMock.holdCall(this.call1SessionId);
               }
 
-              jest.spyOn(webphone, 'answer');
-              jest.spyOn(activeCallControl, 'hangUp');
+              spyOnWebphone(app, 'answer');
+              vi.spyOn(activeCallControl, 'hangUp');
             }) as StepFunction,
             <DoCall
               direction={'Inbound'}
@@ -140,20 +139,21 @@ export class RCI5916 extends Step {
           action={[
             ((_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
 
               if (this.example.entry === 1) {
-                expect(
-                  jest.mocked(activeCallControl.hangUp).mock.calls,
-                ).toEqual([[this.call1SessionId], [this.call2SessionId]]);
+                expect(vi.mocked(activeCallControl.hangUp).mock.calls).toEqual([
+                  [this.call1SessionId],
+                  [this.call2SessionId],
+                ]);
               } else if (this.example.entry === 2) {
-                expect(
-                  jest.mocked(activeCallControl.hangUp).mock.calls,
-                ).toEqual([[this.call2SessionId]]);
+                expect(vi.mocked(activeCallControl.hangUp).mock.calls).toEqual([
+                  [this.call2SessionId],
+                ]);
               } else {
-                expect(
-                  jest.mocked(activeCallControl.hangUp).mock.calls,
-                ).toEqual([[this.call1SessionId]]);
+                expect(vi.mocked(activeCallControl.hangUp).mock.calls).toEqual([
+                  [this.call1SessionId],
+                ]);
               }
               expect(webphone.answer).toHaveBeenCalledWith(this.call3SessionId);
             }) as StepFunction,

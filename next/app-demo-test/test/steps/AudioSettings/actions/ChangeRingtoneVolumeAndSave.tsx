@@ -1,5 +1,5 @@
-import { whenStateOrTimerChange } from '@ringcentral-integration/next-core/test';
 import { AudioSettings } from '@ringcentral-integration/micro-phone/src/app/services';
+import { whenStateOrTimerChange } from '@ringcentral-integration/next-core/test';
 import { StepFunction } from '@ringcentral-integration/test-utils';
 import { screen } from '@testing-library/react';
 

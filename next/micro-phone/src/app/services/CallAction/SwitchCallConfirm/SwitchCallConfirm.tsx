@@ -21,7 +21,7 @@ import { DialogContent } from '@ringcentral/spring-ui';
 import React from 'react';
 import { EMPTY, switchMap, tap } from 'rxjs';
 
-import { useContactRenderInfoFromCall } from '../../../hooks';
+import { useContactRenderInfoFromCall } from '../../../hooks/useContactRenderInfo';
 import type { CallAction } from '../CallAction';
 
 import { t } from './i18n';

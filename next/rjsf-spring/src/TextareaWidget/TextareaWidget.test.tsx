@@ -1,20 +1,21 @@
 import { render, cleanup } from '@testing-library/react';
 import React from 'react';
+import { vi } from 'vitest';
 
 import TextareaWidget from './TextareaWidget';
 
 let mockTextareaProps: Record<string, any>;
 
-jest.mock('@ringcentral-integration/react-hooks', () => ({
+vi.mock('@ringcentral-integration/react-hooks', () => ({
   useDebouncedFieldState: () => ({
     inputValue: 'draft value',
-    setInputValue: jest.fn(),
-    focusInput: jest.fn(),
-    blurInput: jest.fn(),
+    setInputValue: vi.fn(),
+    focusInput: vi.fn(),
+    blurInput: vi.fn(),
   }),
 }));
 
-jest.mock('@ringcentral/spring-ui', () => ({
+vi.mock('@ringcentral/spring-ui', () => ({
   Textarea: (props: Record<string, any>) => {
     mockTextareaProps = props;
     return null;
@@ -28,7 +29,7 @@ describe('TextareaWidget', () => {
   });
 
   it('handles blur without an event from Spring Textarea', () => {
-    const onBlur = jest.fn();
+    const onBlur = vi.fn();
 
     render(
       <TextareaWidget
@@ -36,9 +37,9 @@ describe('TextareaWidget', () => {
         name="notes"
         label="Notes"
         value="draft value"
-        onChange={jest.fn()}
+        onChange={vi.fn()}
         onBlur={onBlur}
-        onFocus={jest.fn()}
+        onFocus={vi.fn()}
         options={{}}
         schema={{ type: 'string' }}
         registry={{} as any}
@@ -55,7 +56,7 @@ describe('TextareaWidget', () => {
   });
 
   it('handles focus without an event from Spring Textarea', () => {
-    const onFocus = jest.fn();
+    const onFocus = vi.fn();
 
     render(
       <TextareaWidget
@@ -63,8 +64,8 @@ describe('TextareaWidget', () => {
         name="notes"
         label="Notes"
         value="draft value"
-        onChange={jest.fn()}
-        onBlur={jest.fn()}
+        onChange={vi.fn()}
+        onBlur={vi.fn()}
         onFocus={onFocus}
         options={{}}
         schema={{ type: 'string' }}

@@ -1,5 +1,4 @@
 import { ConnectivityManager } from '@ringcentral-integration/micro-auth/src/app/services';
-
 /**
  * RCI-2635: Verify the app recover normal mode when Refresh token API returns 200
  * https://test_it_domain/test-cases/RCI-2635

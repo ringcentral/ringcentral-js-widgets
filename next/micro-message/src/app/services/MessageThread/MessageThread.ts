@@ -265,13 +265,17 @@ export class MessageThread extends RcModule {
     return this.smsRecipients.map((queue) => queue.id);
   }
 
-  isSharedSmsSenderNumber(fromNumber: string) {
+  private _getSmsSenderNumber(fromNumber: string) {
     const formattedPhoneNumber =
       this._numberFormatter?.formatNumber(fromNumber);
 
-    const senderNumber =
-      formattedPhoneNumber &&
-      this._messageSender.senderNumberMap.get(formattedPhoneNumber);
+    return formattedPhoneNumber
+      ? this._messageSender.senderNumberMap.get(formattedPhoneNumber)
+      : undefined;
+  }
+
+  isSharedSmsSenderNumber(fromNumber: string) {
+    const senderNumber = this._getSmsSenderNumber(fromNumber);
 
     if (!senderNumber) {
       return false;
@@ -297,6 +301,13 @@ export class MessageThread extends RcModule {
         (isQueue
           ? this._appFeatures.hasMessageThreadCallQueueSupported
           : this._appFeatures.hasMessageThreadSiteSupported)),
+    );
+  }
+
+  isCallQueueSmsSenderNumber(fromNumber: string) {
+    return Boolean(
+      this.isSharedSmsSenderNumber(fromNumber) &&
+      this._getSmsSenderNumber(fromNumber)?.extension?.type === 'Department',
     );
   }
 
@@ -526,6 +537,7 @@ export class MessageThread extends RcModule {
 
   @action
   setUnreadCount(threadId: string, count = 0) {
+    this.logger.log('set unread count', { threadId, count });
     const group = this.getThreadGroup(threadId);
     group?.threads.forEach(({ threadId }) => {
       const thread = this.getThread(threadId);
@@ -641,8 +653,8 @@ export class MessageThread extends RcModule {
             if (record.assignee) {
               if (record.assignee.extensionId !== currentExtensionId) {
                 thread.unreadCount = 0;
-              } else {
-                // when thread is assign to me and the user is not on the thread page, increment unread count
+              } else if (record.initiator?.extensionId !== currentExtensionId) {
+                // Self-initiated assignments must not add unread when replayed on sync.
                 thread.unreadCount = (thread.unreadCount || 0) + 1;
               }
             }
@@ -1021,7 +1033,7 @@ export class MessageThread extends RcModule {
           threadRecords: [],
           messages: [],
           latestThread: thread,
-          unreadCount: thread.unreadCount ?? 0,
+          unreadCount: 0,
         });
       }
 

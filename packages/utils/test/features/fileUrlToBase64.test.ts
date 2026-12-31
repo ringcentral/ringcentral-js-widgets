@@ -1,14 +1,16 @@
+import { vi } from 'vitest';
+
 import { fileToBase64 } from '../../src/utils/base64Handler';
 import { fileUrlToBase64 } from '../../src/utils/fileUrlToBase64';
 
-jest.mock('../../src/utils/base64Handler', () => ({
-  fileToBase64: jest.fn().mockImplementation((url) => {
+vi.mock('../../src/utils/base64Handler', () => ({
+  fileToBase64: vi.fn().mockImplementation((url) => {
     return `base64-string-${url}`;
   }),
 }));
 
 afterEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 global.fetch = (async (url: string) => {
@@ -49,7 +51,7 @@ describe('fileUrlToBase64', () => {
   it('when api fail, should accept outside can that again', async () => {
     const c2dLogo = 'https://example.com/logo3.png';
 
-    jest.mocked(fileToBase64).mockImplementationOnce(() => {
+    vi.mocked(fileToBase64).mockImplementationOnce(() => {
       throw new Error('fetch failed');
     });
 

@@ -27,7 +27,7 @@ export default {
   skins_4: 'Media',
   skins_5: 'Medio scura',
   skins_6: 'Scura',
-} as const;
+};
 
 // @key: @#@"search"@#@ @source: @#@"Search"@#@
 // @key: @#@"search_no_results_1"@#@ @source: @#@"Oh no!"@#@

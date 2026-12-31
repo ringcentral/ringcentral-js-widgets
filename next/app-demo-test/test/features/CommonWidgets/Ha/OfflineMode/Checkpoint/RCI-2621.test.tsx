@@ -1,24 +1,3 @@
-/**
- * RCI-2621: Verify the app enter offline mode when API return 503 in the Ringout mode
- * https://test_it_domain/test-cases/RCI-2621
- * Preconditions:
- * Open the charles
- * API Request:
- *
-  | API Request |Request URL |
-  | 1 |https://api-rcapps-xmnup.lab.nordigy.ru/restapi/v1.0/account/~/extension/~/sms |
-	| 2 |https://api-rcapps-xmnup.lab.nordigy.ru/restapi/oauth/token |
-	| 3 |https://api-rcapps-xmnup.lab.nordigy.ru/restapi/v1.0/status |
-
- * Account type(/s):
- * RC US/CA/UK/EU/AU
- * Extension type(/s):
- * Entry point(/s):
- * > Login app with RC account
- * Entry point(/s):
- * > Login app with RC account
- * > Change the calling setting to Ring out types
- */
 import { AvailabilityMonitor } from '@ringcentral-integration/micro-auth/src/app/services';
 import {
   And,
@@ -34,6 +13,28 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+/**
+ * RCI-2621: Verify the app enter offline mode when API return 503 in the Ringout mode
+ * https://test_it_domain/test-cases/RCI-2621
+ * Preconditions:
+ * Open the charles
+ * API Request:
+ *
+  | API Request |Request URL |
+  | 1 |https://labs_domain/restapi/v1.0/account/~/extension/~/sms |
+	| 2 |https://labs_domain/restapi/oauth/token |
+	| 3 |https://labs_domain/restapi/v1.0/status |
+
+ * Account type(/s):
+ * RC US/CA/UK/EU/AU
+ * Extension type(/s):
+ * Entry point(/s):
+ * > Login app with RC account
+ * Entry point(/s):
+ * > Login app with RC account
+ * > Change the calling setting to Ring out types
+ */
+import { type MockInstance, vi } from 'vitest';
 
 import { CheckContainsAlertMessage } from '../../../../../steps/Alert';
 import { RefreshToken } from '../../../../../steps/Common';
@@ -70,8 +71,8 @@ export class RCI2621 extends Step {
   run() {
     const { CreateMock, Login } = this;
     let availabilityMonitor: AvailabilityMonitor;
-    let retrySpy: jest.Spied;
-    const checkConnectionFuncSpy = jest.fn();
+    let retrySpy: MockInstance;
+    const checkConnectionFuncSpy = vi.fn();
     return (
       <Scenario desc="Verify the app enter offline mode when API return 503 in the Ringout mode">
         <Given
@@ -101,7 +102,7 @@ export class RCI2621 extends Step {
             ((_, { app }) => {
               availabilityMonitor = app.container.got(AvailabilityMonitor)!;
               expect(availabilityMonitor).toBeTruthy();
-              retrySpy = jest.spyOn(availabilityMonitor, '_retry');
+              retrySpy = vi.spyOn(availabilityMonitor, '_retry');
             }) as StepFunction,
           ]}
         />

@@ -6,7 +6,7 @@ import type {
   Subscription,
   Service,
 } from './interface';
-import { isEqual as defaultIsEqual } from './utils/index';
+import { isEqual as defaultIsEqual } from './utils';
 
 const subscribe: Subscribe = (module, listener) => {
   if (typeof module !== 'object') {

@@ -14,11 +14,7 @@
         "id": "1",
         "name": "United States"
       },
-      "features": [
-        "SmsSender",
-        "CallerId",
-        "MmsSender"
-      ]
+      "features": ["SmsSender", "CallerId", "MmsSender"]
     },
     {
       "id": 298904004,
@@ -33,11 +29,7 @@
         "id": "1",
         "name": "United States"
       },
-      "features": [
-        "SmsSender",
-        "CallerId",
-        "MmsSender"
-      ]
+      "features": ["SmsSender", "CallerId", "MmsSender"]
     },
     {
       "id": 299378004,
@@ -52,11 +44,7 @@
         "id": "1",
         "name": "United States"
       },
-      "features": [
-        "SmsSender",
-        "CallerId",
-        "MmsSender"
-      ]
+      "features": ["SmsSender", "CallerId", "MmsSender"]
     },
     {
       "id": 299581004,
@@ -71,11 +59,7 @@
         "id": "39",
         "name": "Canada"
       },
-      "features": [
-        "SmsSender",
-        "CallerId",
-        "MmsSender"
-      ]
+      "features": ["SmsSender", "CallerId", "MmsSender"]
     },
     {
       "id": 298297004,
@@ -89,11 +73,7 @@
         "id": "1",
         "name": "United States"
       },
-      "features": [
-        "SmsSender",
-        "CallerId",
-        "MmsSender"
-      ]
+      "features": ["SmsSender", "CallerId", "MmsSender"]
     }
   ],
   "paging": {

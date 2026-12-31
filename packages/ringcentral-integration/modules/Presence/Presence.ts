@@ -28,8 +28,8 @@ import { Module } from '../../lib/di';
 import { proxify } from '../../lib/proxy/proxify';
 import { DataFetcherV2Consumer, DataSource } from '../DataFetcherV2';
 
-import type { Deps, UpdatePresenceParams } from './Presence.interface';
 import { dndStatus } from './dndStatus';
+import type { Deps, UpdatePresenceParams } from './Presence.interface';
 import { removeIntermediateCall } from './removeIntermediateCall';
 
 export const DEFAULT_TTL = 62 * 1000;
@@ -181,26 +181,31 @@ export class Presence extends DataFetcherV2Consumer<Deps, PresenceInfoModel> {
     if (activeCalls.length < totalActiveCalls) {
       return this.activeCalls;
     }
-    return map((activeCall) => {
-      const existingCall = this.activeCalls.find(
-        (call) => call.sessionId === activeCall.sessionId,
-      );
-      if (!existingCall) {
-        const normalizedCall = normalizeStartTime(normalizeFromTo(activeCall));
-        const startTime = Number(normalizedCall.startTime || timestamp);
-        const offset = Math.min(timestamp - startTime, 0);
+    return map(
+      (activeCall) => {
+        const existingCall = this.activeCalls.find(
+          (call) => call.sessionId === activeCall.sessionId,
+        );
+        if (!existingCall) {
+          const normalizedCall = normalizeStartTime(
+            normalizeFromTo(activeCall),
+          );
+          const startTime = Number(normalizedCall.startTime || timestamp);
+          const offset = Math.min(timestamp - startTime, 0);
+          return {
+            ...normalizedCall,
+            startTime,
+            offset,
+          };
+        }
         return {
-          ...normalizedCall,
-          startTime,
-          offset,
+          ...existingCall,
+          ...normalizeStartTime(normalizeFromTo(activeCall)),
         };
-      }
-      return {
-        ...existingCall,
-        ...normalizeStartTime(normalizeFromTo(activeCall)),
-      };
-      // @ts-expect-error TS(2345): Argument of type 'ActiveCallInfo[]' is not assigna... Remove this comment to see the full error message
-    }, removeIntermediateCall([], activeCalls));
+      },
+      // @ts-expect-error TS(2345): Argument of type 'ActiveCallInfo[]' is not assignable to parameter of type 'readonly (ActiveCallInfo[] | undefined)[]'.
+      removeIntermediateCall([], activeCalls),
+    );
   }
 
   protected _handleSubscription(message?: DetailedExtensionPresenceEvent) {

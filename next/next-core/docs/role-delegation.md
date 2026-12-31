@@ -8,24 +8,24 @@ Add role-based client delegation to `next-core` without changing the behavior or
 
 ## Scope
 
--   Generic `next-core` API. WebphoneV2 consumes it; it does not own the abstraction.
--   One domain role ID per invocation. A role may have one or many owners.
--   First-class system routes: `server`, `connectedClients`, `electedClient`, and `all`.
--   `electedClient` is the sticky, explicit-handoff successor to legacy `mainClient` election.
--   Static decorator configuration only. Runtime role selection remains an imperative API concern and is deferred.
--   Existing `server`, `mainClient`, `clients`, and `all` delegation remains unchanged.
+- Generic `next-core` API. WebphoneV2 consumes it; it does not own the abstraction.
+- One domain role ID per invocation. A role may have one or many owners.
+- First-class system routes: `server`, `connectedClients`, `electedClient`, and `all`.
+- `electedClient` is the sticky, explicit-handoff successor to legacy `mainClient` election.
+- Static decorator configuration only. Runtime role selection remains an imperative API concern and is deferred.
+- Existing `server`, `mainClient`, `clients`, and `all` delegation remains unchanged.
 
 ## Non-goals
 
--   Replacing existing `delegate()` consumers in this slice.
--   Multi-role/composite routing.
--   Modifying legacy `mainClient` election or its protocol.
--   Generic role liveness probes, lease heartbeats, or stale-owner detection.
--   Automatic active-client designation or focus-driven `electedClient` transfer.
--   Cross-application active-client policy. Prove an SF-specific role first; promote it to PortManager only if other integrations need the same proven behavior.
--   Application heartbeat or a second Webphone ownership registry.
--   Same-operation retry or cross-attempt invocation dedupe. A caught error followed by another call is a new operation.
--   Separate delivery-ACK and completion protocol. Add only when a concrete recovery workflow needs it.
+- Replacing existing `delegate()` consumers in this slice.
+- Multi-role/composite routing.
+- Modifying legacy `mainClient` election or its protocol.
+- Generic role liveness probes, lease heartbeats, or stale-owner detection.
+- Automatic active-client designation or focus-driven `electedClient` transfer.
+- Cross-application active-client policy. Prove an SF-specific role first; promote it to PortManager only if other integrations need the same proven behavior.
+- Application heartbeat or a second Webphone ownership registry.
+- Same-operation retry or cross-attempt invocation dedupe. A caught error followed by another call is a new operation.
+- Separate delivery-ACK and completion protocol. Add only when a concrete recovery workflow needs it.
 
 ## Role declaration
 
@@ -58,9 +58,9 @@ and logs definition mismatches.
 
 ```ts
 const focusedClientRole = {
-  role: 'integration.focusedClient',
-  allowMultiple: false,
-  autoElect: true,
+    role: 'integration.focusedClient',
+    allowMultiple: false,
+    autoElect: true,
 } as const satisfies RoleDefinition;
 
 await portManager.registerRole(focusedClientRole, { onAcquire, onRelease });
@@ -75,6 +75,11 @@ not registered a domain role. `electedClient` is the only system exception,
 and only topology-eligible instances may claim it.
 
 Registration is a one-time local declaration with server acknowledgement; await it before claiming. Duplicate registration is an explicit error. PortManager retains the declaration for the app-instance lifetime; ownership claims remain asynchronous actions.
+
+Client claims refresh that stored declaration and request ownership in one
+coordinator operation. Passing a definition to `claimRole()` declares a role
+without lifecycle callbacks when needed. This keeps claims valid across a
+transport rebind without turning duplicate public registration into a no-op.
 
 V1 has no `unregisterRole()`. Registrations live for the app instance lifetime; transport disconnect performs ownership cleanup. Add explicit unregistration only for a concrete dynamic-module use case.
 
@@ -114,8 +119,9 @@ await portManager.registerRole(mediaOwnerRole, {
 await portManager.claimRole(mediaOwnerRole.role);
 ```
 
-The decorated method returns `void` after every selected owner succeeds. Use
-`invokeRole()` when a caller needs explicit per-owner results.
+For a singleton role, the decorated method returns its owner's value. A
+multi-owner role returns `void` after every selected owner succeeds. Use
+`invokeRole()` when a caller needs explicit per-owner result envelopes.
 
 ```ts
 @delegateRole(mediaOwnerRole)
@@ -178,12 +184,12 @@ V1 deliberately does not add a heartbeat, automatic liveness test, focus-driven 
 
 Topology boundary:
 
-| Topology                   | Server                  | `electedClient`    | Explicit takeover              |
-| -------------------------- | ----------------------- | ------------------ | ------------------------------ |
-| Standalone Base, no port   | local app               | local app          | idempotent                     |
-| SharedWorker               | worker                  | browser client     | supported                      |
-| SharedTab                  | lock-owning browser tab | current server tab | server-only                    |
-| Base with explicit ports   | dedicated server        | dedicated server   | server-only                    |
+| Topology                 | Server                  | `electedClient`    | Explicit takeover |
+| ------------------------ | ----------------------- | ------------------ | ----------------- |
+| Standalone Base, no port | local app               | local app          | idempotent        |
+| SharedWorker             | worker                  | browser client     | supported         |
+| SharedTab                | lock-owning browser tab | current server tab | server-only       |
+| Base with explicit ports | dedicated server        | dedicated server   | server-only       |
 
 In SharedTab, `electedClient` follows server authority. Promotion advances its
 revision and fences the prior physical owner without transferring any domain
@@ -287,26 +293,27 @@ type RoleState =
       };
 ```
 
--   `roleState$`: stable snapshots only: `unavailable` and `owned`.
--   `roleTransition$`: all snapshots, including `acquiring` and `draining`.
--   Synchronized snapshots guarantee convergence on the latest state; they are
-    not a durable event log.
--   Failure details remain server/affected-owner diagnostics. Shared snapshots expose no raw error payload.
+- `roleState$`: stable snapshots only: `unavailable` and `owned`.
+- `roleTransition$`: all snapshots, including `acquiring` and `draining`.
+- Synchronized snapshots guarantee convergence on the latest state; they are
+  not a durable event log.
+- Failure details remain server/affected-owner diagnostics. Shared snapshots expose no raw error payload.
 
 ## Role invocation
 
 `delegateRole` and `invokeRole` are separate from legacy `delegate()`.
 
--   Singleton role: invoke its one owner.
--   `allowMultiple: true`: invoke every owner in the resolution snapshot, in parallel.
--   The default completion scope is `all`: a returned Promise resolves only after every selected owner completes.
--   `completion: 'local'` is explicit. It is valid only when the caller is a selected owner; it resolves after that local execution while peer owners continue.
--   A non-owner using `completion: 'local'` receives `RoleSourceNotOwnerError`.
--   Multi-owner `all` completion waits for every owner to settle by default, then reports all failures. First-failure rejection is an explicit opt-in for callers that need it.
--   Default success completion returns `void`. `collectResults: true` returns per-owner settled results. If any owner fails, `RoleAggregateError` extends `AggregateError` and exposes the complete result array.
--   `collectResults` is valid only with `completion: 'all'`; combining it with `completion: 'local'` is a configuration error.
--   Fire-and-forget callers intentionally do `void invocation.catch(handler)`.
--   A caught error followed by another invocation creates a new operation. V1 exposes no retry token or dedupe behavior.
+- Singleton role: invoke its one owner.
+- `allowMultiple: true`: invoke every owner in the resolution snapshot, in parallel.
+- The default completion scope is `all`: a returned Promise resolves only after every selected owner completes.
+- `completion: 'local'` is explicit. It is valid only when the caller is a selected owner; it resolves after that local execution while peer owners continue.
+- A non-owner using `completion: 'local'` receives `RoleSourceNotOwnerError`.
+- Multi-owner `all` completion waits for every owner to settle by default, then reports all failures. First-failure rejection is an explicit opt-in for callers that need it.
+- Default singleton success returns the owner's method value. Default multi-owner success returns `void` because no single return value is authoritative.
+- `collectResults: true` returns per-owner settled results for either cardinality. If any owner fails, `RoleAggregateError` extends `AggregateError` and exposes the complete result array.
+- `collectResults` is valid only with `completion: 'all'`; combining it with `completion: 'local'` is a configuration error.
+- Fire-and-forget callers intentionally do `void invocation.catch(handler)`.
+- A caught error followed by another invocation creates a new operation. V1 exposes no retry token or dedupe behavior.
 
 Each owner receives one targeted RPC containing the resolved role revision. It validates fencing before method execution and returns normal completion or an error. Transport, stale-owner, and method failures are one invocation failure to the caller. The caller decides whether to call again or take another business action. A separate delivery ACK/completion protocol is deferred until a concrete recovery need exists.
 
@@ -326,17 +333,17 @@ Do not use `all` to mutate authoritative application state, `@state`, or storage
 
 ## Follow-up implementation details
 
--   Final public TypeScript names for result records and `RoleAggregateError` fields.
--   Characterization test matrix and documentation links in `README.md`.
+- Final public TypeScript names for result records and `RoleAggregateError` fields.
+- Characterization test matrix and documentation links in `README.md`.
 
 ## Implementation boundary
 
 Expected implementation area after design approval:
 
--   `libs/next-core/src/modules/PortManager.ts`: authoritative registry, lifecycle, state streams, targeted control protocol.
--   `libs/next-core/src/lib/decorators/`: `delegateRole` and imperative `invokeRole` exports.
--   `libs/next-core/test/features/`: legacy delegate characterization gates plus role protocol tests.
--   `libs/next-core/README.md`: link this document and public API summary.
+- `libs/next-core/src/modules/PortManager.ts`: authoritative registry, lifecycle, state streams, targeted control protocol.
+- `libs/next-core/src/lib/decorators/`: `delegateRole` and imperative `invokeRole` exports.
+- `libs/next-core/test/features/`: legacy delegate characterization gates plus role protocol tests.
+- `libs/next-core/README.md`: link this document and public API summary.
 
 Lifecycle and invocation delivery reuse `reactant-share` targeted `clientIds`.
 Role snapshots use normal synchronized application state so every instance can
@@ -356,19 +363,19 @@ every role through the same membership mechanism.
 
 All roles share:
 
--   A stable definition.
--   Owner resolution.
--   Invocation routing.
--   Completion options and result aggregation.
--   Observable state.
--   Revision and fencing policy where ownership is mutable.
+- A stable definition.
+- Owner resolution.
+- Invocation routing.
+- Completion options and result aggregation.
+- Observable state.
+- Revision and fencing policy where ownership is mutable.
 
 Membership remains role-specific:
 
--   Domain roles use application registration.
--   `server`, `connectedClients`, and `all` derive membership from topology.
--   `electedClient` is PortManager-managed and uses topology-specific
-    eligibility.
+- Domain roles use application registration.
+- `server`, `connectedClients`, and `all` derive membership from topology.
+- `electedClient` is PortManager-managed and uses topology-specific
+  eligibility.
 
 The implementation should centralize these policies and remove scattered
 `role === '...'`, reserved-role, and topology checks. It should not turn every
@@ -456,11 +463,11 @@ The active coordinator structurally validates every candidate's definition
 against the first accepted definition for that role. A mismatch is an
 invariant violation:
 
--   Log it through PortManager's logger at error level.
--   Include role ID, both definitions, participant/client ID, and topology.
--   Exclude the mismatched instance from that role's candidates.
--   Reject its claims with `RoleDefinitionMismatchError`.
--   Do not automatically reload the page from PortManager.
+- Log it through PortManager's logger at error level.
+- Include role ID, both definitions, participant/client ID, and topology.
+- Exclude the mismatched instance from that role's candidates.
+- Reject its claims with `RoleDefinitionMismatchError`.
+- Do not automatically reload the page from PortManager.
 
 Automatic stale-build reload is deferred because core lacks reliable build
 identity and an unguarded reload can loop indefinitely.
@@ -558,11 +565,11 @@ would duplicate `server` and `connectedClients` state and allow drift.
 Do not add a new public topology abstraction in this pass. Use current
 `createSharedApp`/PortDetector facts:
 
--   `sharedAppOptions.type`
--   `shared`
--   `isWorkerMode`
--   `isServer`
--   `isClient`
+- `sharedAppOptions.type`
+- `shared`
+- `isWorkerMode`
+- `isServer`
+- `isClient`
 
 The important distinction is not only `type: 'Base'`. Base without a port is a
 standalone app; Base with explicit ports is a real client/server topology used
@@ -580,39 +587,39 @@ Current supported behavior:
 
 Sticky-server examples include:
 
--   A Chrome extension with an offscreen page as server and visible extension
-    pages as clients.
--   An Electron/desktop server with web or embedded third-party clients
-    connected through WebSocket transports.
+- A Chrome extension with an offscreen page as server and visible extension
+  pages as clients.
+- An Electron/desktop server with web or embedded third-party clients
+  connected through WebSocket transports.
 
 For sticky-server models, server death ends the application. No server
 promotion or recovery protocol is required.
 
 SharedTab use is increasingly rare. Keep its current behavior simple:
 
--   `server` follows the current lock-owning server tab.
--   `electedClient` follows that server tab.
--   A promoted SharedTab server therefore becomes the elected owner.
--   Do not preserve independent elected ownership across promotion in this
-    pass.
+- `server` follows the current lock-owning server tab.
+- `electedClient` follows that server tab.
+- A promoted SharedTab server therefore becomes the elected owner.
+- Do not preserve independent elected ownership across promotion in this
+  pass.
 
 Eligibility determines claim behavior without a dedicated
 “SharedWorker-only” error:
 
--   Standalone local claim is idempotent.
--   SharedWorker client claim may request handoff.
--   SharedTab server claim is idempotent; a client is ineligible.
--   Sticky-server claim is idempotent on server; clients are ineligible.
+- Standalone local claim is idempotent.
+- SharedWorker client claim may request handoff.
+- SharedTab server claim is idempotent; a client is ineligible.
+- Sticky-server claim is idempotent on server; clients are ineligible.
 
 Applications with topology-dependent capability placement should use a domain
 role rather than forcing that policy into `electedClient`. Historical Webphone
 behavior illustrates this:
 
--   SharedWorker: browser clients can register as media-owner candidates because
-    SIP.js cannot run in the worker.
--   SharedTab: server tab can register as the media owner.
--   Offscreen/Electron server: dedicated server can register as media owner.
--   Standalone: local app registers.
+- SharedWorker: browser clients can register as media-owner candidates because
+  SIP.js cannot run in the worker.
+- SharedTab: server tab can register as the media owner.
+- Offscreen/Electron server: dedicated server can register as media owner.
+- Standalone: local app registers.
 
 The domain module decides whether to call `registerRole` from the runtime facts.
 PortManager should not learn SIP.js, DOM, media, or Electron capability policy.
@@ -630,11 +637,11 @@ _registerSystemClient({ clientId });
 
 The coordinator uses this event to:
 
--   Refresh the `connectedClients` snapshot.
--   Refresh the derived `all` snapshot.
--   Admit the client to `electedClient` only when the topology policy makes the
-    client eligible.
--   Publish synchronized system-role snapshots.
+- Refresh the `connectedClients` snapshot.
+- Refresh the derived `all` snapshot.
+- Admit the client to `electedClient` only when the topology policy makes the
+  client eligible.
+- Publish synchronized system-role snapshots.
 
 This replaces an electedClient-specific startup-registration control message.
 It is private PortManager coordination, not a domain API.
@@ -652,15 +659,15 @@ deadlock because the target RPC listener is not installed yet.
 
 `connectedClients` can legitimately have no owners:
 
--   Before a SharedWorker browser client connects.
--   In a server-only sticky deployment.
--   During disconnect churn.
+- Before a SharedWorker browser client connects.
+- In a server-only sticky deployment.
+- During disconnect churn.
 
 Empty membership does not make the role unavailable:
 
--   Invocation succeeds as a no-op.
--   `collectResults: true` returns `[]`.
--   Its observable state uses the common `owners` field with `owners: []`.
+- Invocation succeeds as a no-op.
+- `collectResults: true` returns `[]`.
+- Its observable state uses the common `owners` field with `owners: []`.
 
 `all` invokes the server even when there are no clients.
 
@@ -672,9 +679,9 @@ state shape in this pass.
 Derived system roles use fixed revision `0` and have no acquiring/draining
 transitions:
 
--   `server`
--   `connectedClients`
--   `all`
+- `server`
+- `connectedClients`
+- `all`
 
 `server` is a logical alias for the current coordinator:
 
@@ -688,8 +695,8 @@ transfer ownership. Subsequent invocations route through the new coordinator.
 
 Mutable roles use normal revisions and fencing:
 
--   `electedClient`
--   Domain roles
+- `electedClient`
+- Domain roles
 
 Remove any broad rule that lets every reserved role execute with revision `0`.
 Only definitions with fixed derived membership may use the fixed revision.
@@ -704,19 +711,19 @@ Use one `RoleState` contract with `owners` for domain and system roles.
 
 Expected system snapshots:
 
--   `server`: stable `owned`, current logical server owner, revision `0`.
--   `connectedClients`: stable `owned`, current clients, possibly empty,
-    revision `0`.
--   `all`: stable `owned`, server plus current clients, revision `0`.
--   `electedClient`: mutable `owned`/`unavailable` plus
-    `acquiring`/`draining` transitions and normal revision.
+- `server`: stable `owned`, current logical server owner, revision `0`.
+- `connectedClients`: stable `owned`, current clients, possibly empty,
+  revision `0`.
+- `all`: stable `owned`, server plus current clients, revision `0`.
+- `electedClient`: mutable `owned`/`unavailable` plus
+  `acquiring`/`draining` transitions and normal revision.
 
 Publish derived snapshots after:
 
--   Initial startup.
--   Internal system-client registration.
--   Client disconnect.
--   SharedTab server promotion.
+- Initial startup.
+- Internal system-client registration.
+- Client disconnect.
+- SharedTab server promotion.
 
 Synchronized snapshots remain current observable state, not an event log.
 
@@ -733,10 +740,10 @@ client could therefore register or claim successfully and still receive
 
 Resolution:
 
--   Base without a port is standalone and resolves locally.
--   Base with explicit ports is sticky client/server topology.
--   Explicit clients delegate mutable/system routing to the server.
--   `electedClient` resolves to the dedicated server under the scoped policy.
+- Base without a port is standalone and resolves locally.
+- Base with explicit ports is sticky client/server topology.
+- Explicit clients delegate mutable/system routing to the server.
+- `electedClient` resolves to the dedicated server under the scoped policy.
 
 #### SharedTab promotion reset
 
@@ -746,12 +753,12 @@ created a new elected record and silently replaced a surviving owner.
 
 Resolution for the current scope:
 
--   Do not promise independent elected ownership in SharedTab.
--   `electedClient` follows current server authority.
--   Promotion intentionally moves elected ownership to the promoted server.
--   Advance elected revision and fence stale ownership through the normal
-    mutable-role path.
--   Full independent ownership recovery remains roadmap work.
+- Do not promise independent elected ownership in SharedTab.
+- `electedClient` follows current server authority.
+- Promotion intentionally moves elected ownership to the promoted server.
+- Advance elected revision and fence stale ownership through the normal
+  mutable-role path.
+- Full independent ownership recovery remains roadmap work.
 
 ### Immediate validation matrix
 
@@ -774,12 +781,13 @@ Add or update focused tests for:
 12. SharedTab system roles follow current server before and after promotion.
 13. `connectedClients` and `all` snapshots update on client registration and
     disconnect.
-14. Empty `connectedClients` with `collectResults: true` returns `[]`.
-15. Derived roles execute with revision `0`; elected/domain roles require their
+14. Singleton delegation returns its owner's method value by default.
+15. Empty `connectedClients` with `collectResults: true` returns `[]`.
+16. Derived roles execute with revision `0`; elected/domain roles require their
     current mutable revision.
-16. Existing claim synchronization, release rejection, aggregation, deadlines,
+17. Existing claim synchronization, release rejection, aggregation, deadlines,
     and transition tests continue passing.
-17. Initialization remains safe under fake timers and does not deadlock before
+18. Initialization remains safe under fake timers and does not deadlock before
     client RPC listeners are installed.
 
 Validation commands should remain focused:
@@ -787,8 +795,6 @@ Validation commands should remain focused:
 ```sh
 yarn workspace @ringcentral-integration/next-core test delegateRole.test.tsx --runInBand
 yarn workspace @ringcentral-integration/next-core tsc-check
-yarn workspace @ringcentral-integration/delegate-role-demo build
-yarn workspace @ringcentral-integration/delegate-role-demo test
 git diff --check
 ```
 

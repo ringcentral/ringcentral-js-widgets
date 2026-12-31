@@ -5,6 +5,8 @@
   "compilerOptions": {
     "outDir": "../../build/i18n",
     "noEmit": false,
+    "module": "commonjs",
+    "moduleResolution": "bundler",
     "sourceMap": true
   }
 }

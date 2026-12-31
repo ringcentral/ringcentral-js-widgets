@@ -8,7 +8,7 @@ export const getLocalMfeMeta = ({
   return Object.entries(modules).reduce(
     (acc, [name, { dependencies, exposes, ...config }]) =>
       Object.assign(acc, {
-        [`${prefix}${name}`]: onlyVersion ? config.version ?? '*' : config,
+        [`${prefix}${name}`]: onlyVersion ? (config.version ?? '*') : config,
       }),
     {},
   );

@@ -11,6 +11,7 @@ import React from 'react';
 import type { ChangeEvent, FC } from 'react';
 
 import { t } from '../i18n';
+
 import styles from '../styles.scss';
 
 export const SelectDevice = ({ children, label, ...props }: RcSelectProps) => (

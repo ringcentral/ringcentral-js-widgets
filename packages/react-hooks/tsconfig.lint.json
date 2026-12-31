@@ -5,7 +5,7 @@
     "./**/*.tsx",
     "./typings/**/*",
     "../ringcentral-integration/typings/**/*",
-    "../ringcentral-widgets/typings/**/*",
+    "../ringcentral-widgets/typings/**/*.d.ts",
     "../test-utils/lib/global.d.ts"
   ],
   "compilerOptions": {

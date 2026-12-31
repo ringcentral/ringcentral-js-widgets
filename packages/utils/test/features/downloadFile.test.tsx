@@ -2,6 +2,7 @@ import {
   createMockAction,
   waitForRenderReady,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import {
   downloadFileWithIframeCors,
@@ -17,8 +18,8 @@ afterEach(() => {
 
 describe('downloadFile', () => {
   it('should call window.open with url and _self when isSafari returns true', () => {
-    const spy = jest.spyOn(global.window, 'open');
-    jest.spyOn(utils, 'isSafari').mockReturnValue(true);
+    const spy = vi.spyOn(global.window, 'open');
+    vi.spyOn(utils, 'isSafari').mockReturnValue(true);
     const url = 'http://example.com';
     const filename = 'test.txt';
     downloadFile(url, filename);
@@ -26,8 +27,8 @@ describe('downloadFile', () => {
   });
 
   it('should create a link element and dispatch a click event when isSafari returns false', () => {
-    const spy = jest.spyOn(global.window.document, 'createElement');
-    jest.spyOn(utils, 'isSafari').mockReturnValue(false);
+    const spy = vi.spyOn(global.window.document, 'createElement');
+    vi.spyOn(utils, 'isSafari').mockReturnValue(false);
     const url = 'http://example.com';
     const filename = 'test.txt';
     downloadFile(url, filename);
@@ -37,8 +38,8 @@ describe('downloadFile', () => {
 
 describe('downloadFileWithIframe', () => {
   it('should call window.open with url and _self when isSafari returns true', () => {
-    const spy = jest.spyOn(global.window, 'open');
-    jest.spyOn(utils, 'isSafari').mockReturnValue(true);
+    const spy = vi.spyOn(global.window, 'open');
+    vi.spyOn(utils, 'isSafari').mockReturnValue(true);
     const url = 'http://example.com';
     const filename = 'test.txt';
     downloadFileWithIframe(url, filename);
@@ -46,8 +47,8 @@ describe('downloadFileWithIframe', () => {
   });
 
   it('should create an iframe element and append it to the body when isSafari returns false', () => {
-    const spy = jest.spyOn(global.window.document, 'createElement');
-    jest.spyOn(utils, 'isSafari').mockReturnValue(false);
+    const spy = vi.spyOn(global.window.document, 'createElement');
+    vi.spyOn(utils, 'isSafari').mockReturnValue(false);
     const url = 'http://example.com';
     const filename = 'test.txt';
     downloadFileWithIframe(url, filename);
@@ -55,47 +56,43 @@ describe('downloadFileWithIframe', () => {
   });
 
   it('should call sleep with the given serverResponseTime', async () => {
-    const spy = jest.spyOn(sleep, 'sleep');
+    const spy = vi.spyOn(sleep, 'sleep');
     const url = 'http://example.com';
     const filename = 'test.txt';
     const serverResponseTime = 20000;
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const iframe = document.createElement('iframe') as HTMLIFrameElement;
     const action = createMockAction();
-    jest
-      .spyOn(iframe, 'addEventListener')
-      .mockImplementation(action.addListener);
+    vi.spyOn(iframe, 'addEventListener').mockImplementation(action.addListener);
     Object.defineProperty(iframe, 'contentWindow', {
       writable: true,
       value: {
-        postMessage: jest.fn(),
+        postMessage: vi.fn(),
         document: {
-          createElement: jest.fn(),
+          createElement: vi.fn(),
         },
       },
     });
 
-    jest
-      .spyOn(global.window.document, 'createElement')
-      .mockImplementation(() => {
-        return iframe as any;
-      });
+    vi.spyOn(global.window.document, 'createElement').mockImplementation(() => {
+      return iframe as any;
+    });
 
     const promise = downloadFileWithIframe(url, filename, serverResponseTime);
     expect(document.querySelector('iframe')).toBeInTheDocument();
-    const removeSpy = jest.spyOn(HTMLIFrameElement.prototype, 'remove');
+    const removeSpy = vi.spyOn(HTMLIFrameElement.prototype, 'remove');
 
-    jest.advanceTimersByTime(serverResponseTime);
+    vi.advanceTimersByTime(serverResponseTime);
     expect(spy).toHaveBeenCalledWith(serverResponseTime);
     action.action$.next(['load', undefined]);
 
     expect(iframe.contentWindow!.document.createElement).toHaveBeenCalled();
-    jest.useRealTimers();
+    vi.useRealTimers();
     await promise;
     await waitForRenderReady();
 
     expect(removeSpy).toHaveBeenCalled();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 });
 
@@ -103,17 +100,15 @@ describe('downloadFileWithIframeCors', () => {
   it('should create an iframe element and append it to the body', () => {
     const iframe = document.createElement('iframe') as HTMLIFrameElement;
     const action = createMockAction();
-    jest
-      .spyOn(iframe, 'addEventListener')
-      .mockImplementation(action.addListener);
+    vi.spyOn(iframe, 'addEventListener').mockImplementation(action.addListener);
     Object.defineProperty(iframe, 'contentWindow', {
       writable: true,
       value: {
-        postMessage: jest.fn(),
+        postMessage: vi.fn(),
       },
     });
 
-    const spy = jest
+    const spy = vi
       .spyOn(global.window.document, 'createElement')
       .mockImplementation(() => {
         return iframe as any;
@@ -135,7 +130,7 @@ describe('downloadFileWithIframeCors', () => {
       filename,
     });
 
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('should set the iframe src to the provided URL', () => {
@@ -156,11 +151,11 @@ describe('downloadFileWithIframeCors', () => {
   });
 
   it('should call sleep with the given serverResponseTime', async () => {
-    const spy = jest.spyOn(sleep, 'sleep');
+    const spy = vi.spyOn(sleep, 'sleep');
     const url = 'http://example.com';
     const filename = 'test.txt';
     const serverResponseTime = 20000;
-    jest.useFakeTimers();
+    vi.useFakeTimers();
 
     const promise = downloadFileWithIframeCors(
       url,
@@ -168,12 +163,12 @@ describe('downloadFileWithIframeCors', () => {
       serverResponseTime,
     );
     expect(document.querySelector('iframe')).toBeInTheDocument();
-    const removeSpy = jest.spyOn(HTMLIFrameElement.prototype, 'remove');
+    const removeSpy = vi.spyOn(HTMLIFrameElement.prototype, 'remove');
 
-    jest.advanceTimersByTime(serverResponseTime);
+    vi.advanceTimersByTime(serverResponseTime);
     expect(spy).toHaveBeenCalledWith(serverResponseTime);
 
-    jest.useRealTimers();
+    vi.useRealTimers();
     await promise;
     await waitForRenderReady();
 

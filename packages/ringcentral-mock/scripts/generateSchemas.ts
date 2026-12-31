@@ -65,9 +65,9 @@ export const generateSchemas = (doc: OpenAPIV3.Document, outputDir: string) => {
             // The original document may be missing the interface type
             schemas[key] = (response as OpenAPIV3.ReferenceObject).$ref
               ? { $ref: (response as OpenAPIV3.ReferenceObject).$ref }
-              : (response as OpenAPIV3.ResponseObject).content?.[
+              : ((response as OpenAPIV3.ResponseObject).content?.[
                   'application/json'
-                ]?.schema ?? (response as OpenAPIV3.ResponseObject).content;
+                ]?.schema ?? (response as OpenAPIV3.ResponseObject).content);
             return schemas;
           },
           {},

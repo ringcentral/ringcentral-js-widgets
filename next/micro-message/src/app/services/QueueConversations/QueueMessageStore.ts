@@ -1,3 +1,4 @@
+import type GetMessageInfoResponse from '@rc-ex/core/lib/definitions/GetMessageInfoResponse';
 import { subscriptionFilters } from '@ringcentral-integration/commons/enums/subscriptionFilters';
 import { directionlessMessageIsUnread } from '@ringcentral-integration/commons/lib/messageHelper';
 import {
@@ -24,13 +25,17 @@ import {
   PortManager,
   takeUntilAppDestroy,
 } from '@ringcentral-integration/next-core';
+import { sleep } from '@ringcentral-integration/utils';
 import {
+  concatMap,
+  delay,
   distinctUntilChanged,
   EMPTY,
   map,
   merge,
   pairwise,
   startWith,
+  Subject,
   switchMap,
   tap,
 } from 'rxjs';
@@ -47,6 +52,8 @@ import type {
   name: 'QueueMessageStore',
 })
 export class QueueMessageStore extends MessageStoreBase {
+  private preInsertMessage$ = new Subject<void>();
+
   constructor(
     protected override _toast: Toast,
     protected override _auth: Auth,
@@ -81,7 +88,7 @@ export class QueueMessageStore extends MessageStoreBase {
         ..._messageStoreOptions,
         messageType: ['SMS'],
         messageStoreKey: 'queueMessageStore',
-        limitDateFrom: false,
+        limitDateFrom: true,
         fSyncRequestParams: {
           owner: 'Shared',
           messageType: 'SMS',
@@ -159,7 +166,7 @@ export class QueueMessageStore extends MessageStoreBase {
           this.logger.log(
             'from permission become no permission, reset queue message data',
           );
-          void this._updateData(null);
+          void this._resetData();
         }
       }),
       distinctUntilChanged(),
@@ -180,13 +187,24 @@ export class QueueMessageStore extends MessageStoreBase {
       }),
     );
 
-    const sharedSmsEvent$ = subscription.fromMessage$(/\/shared-sms$/).pipe(
-      switchMap(async () => {
+    const sharedSmsEvent$ = merge(
+      subscription.fromMessage$(/\/shared-sms$/),
+      this.preInsertMessage$.pipe(
+        // backend not emit outbound message, we simulate sync after 5s to avoid missing updates
+        delay(5000),
+      ),
+    ).pipe(
+      // Retain each notification and finish its sync before processing the next.
+      concatMap(async () => {
         try {
           await this.fetchData({ passive: true });
         } catch (error) {
           this.logger.error('Shared SMS incremental sync failed', error);
         }
+        // RCINT-50247: shared SMS notifications can precede message-store updates.
+        // Give the store five seconds after each sync (including failures) before
+        // starting the next queued sync. The first notification syncs immediately.
+        await sleep(5_000);
       }),
     );
 
@@ -206,13 +224,14 @@ export class QueueMessageStore extends MessageStoreBase {
 
   @delegate('server')
   async _resetForEligibleGrantChange() {
-    if (this.data !== null) {
-      await this._updateData(null);
-    }
+    await this._resetData({ refetch: this._hasPermission });
+  }
 
-    if (this._hasPermission) {
-      this.logger.log('eligibleGrantIds changed, fetch new queue message data');
-      await this.fetchData({ passive: true });
-    }
+  @delegate('server')
+  override async pushMessages(
+    _records: (GetMessageInfoResponse | undefined)[],
+  ) {
+    this.preInsertMessage$.next();
+    super.pushMessages(_records);
   }
 }

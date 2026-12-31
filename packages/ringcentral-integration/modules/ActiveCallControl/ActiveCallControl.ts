@@ -1701,20 +1701,26 @@ export class ActiveCallControl extends RcModuleV2<Deps> {
 
   @computed((that: ActiveCallControl) => [that.sessions, that.timestamp])
   get activeSessions() {
-    return this.sessions.reduce((accumulator, session) => {
-      const { id } = session;
-      accumulator[id!] = normalizeSession({ session });
-      return accumulator;
-    }, {} as Record<string, Partial<ActiveSession>>);
+    return this.sessions.reduce(
+      (accumulator, session) => {
+        const { id } = session;
+        accumulator[id!] = normalizeSession({ session });
+        return accumulator;
+      },
+      {} as Record<string, Partial<ActiveSession>>,
+    );
   }
 
   @computed((that: ActiveCallControl) => [that._deps.presence.calls])
   get sessionIdToTelephonySessionIdMapping() {
-    return this._deps.presence.calls.reduce((accumulator, call) => {
-      const { telephonySessionId, sessionId } = call;
-      accumulator[sessionId!] = telephonySessionId!;
-      return accumulator;
-    }, {} as Record<string, string>);
+    return this._deps.presence.calls.reduce(
+      (accumulator, call) => {
+        const { telephonySessionId, sessionId } = call;
+        accumulator[sessionId!] = telephonySessionId!;
+        return accumulator;
+      },
+      {} as Record<string, string>,
+    );
   }
 
   /**

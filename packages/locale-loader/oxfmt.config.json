@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../node_modules/oxfmt/configuration_schema.json",
+  "arrowParens": "always",
+  "bracketSameLine": false,
+  "bracketSpacing": true,
+  "endOfLine": "lf",
+  "printWidth": 80,
+  "singleQuote": true,
+  "sortPackageJson": false,
+  "trailingComma": "all"
+}

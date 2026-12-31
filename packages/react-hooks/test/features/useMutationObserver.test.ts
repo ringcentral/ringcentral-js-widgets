@@ -1,4 +1,5 @@
 import { renderHook } from '@testing-library/react';
+import { vi, type Mock } from 'vitest';
 
 import {
   useMutationObserver,
@@ -7,20 +8,20 @@ import {
 
 describe('useMutationObserver', () => {
   let target: HTMLElement;
-  let callback: jest.Mock;
+  let callback: Mock;
   let options: MutationObserverInit;
-  let mutationObserverObserve: jest.Mock<any, any, any>;
-  let mutationObserverDisconnect: jest.Mock<any, any, any>;
+  let mutationObserverObserve: Mock<(...args: any) => any>;
+  let mutationObserverDisconnect: Mock<(...args: any) => any>;
   let pageMutationCallback: (...any: any[]) => void;
 
   beforeEach(() => {
     target = document.createElement('div');
-    callback = jest.fn();
+    callback = vi.fn();
     options = { attributes: true };
     document.body.appendChild(target);
 
-    mutationObserverObserve = jest.fn();
-    mutationObserverDisconnect = jest.fn();
+    mutationObserverObserve = vi.fn();
+    mutationObserverDisconnect = vi.fn();
     // Mock MutationObserver
     global.MutationObserver = class {
       observe = mutationObserverObserve;

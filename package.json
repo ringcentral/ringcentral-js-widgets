@@ -9,9 +9,14 @@
   ],
   "scripts": {
     "setup": "echo \"Error: no setup specified\" && exit 0",
-    "postinstall": "patch-package",
+    "postinstall": "patch-package && node scripts/shim-typescript-compiler-api.js && node scripts/patch-lodash-exports.js",
     "prepare": "husky",
     "start": "npm start -w @ringcentral-integration/app-demo",
+    "lint": "oxlint . --quiet",
+    "lint:fix": "oxlint . --fix",
+    "format": "node ./scripts/oxfmt-api.mjs --write",
+    "oxfmt": "node ./scripts/oxfmt-api.mjs",
+    "format-changed": "node ./scripts/format-changed.js",
     "release": "yarn workspace @ringcentral-integration/widgets release && yarn workspace @ringcentral-integration/commons release",
     "commons:test": "yarn workspace @ringcentral-integration/commons test",
     "docs": "yarn workspace ringcentral-widgets-docs start",
@@ -24,8 +29,10 @@
   "devDependencies": {
     "@rc-ex/debug": "1.2.3",
     "@ringcentral-integration/babel-settings": "*",
-    "@ringcentral/spring-theme": "^1.12.0",
+    "@ringcentral/spring-theme": "1.13.0",
     "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^14.3.1",
+    "@testing-library/user-event": "^14.6.1",
     "@types/fs-extra": "^11.0.4",
     "@types/glob": "^8.1.0",
     "@types/inquirer": "^6.5.0",
@@ -34,13 +41,21 @@
     "@types/react-dom": "^18.3.7",
     "@types/through2": "^2.0.41",
     "@types/uuid": "^10.0.0",
+    "@typescript/typescript6": "6.0.2",
+    "@vitest/coverage-istanbul": "5.0.1",
+    "@vitest/coverage-v8": "5.0.1",
+    "@vitest/ui": "5.0.1",
     "commitizen": "^4.3.1",
     "core-js": "^3.9.1",
     "cz-conventional-changelog": "^2.1.0",
-    "eslint-settings": "*",
     "husky": "^9.1.7",
+    "ignore": "^5.3.2",
+    "jsdom": "^26.0.0",
     "observable-hooks": "^4.2.1",
+    "oxfmt": "0.67.0",
+    "oxlint": "1.82.0",
     "patch-package": "^8.0.1",
+    "picomatch": "^2.3.2",
     "postcss": "^8.5.29",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -48,13 +63,16 @@
     "react-redux": "^8.1.3",
     "react-router": "^5.3.1",
     "react-router-dom": "^5.3.1",
+    "react-test-renderer": "18.3.1",
     "reactant-share": "^0.150.0",
     "reactant-web": "^0.150.0",
     "serialize-error": "^7.0.1",
     "tailwindcss": "^3.4.7",
     "ts-node": "^10.9.2",
-    "typescript": "5.7.3",
-    "typescript-plugin-css-modules": "^5.2.0"
+    "typescript": "7.0.2",
+    "typescript-plugin-css-modules": "^5.2.0",
+    "vite": "^6.4.0",
+    "vitest": "5.0.1"
   },
   "config": {
     "commitizen": {
@@ -62,7 +80,7 @@
     }
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
   },
   "dependencies": {
     "execa": "^9.6.1",

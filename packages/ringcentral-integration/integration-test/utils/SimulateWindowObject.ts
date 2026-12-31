@@ -58,7 +58,7 @@ export default function SimulateWindowObject(
     RTCPeerConnection: { value: true },
   });
 
-  mockDevice(isMockDevices ? mockDevices ?? defaultDevices : []);
+  mockDevice(isMockDevices ? (mockDevices ?? defaultDevices) : []);
 
   if (!HTMLMediaElement.prototype || !HTMLMediaElement.prototype.setSinkId) {
     Object.defineProperties(HTMLMediaElement.prototype, {

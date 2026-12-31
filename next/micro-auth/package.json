@@ -20,12 +20,14 @@
     "release": "yarn gulp release",
     "serve": "http-server build/rc --cors -p 8083 -g",
     "gulp": "gulp --require @ringcentral-integration/babel-settings/lib/register.js",
-    "lint": "yarn eslint . --quiet",
+    "lint": "yarn oxlint . --quiet",
     "test": "yarn run-test",
+    "ut": "yarn test --test-scope=ut",
+    "it": "yarn test --test-scope=it",
     "e2e": "echo 'todo e2e'",
     "start": "yarn gulp devServer",
     "tsc-check": "yarn tsc --project tsconfig.lint.json --noEmit",
-    "update-snapshot": "yarn test --testMatch='**/*.snapshot.*.(ts|tsx|js)' -u"
+    "update-snapshot": "yarn test .snapshot. -u"
   },
   "dependencies": {
     "@ringcentral-integration/commons": "*",

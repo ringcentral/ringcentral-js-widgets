@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
+import { vi } from 'vitest';
 
 import { TimeSlotsGrid } from './TimeSlotsGrid';
 
@@ -18,7 +19,7 @@ describe('TimeSlotsGrid', () => {
   };
 
   it('highlights the selected slot and passes the original slot on click', () => {
-    const selectTime = jest.fn();
+    const selectTime = vi.fn();
 
     render(
       <TimeSlotsGrid
@@ -43,7 +44,7 @@ describe('TimeSlotsGrid', () => {
   });
 
   it('supports multiple selected times and disables remaining slots', () => {
-    const selectTime = jest.fn();
+    const selectTime = vi.fn();
 
     render(
       <TimeSlotsGrid

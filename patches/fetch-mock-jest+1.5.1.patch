@@ -1,0 +1,52 @@
+diff --git a/node_modules/fetch-mock-jest/jestify.js b/node_modules/fetch-mock-jest/jestify.js
+index 79107bf..398cfda 100644
+--- a/node_modules/fetch-mock-jest/jestify.js
++++ b/node_modules/fetch-mock-jest/jestify.js
+@@ -2,19 +2,35 @@
+ require('./jest-extensions');
+ 
+ const jestify = (fetchMockInstance) => {
+-	const jestifiedInstance = new Proxy(fetchMockInstance, {
+-		get: (originalFetchMock, name) => {
+-			if (name === 'sandbox') {
+-				return new Proxy(originalFetchMock[name], {
+-					apply: (func, thisArg, args) => {
+-						const sandboxedFetchMock = func.apply(originalFetchMock, args);
+-						return jestify(sandboxedFetchMock);
+-					},
+-				});
+-			}
+-			return originalFetchMock[name];
++/* patched for vitest: see patches/fetch-mock-jest+1.5.1.patch */
++	// make the proxy a function so both jest and vitest recognize it as a
++	// spy object (vitest's isMockFunction requires `typeof fn === 'function'`)
++	// get/set traps forward to the real fetch-mock instance (the closure
++	// variable) instead of the proxy target, so property assignments such as
++	// fetchHandler/_isMockFunction/mock stay visible through the proxy
++	const jestifiedInstance = new Proxy(
++		function fetchMockProxy(...args) {
++			return fetchMockInstance.fetchHandler(...args);
+ 		},
+-	});
++		{
++			get: (_target, name) => {
++				if (name === 'sandbox') {
++					return new Proxy(fetchMockInstance[name], {
++						apply: (func, thisArg, args) => {
++							const sandboxedFetchMock = func.apply(fetchMockInstance, args);
++							return jestify(sandboxedFetchMock);
++						},
++					});
++				}
++				return Reflect.get(fetchMockInstance, name);
++			},
++			has: (_target, name) => Reflect.has(fetchMockInstance, name),
++			set: (_target, name, value) => {
++				Reflect.set(fetchMockInstance, name, value);
++				return true;
++			},
++		}
++	);
+ 
+ 	// spy on the fetch handler so we can use all the
+ 	// jest function assertions on it

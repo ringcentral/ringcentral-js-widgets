@@ -18,7 +18,7 @@ import {
   UIProps,
   useConnector,
 } from '@ringcentral-integration/next-core';
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   distinctUntilChanged,
   filter,
@@ -191,6 +191,16 @@ export class CallDetailView extends RcViewModule {
 
   component(props: CallDetailViewProps) {
     const { current: uiFunctions } = useRef(this.getUIFunctions(props));
+
+    this._router.useParams<{ callLogId: string }>(({ callLogId }) => {
+      this._callViewState.setCallDetailRouteTelephonySessionId(callLogId);
+    });
+
+    useEffect(
+      () => () =>
+        this._callViewState.setCallDetailRouteTelephonySessionId(null),
+      [],
+    );
 
     const { currentCallLog, ..._props } = useConnector(() => {
       const uiProps = this.getUIProps(props);

@@ -31,7 +31,7 @@
     "babel-plugin-direct-import": "^1.0.0",
     "babel-plugin-transform-typescript-metadata": "^0.3.2",
     "core-js": "^3.37.1",
-    "typescript": "^5.8.3"
+    "typescript": "7.0.2"
   },
   "peerDependencies": {
     "@babel/polyfill": "^7.10.4",

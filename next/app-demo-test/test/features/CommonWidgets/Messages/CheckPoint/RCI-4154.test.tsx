@@ -1,5 +1,4 @@
 import { ConnectivityMonitor } from '@ringcentral-integration/micro-auth/src/app/services';
-
 /**
  * RCI-4154: Check action buttons when offline
  * https://test_it_domain/test-cases/RCI-4154

@@ -5,11 +5,11 @@ import {
 } from '@ringcentral-integration/next-core';
 import type { HistoryAction } from '@ringcentral-integration/next-widgets/components';
 
+import { t } from './i18n';
 import type {
   EntityOrCorrespondentMatch,
   IntegrationConfigOptions,
 } from './IntegrationConfig.interface';
-import { t } from './i18n';
 
 const DEFAULT_VIEWABLE_ENTITY_TYPES = ['company', 'personal'];
 

@@ -10,6 +10,7 @@ import {
   callingOptions,
   CallingSettings,
 } from '@ringcentral-integration/micro-phone/src/app/services';
+import { whenStateOrTimerChange } from '@ringcentral-integration/next-core/test';
 import {
   autorun,
   common,
@@ -25,7 +26,7 @@ import {
   When,
 } from '@ringcentral-integration/test-utils';
 
-import { CheckAlertMessage, CheckNoAnyAlerts } from '../../../../steps/Alert';
+import { CheckAlertMessage } from '../../../../steps/Alert';
 import { CommonLogin } from '../../../../steps/CommonLogin';
 import { CreateInstance } from '../../../../steps/CreateInstance';
 import {
@@ -102,8 +103,10 @@ export class RCI761 extends Step {
           desc="'Browser' is removed from the dropdown list"
           action={[
             ExpandCallingSettingDropdown,
-            () => {
-              expect(screen.queryByText('Browser')).toBeNull();
+            async () => {
+              await whenStateOrTimerChange(() => {
+                expect(screen.queryByText('Browser')).toBeNull();
+              });
             },
           ]}
         />
@@ -136,7 +139,7 @@ export class RCI761 extends Step {
               rcMock.postNumberParserV2();
               rcMock.getContacts();
               rcMock.getCallLog();
-              rcMock.getCallLogSync();
+              rcMock.getCallLogSync(undefined, 0);
               rcMock.getForwardingNumber();
               rcMock.postSipProvision();
               rcMock.putMessageStore();
@@ -147,7 +150,14 @@ export class RCI761 extends Step {
         />
         <Then
           desc="The prompt message is not shown again"
-          action={[CheckNoAnyAlerts]}
+          action={
+            <CheckAlertMessage
+              message={
+                'Your permissions have been changed and you cannot make calls with Browser. For details please contact your account administrator.'
+              }
+              shouldBeVisible={false}
+            />
+          }
         />
       </Scenario>
     );

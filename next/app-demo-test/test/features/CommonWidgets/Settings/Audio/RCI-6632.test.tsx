@@ -29,6 +29,7 @@ import {
   common,
   StepFunction,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import {
   CheckTextContent,
@@ -82,7 +83,7 @@ export class InputAdjustMicLevel extends Step {
             />,
             () => {
               if (!this.example.isMockUserMedia) {
-                navigator.mediaDevices.getUserMedia = jest
+                navigator.mediaDevices.getUserMedia = vi
                   .fn()
                   .mockRejectedValue('permission reject');
               }
@@ -141,7 +142,7 @@ export class InputAdjustMicLevel extends Step {
                 ).toHaveAttribute('aria-disabled', 'false');
               });
 
-              getUserMediaSpy = jest.spyOn(
+              getUserMediaSpy = vi.spyOn(
                 navigator.mediaDevices,
                 'getUserMedia',
               );

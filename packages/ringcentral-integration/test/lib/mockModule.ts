@@ -3,8 +3,8 @@
 import { storeKey } from '@ringcentral-integration/core';
 import { createStore } from 'redux';
 
-import RcModule from '../../lib/RcModule';
 import { ModuleFactory } from '../../lib/di';
+import RcModule from '../../lib/RcModule';
 
 export const mockModuleWithDeps = <T extends new (...args: any) => any>(
   module: { provide: string; useClass: T },

@@ -6,8 +6,8 @@ import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
 import React, { useMemo } from 'react';
 
-import { WeekCalendarDayProps } from './WeekCalendarStrip.interface';
 import i18n from './i18n';
+import { WeekCalendarDayProps } from './WeekCalendarStrip.interface';
 
 dayjs.extend(utc);
 dayjs.extend(timezone);

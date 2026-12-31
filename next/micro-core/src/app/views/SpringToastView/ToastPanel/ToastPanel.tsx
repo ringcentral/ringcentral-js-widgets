@@ -111,7 +111,7 @@ export const ToastPanel: FunctionComponent<ToastPanelProps> = ({
   const listening = useRef(false);
 
   const deleteMapRef = useResultRef(() => new Map<string, boolean>());
-  const { scope } = useTheme();
+  const { scopeProps } = useTheme();
 
   useChange(
     (prev, next) => {
@@ -211,10 +211,7 @@ export const ToastPanel: FunctionComponent<ToastPanelProps> = ({
 
   return (
     <Portal>
-      <div
-        // add scope to ensure the scope work as expect
-        data-sui-theme-scope={scope}
-      >
+      <div {...scopeProps}>
         <div
           data-sign="toast-container"
           className={clsx(

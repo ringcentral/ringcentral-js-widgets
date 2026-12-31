@@ -1,12 +1,12 @@
 import type { SDK } from '@ringcentral/sdk';
 import { Client } from 'ringcentral-client';
-import PathSegment from 'ringcentral-client/build/PathSegment';
 import Account from 'ringcentral-client/build/paths/Account';
 import ClientInfo from 'ringcentral-client/build/paths/ClientInfo';
 import Dictionary from 'ringcentral-client/build/paths/Dictionary';
 import Glip from 'ringcentral-client/build/paths/Glip';
 import NumberParser from 'ringcentral-client/build/paths/NumberParser';
 import Subscription from 'ringcentral-client/build/paths/Subscription';
+import PathSegment from 'ringcentral-client/build/PathSegment';
 
 import { multipartHttpRequest } from '../multipartHttpRequest';
 
@@ -18,7 +18,6 @@ class RestPrefix extends PathSegment {
 }
 
 class RingCentralClient extends Client {
-
   multipart = multipartHttpRequest(this.service.platform());
 
   restPrefix() {

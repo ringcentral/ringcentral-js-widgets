@@ -9,8 +9,9 @@ import {
   Then,
   title,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
-import { ActiveCallControl, Webphone } from '../../../src/app/services';
+import { ActiveCallControl } from '../../../src/app/services';
 import { LoginWithMock } from '../../steps/Entry';
 
 @autorun(test)
@@ -27,8 +28,8 @@ class ActiveCallControlUT extends Step {
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
 
-              jest.spyOn(activeCallControl['_toast'], 'warning');
-              jest.spyOn(activeCallControl['_toast'], 'danger');
+              vi.spyOn(activeCallControl['_toast'], 'warning');
+              vi.spyOn(activeCallControl['_toast'], 'danger');
             }) as StepFunction,
           ]}
         />
@@ -38,11 +39,12 @@ class ActiveCallControlUT extends Step {
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
 
-              jest
-                .spyOn(activeCallControl, 'checkIfConferenceCall')
-                .mockImplementation(async () => {
-                  return true;
-                });
+              vi.spyOn(
+                activeCallControl,
+                'checkIfConferenceCall',
+              ).mockImplementation(async () => {
+                return true;
+              });
 
               activeCallControl.addRingMessage('example', {
                 serverId: 'example',
@@ -69,14 +71,12 @@ class ActiveCallControlUT extends Step {
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
 
-              jest
-                .spyOn(
-                  activeCallControl,
-                  '_getCurrentDeviceCallsBySessionId' as never,
-                )
-                .mockImplementation(() => {
-                  throw new Error('general error');
-                });
+              vi.spyOn(
+                activeCallControl,
+                '_getCurrentDeviceCallsBySessionId' as never,
+              ).mockImplementation(() => {
+                throw new Error('general error');
+              });
 
               await activeCallControl.mute('example');
             }) as StepFunction,
@@ -85,22 +85,21 @@ class ActiveCallControlUT extends Step {
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
 
-              jest
-                .spyOn(
-                  activeCallControl,
-                  '_getCurrentDeviceCallsBySessionId' as any,
-                )
-                .mockImplementation(() => 'example');
+              vi.spyOn(
+                activeCallControl,
+                '_getCurrentDeviceCallsBySessionId' as any,
+              ).mockImplementation(() => 'example');
 
-              const muteSpy = jest.fn();
+              const muteSpy = vi.fn();
 
-              jest
-                .spyOn(activeCallControl, '_getSessionById' as any)
-                .mockImplementation(() => {
-                  return {
-                    mute: muteSpy,
-                  };
-                });
+              vi.spyOn(
+                activeCallControl,
+                '_getSessionById' as any,
+              ).mockImplementation(() => {
+                return {
+                  mute: muteSpy,
+                };
+              });
 
               await activeCallControl.mute('example');
               expect(muteSpy).toHaveBeenCalled();
@@ -111,27 +110,25 @@ class ActiveCallControlUT extends Step {
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
 
-              jest
-                .spyOn(
-                  activeCallControl,
-                  '_getCurrentDeviceCallsBySessionId' as never,
-                )
-                .mockImplementation(() => {
-                  const customError = new Error('409 error');
+              vi.spyOn(
+                activeCallControl,
+                '_getCurrentDeviceCallsBySessionId' as never,
+              ).mockImplementation(() => {
+                const customError = new Error('409 error');
 
-                  Object.defineProperty(customError, 'response', {
-                    value: {
-                      clone: () => {
-                        return {
-                          text: () => 'Incorrect State example',
-                        };
-                      },
+                Object.defineProperty(customError, 'response', {
+                  value: {
+                    clone: () => {
+                      return {
+                        text: () => 'Incorrect State example',
+                      };
                     },
-                    configurable: true,
-                    writable: true,
-                  });
-                  throw customError;
+                  },
+                  configurable: true,
+                  writable: true,
                 });
+                throw customError;
+              });
 
               await activeCallControl.mute('example');
             }) as StepFunction,
@@ -145,14 +142,12 @@ class ActiveCallControlUT extends Step {
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
 
-              jest
-                .spyOn(
-                  activeCallControl,
-                  '_getCurrentDeviceCallsBySessionId' as never,
-                )
-                .mockImplementation(() => {
-                  throw new Error('general error');
-                });
+              vi.spyOn(
+                activeCallControl,
+                '_getCurrentDeviceCallsBySessionId' as never,
+              ).mockImplementation(() => {
+                throw new Error('general error');
+              });
 
               await activeCallControl.unmute('example');
             }) as StepFunction,
@@ -161,22 +156,21 @@ class ActiveCallControlUT extends Step {
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
 
-              jest
-                .spyOn(
-                  activeCallControl,
-                  '_getCurrentDeviceCallsBySessionId' as any,
-                )
-                .mockImplementation(() => 'example');
+              vi.spyOn(
+                activeCallControl,
+                '_getCurrentDeviceCallsBySessionId' as any,
+              ).mockImplementation(() => 'example');
 
-              const unmuteSpy = jest.fn();
+              const unmuteSpy = vi.fn();
 
-              jest
-                .spyOn(activeCallControl, '_getSessionById' as any)
-                .mockImplementation(() => {
-                  return {
-                    unmute: unmuteSpy,
-                  };
-                });
+              vi.spyOn(
+                activeCallControl,
+                '_getSessionById' as any,
+              ).mockImplementation(() => {
+                return {
+                  unmute: unmuteSpy,
+                };
+              });
 
               await activeCallControl.unmute('example');
               expect(unmuteSpy).toHaveBeenCalled();
@@ -187,27 +181,25 @@ class ActiveCallControlUT extends Step {
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
 
-              jest
-                .spyOn(
-                  activeCallControl,
-                  '_getCurrentDeviceCallsBySessionId' as never,
-                )
-                .mockImplementation(() => {
-                  const customError = new Error('409 error');
+              vi.spyOn(
+                activeCallControl,
+                '_getCurrentDeviceCallsBySessionId' as never,
+              ).mockImplementation(() => {
+                const customError = new Error('409 error');
 
-                  Object.defineProperty(customError, 'response', {
-                    value: {
-                      clone: () => {
-                        return {
-                          text: () => 'Incorrect State example',
-                        };
-                      },
+                Object.defineProperty(customError, 'response', {
+                  value: {
+                    clone: () => {
+                      return {
+                        text: () => 'Incorrect State example',
+                      };
                     },
-                    configurable: true,
-                    writable: true,
-                  });
-                  throw customError;
+                  },
+                  configurable: true,
+                  writable: true,
                 });
+                throw customError;
+              });
 
               await activeCallControl.unmute('example');
             }) as StepFunction,
@@ -221,35 +213,33 @@ class ActiveCallControlUT extends Step {
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
 
-              jest
-                .spyOn(
-                  activeCallControl,
-                  '_getCurrentDeviceCallsBySessionId' as never,
-                )
-                .mockImplementation(() => {
-                  const customError = new Error('409 error');
+              vi.spyOn(
+                activeCallControl,
+                '_getCurrentDeviceCallsBySessionId' as never,
+              ).mockImplementation(() => {
+                const customError = new Error('409 error');
 
-                  Object.defineProperty(customError, 'response', {
-                    value: {
-                      clone: () => {
-                        return {
-                          json: () => {
-                            return {
-                              errors: [
-                                {
-                                  errorCode: 500,
-                                },
-                              ],
-                            };
-                          },
-                        };
-                      },
+                Object.defineProperty(customError, 'response', {
+                  value: {
+                    clone: () => {
+                      return {
+                        json: () => {
+                          return {
+                            errors: [
+                              {
+                                errorCode: 500,
+                              },
+                            ],
+                          };
+                        },
+                      };
                     },
-                    configurable: true,
-                    writable: true,
-                  });
-                  throw customError;
+                  },
+                  configurable: true,
+                  writable: true,
                 });
+                throw customError;
+              });
 
               await activeCallControl.startRecord('example');
             }) as StepFunction,
@@ -257,24 +247,23 @@ class ActiveCallControlUT extends Step {
             // normal process
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
 
-              jest.spyOn(webphone, 'startRecord');
+              vi.spyOn(webphone, 'startRecord');
 
-              jest
-                .spyOn(
-                  activeCallControl,
-                  '_getCurrentDeviceCallsBySessionId' as any,
-                )
-                .mockImplementation(() => 'example');
+              vi.spyOn(
+                activeCallControl,
+                '_getCurrentDeviceCallsBySessionId' as any,
+              ).mockImplementation(() => 'example');
 
-              jest
-                .spyOn(activeCallControl, '_getSessionById' as any)
-                .mockImplementation(() => {
-                  return {
-                    origin: { type: 'Conference' },
-                  };
-                });
+              vi.spyOn(
+                activeCallControl,
+                '_getSessionById' as any,
+              ).mockImplementation(() => {
+                return {
+                  origin: { type: 'Conference' },
+                };
+              });
 
               const result = await activeCallControl.startRecord('example');
               expect(webphone.startRecord).toHaveBeenCalled();
@@ -282,33 +271,34 @@ class ActiveCallControlUT extends Step {
               expect(activeCallControl.data.busyTimestamp).toBe(0);
               expect(result).toBeTruthy();
 
-              const createRecordSpy = jest.fn();
-              const resumeRecordSpy = jest.fn();
-              jest
-                .spyOn(activeCallControl, '_getSessionById' as any)
-                .mockImplementation(() => {
-                  return {
-                    origin: { type: 'Conference2' },
-                    createRecord: createRecordSpy,
-                    resumeRecord: resumeRecordSpy,
-                  };
-                });
+              const createRecordSpy = vi.fn();
+              const resumeRecordSpy = vi.fn();
+              vi.spyOn(
+                activeCallControl,
+                '_getSessionById' as any,
+              ).mockImplementation(() => {
+                return {
+                  origin: { type: 'Conference2' },
+                  createRecord: createRecordSpy,
+                  resumeRecord: resumeRecordSpy,
+                };
+              });
 
-              jest
-                .spyOn(activeCallControl, 'getRecordingId')
-                .mockImplementation(() => {
+              vi.spyOn(activeCallControl, 'getRecordingId').mockImplementation(
+                () => {
                   return 'example2';
-                });
+                },
+              );
 
               const result2 = await activeCallControl.startRecord('example');
               expect(result2).toBeTruthy();
               expect(resumeRecordSpy).toHaveBeenCalled();
 
-              jest
-                .spyOn(activeCallControl, 'getRecordingId')
-                .mockImplementation(() => {
+              vi.spyOn(activeCallControl, 'getRecordingId').mockImplementation(
+                () => {
                   return null;
-                });
+                },
+              );
 
               const result3 = await activeCallControl.startRecord('example');
               expect(result3).toBeTruthy();
@@ -321,18 +311,19 @@ class ActiveCallControlUT extends Step {
           action={[
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
-              const webphone = app.container.got(Webphone)!;
-              jest.spyOn(webphone, 'stopRecord');
+              const webphone = app.container.got('Webphone')!;
+              vi.spyOn(webphone, 'stopRecord');
 
-              const pauseRecordSpy = jest.fn();
-              jest
-                .spyOn(activeCallControl, '_getSessionById' as any)
-                .mockImplementation(() => {
-                  return {
-                    origin: { type: 'Conference' },
-                    pauseRecord: pauseRecordSpy,
-                  };
-                });
+              const pauseRecordSpy = vi.fn();
+              vi.spyOn(
+                activeCallControl,
+                '_getSessionById' as any,
+              ).mockImplementation(() => {
+                return {
+                  origin: { type: 'Conference' },
+                  pauseRecord: pauseRecordSpy,
+                };
+              });
 
               await activeCallControl.stopRecord('example');
 
@@ -341,18 +332,16 @@ class ActiveCallControlUT extends Step {
                 expect.any(Function),
               );
 
-              jest
-                .spyOn(
-                  activeCallControl,
-                  '_getCurrentDeviceCallsBySessionId' as any,
-                )
-                .mockImplementation(() => null);
+              vi.spyOn(
+                activeCallControl,
+                '_getCurrentDeviceCallsBySessionId' as any,
+              ).mockImplementation(() => null);
 
-              jest
-                .spyOn(activeCallControl, 'getRecordingId')
-                .mockImplementation(() => {
+              vi.spyOn(activeCallControl, 'getRecordingId').mockImplementation(
+                () => {
                   return 'recordingId';
-                });
+                },
+              );
               await activeCallControl.stopRecord('example');
 
               expect(pauseRecordSpy).toHaveBeenCalledWith('recordingId');
@@ -365,36 +354,33 @@ class ActiveCallControlUT extends Step {
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
 
-              jest
-                .spyOn(
-                  activeCallControl,
-                  '_getCurrentDeviceCallsBySessionId' as any,
-                )
-                .mockImplementation(() => null);
+              vi.spyOn(
+                activeCallControl,
+                '_getCurrentDeviceCallsBySessionId' as any,
+              ).mockImplementation(() => null);
 
-              const dropSpy = jest.fn();
-              jest
-                .spyOn(activeCallControl, '_getSessionById' as any)
-                .mockImplementation(() => {
-                  return {
-                    origin: { type: 'Conference' },
-                    drop: dropSpy,
-                  };
-                });
+              const dropSpy = vi.fn();
+              vi.spyOn(
+                activeCallControl,
+                '_getSessionById' as any,
+              ).mockImplementation(() => {
+                return {
+                  origin: { type: 'Conference' },
+                  drop: dropSpy,
+                };
+              });
 
               const hangup = activeCallControl.hangUp('example');
               await Promise.resolve(hangup);
               expect(dropSpy).toHaveBeenCalled();
 
-              jest
-                .spyOn(
-                  activeCallControl,
-                  '_getCurrentDeviceCallsBySessionId' as any,
-                )
-                .mockImplementation(() => 'example');
+              vi.spyOn(
+                activeCallControl,
+                '_getCurrentDeviceCallsBySessionId' as any,
+              ).mockImplementation(() => 'example');
 
-              const webphone = app.container.got(Webphone)!;
-              jest.spyOn(webphone, 'hangup');
+              const webphone = app.container.got('Webphone')!;
+              vi.spyOn(webphone, 'hangup');
 
               const webphoneHangup = activeCallControl.hangUp('example');
               await Promise.resolve(webphoneHangup);
@@ -404,16 +390,14 @@ class ActiveCallControlUT extends Step {
                 expect.any(Function),
               );
 
-              jest
-                .spyOn(
-                  activeCallControl,
-                  '_getCurrentDeviceCallsBySessionId' as never,
-                )
-                .mockImplementation(() => {
-                  const customError = new Error();
+              vi.spyOn(
+                activeCallControl,
+                '_getCurrentDeviceCallsBySessionId' as never,
+              ).mockImplementation(() => {
+                const customError = new Error();
 
-                  throw customError;
-                });
+                throw customError;
+              });
               await activeCallControl.hangUp('example');
             }) as StepFunction,
             <CheckToastWarningMessage message="Unexpected server error. Please try again later." />,
@@ -426,14 +410,12 @@ class ActiveCallControlUT extends Step {
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
 
-              jest
-                .spyOn(
-                  activeCallControl,
-                  '_getCurrentDeviceCallsBySessionId' as never,
-                )
-                .mockImplementation(() => {
-                  throw new Error('general error');
-                });
+              vi.spyOn(
+                activeCallControl,
+                '_getCurrentDeviceCallsBySessionId' as never,
+              ).mockImplementation(() => {
+                throw new Error('general error');
+              });
 
               await activeCallControl.hold('example');
             }) as StepFunction,
@@ -442,28 +424,25 @@ class ActiveCallControlUT extends Step {
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
 
-              jest
-                .spyOn(
-                  activeCallControl,
-                  '_getCurrentDeviceCallsBySessionId' as any,
-                )
-                .mockImplementation(() => 'example');
+              vi.spyOn(
+                activeCallControl,
+                '_getCurrentDeviceCallsBySessionId' as any,
+              ).mockImplementation(() => 'example');
 
-              const holdSpy = jest.fn();
+              const holdSpy = vi.fn();
 
-              jest
-                .spyOn(activeCallControl, '_getSessionById' as any)
-                .mockImplementation(() => {
-                  return {
-                    hold: holdSpy,
-                  };
-                });
-              jest
-                .spyOn(
-                  activeCallControl,
-                  '_getCurrentDeviceCallsBySessionId' as any,
-                )
-                .mockImplementation(() => undefined);
+              vi.spyOn(
+                activeCallControl,
+                '_getSessionById' as any,
+              ).mockImplementation(() => {
+                return {
+                  hold: holdSpy,
+                };
+              });
+              vi.spyOn(
+                activeCallControl,
+                '_getCurrentDeviceCallsBySessionId' as any,
+              ).mockImplementation(() => undefined);
 
               await activeCallControl.hold('example');
               expect(holdSpy).toHaveBeenCalled();
@@ -474,27 +453,25 @@ class ActiveCallControlUT extends Step {
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
 
-              jest
-                .spyOn(
-                  activeCallControl,
-                  '_getCurrentDeviceCallsBySessionId' as never,
-                )
-                .mockImplementation(() => {
-                  const customError = new Error('409 error');
+              vi.spyOn(
+                activeCallControl,
+                '_getCurrentDeviceCallsBySessionId' as never,
+              ).mockImplementation(() => {
+                const customError = new Error('409 error');
 
-                  Object.defineProperty(customError, 'response', {
-                    value: {
-                      clone: () => {
-                        return {
-                          text: () => 'Incorrect State example',
-                        };
-                      },
+                Object.defineProperty(customError, 'response', {
+                  value: {
+                    clone: () => {
+                      return {
+                        text: () => 'Incorrect State example',
+                      };
                     },
-                    configurable: true,
-                    writable: true,
-                  });
-                  throw customError;
+                  },
+                  configurable: true,
+                  writable: true,
                 });
+                throw customError;
+              });
 
               await activeCallControl.hold('example');
             }) as StepFunction,
@@ -508,11 +485,12 @@ class ActiveCallControlUT extends Step {
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
 
-              jest
-                .spyOn(activeCallControl, 'getSession' as never)
-                .mockImplementation(() => {
-                  throw new Error('general error');
-                });
+              vi.spyOn(
+                activeCallControl,
+                'getSession' as never,
+              ).mockImplementation(() => {
+                throw new Error('general error');
+              });
 
               await activeCallControl.switch('example');
             }) as StepFunction,
@@ -521,14 +499,15 @@ class ActiveCallControlUT extends Step {
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
 
-              jest
-                .spyOn(activeCallControl, 'getSession' as any)
-                .mockImplementation(() => ({ sessionId: 'example' }));
+              vi.spyOn(
+                activeCallControl,
+                'getSession' as any,
+              ).mockImplementation(() => ({ sessionId: 'example' }));
 
-              const switchedSpy = jest.fn();
+              const switchedSpy = vi.fn();
 
               activeCallControl._onCallSwitchedFunc = switchedSpy;
-              activeCallControl['_webphone']!.switchCall = jest
+              activeCallControl['_webphone']!.switchCall = vi
                 .fn()
                 .mockReturnValue(true);
               await activeCallControl.switch('example');
@@ -539,13 +518,13 @@ class ActiveCallControlUT extends Step {
           ]}
         />
         <Then
-          desc="fetchData is called again after sleep is detected"
+          desc="fetchData is not called after sleep is detected"
           action={[
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
               const sleepDetector = app.container.got(SleepDetector)!;
 
-              const fetchDataSpy = jest
+              const fetchDataSpy = vi
                 .spyOn(activeCallControl, 'fetchData')
                 .mockImplementation(async () => {});
 
@@ -555,7 +534,8 @@ class ActiveCallControlUT extends Step {
                 Date.now(),
                 80 * 1000,
               );
-              expect(fetchDataSpy).toHaveBeenCalledTimes(1);
+              await Promise.resolve();
+              expect(fetchDataSpy).not.toHaveBeenCalled();
 
               fetchDataSpy.mockRestore();
             }) as StepFunction,
@@ -570,7 +550,7 @@ class ActiveCallControlUT extends Step {
                 'Subscription' as never,
               ) as any;
 
-              const fetchDataSpy = jest
+              const fetchDataSpy = vi
                 .spyOn(activeCallControl, 'fetchData')
                 .mockImplementation(async () => {});
 
@@ -579,6 +559,106 @@ class ActiveCallControlUT extends Step {
               expect(fetchDataSpy).toHaveBeenCalledTimes(1);
 
               fetchDataSpy.mockRestore();
+            }) as StepFunction,
+          ]}
+        />
+        <Then
+          desc="logs sync, voicemail, ignore, and merge failures"
+          action={[
+            (async (_, { app }) => {
+              const activeCallControl = app.container.got(ActiveCallControl)!;
+              const logSpy = vi
+                .spyOn(activeCallControl['logger'], 'log')
+                .mockImplementation(() => undefined);
+              const syncError = new Error('sync failed');
+
+              activeCallControl['_rcCallControl'] = {
+                loadSessions: vi.fn().mockRejectedValue(syncError),
+                sessions: [],
+              } as any;
+              await expect(activeCallControl['_syncData']()).rejects.toBe(
+                syncError,
+              );
+              expect(logSpy).toHaveBeenCalledWith(
+                'sync data error:',
+                syncError,
+              );
+
+              const toVoicemail = vi.fn().mockResolvedValue(undefined);
+              vi.spyOn(
+                activeCallControl,
+                '_getSessionById' as any,
+              ).mockReturnValue({
+                party: { queueCall: false, id: 'party-1' },
+                toVoicemail,
+              });
+              await activeCallControl.reject('session-1');
+              expect(toVoicemail).toHaveBeenCalled();
+              expect(logSpy).toHaveBeenCalledWith('to voicemail with session');
+
+              vi.spyOn(
+                activeCallControl,
+                '_getCurrentDeviceCallsBySessionId' as any,
+              ).mockReturnValueOnce(undefined);
+              await activeCallControl.ignore('session-1');
+              expect(logSpy).toHaveBeenCalledWith(
+                'not in current device, not able to ignore.',
+              );
+
+              const ignoreError = new Error('ignore failed');
+              vi.spyOn(
+                activeCallControl,
+                '_getCurrentDeviceCallsBySessionId' as any,
+              ).mockReturnValue('webphone-session');
+              activeCallControl['_webphone'].reject = vi
+                .fn()
+                .mockRejectedValue(ignoreError);
+              vi.spyOn(
+                activeCallControl,
+                'updateActiveSessions',
+              ).mockResolvedValue(undefined);
+              await activeCallControl.ignore('session-1');
+              expect(logSpy).toHaveBeenCalledWith(
+                'ignore failed.',
+                ignoreError,
+              );
+
+              vi.spyOn(
+                activeCallControl,
+                '_getSessionById' as any,
+              ).mockReturnValue(undefined);
+              await expect(
+                activeCallControl.mergeCalls('missing-a', 'missing-b'),
+              ).resolves.toBeUndefined();
+              expect(logSpy).toHaveBeenCalledWith(
+                'mergeCalls: session not found',
+                true,
+                true,
+              );
+
+              const webphone = activeCallControl['_webphone'];
+              const conferenceSession = {
+                id: 'conference-sip',
+                callStatus: 'connecting',
+              } as (typeof webphone.sessions)[number];
+              vi.spyOn(webphone, 'sessions', 'get').mockReturnValue([
+                conferenceSession,
+              ]);
+              vi.spyOn(webphone, 'onCallStart').mockReturnValue(vi.fn());
+              const onCallEndSpy = vi
+                .spyOn(webphone, 'onCallEnd')
+                .mockReturnValue(vi.fn());
+              const accepted =
+                activeCallControl['_waitForWebphoneSessionAccepted'](
+                  'conference-sip',
+                );
+              const [onCallEnd] = onCallEndSpy.mock.lastCall!;
+              onCallEnd(conferenceSession, null, null);
+              await expect(accepted).rejects.toThrow('conferencing failed');
+              expect(logSpy).toHaveBeenCalledWith(
+                '[waitForWebphoneSessionAccepted] call ended',
+                conferenceSession,
+              );
             }) as StepFunction,
           ]}
         />
@@ -592,8 +672,8 @@ const CheckToastWarningMessage: StepFunction<{ message: string }> = async (
   { app },
 ) => {
   const activeCallControl = app.container.got(ActiveCallControl)!;
-  const warning = jest.mocked(activeCallControl['_toast'].warning);
-  const danger = jest.mocked(activeCallControl['_toast'].danger);
+  const warning = vi.mocked(activeCallControl['_toast'].warning);
+  const danger = vi.mocked(activeCallControl['_toast'].danger);
   const calls = [...warning.mock.calls, ...danger.mock.calls];
 
   expect(calls).toContainEqual([expect.objectContaining({ message })]);

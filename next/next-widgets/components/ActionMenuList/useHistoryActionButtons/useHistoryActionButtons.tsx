@@ -162,7 +162,7 @@ export const useHistoryActionButtons = (
           target: '_blank',
           download: true,
           rel: 'noreferrer',
-        } satisfies IconButtonProps<'a'>),
+        }) satisfies IconButtonProps<'a'>,
       downloadVoicemail: () =>
         ({
           component: 'a',
@@ -171,7 +171,7 @@ export const useHistoryActionButtons = (
           target: '_blank',
           download: true,
           rel: 'noreferrer',
-        } satisfies IconButtonProps<'a'>),
+        }) satisfies IconButtonProps<'a'>,
       copyNumber: () => ({
         label: t('copyNumber'),
         symbol: CopyMd,

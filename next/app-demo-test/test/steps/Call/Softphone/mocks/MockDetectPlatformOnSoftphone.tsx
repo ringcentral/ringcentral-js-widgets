@@ -13,7 +13,8 @@ import { StepFunction } from '@ringcentral-integration/test-utils';
 export const MockDetectPlatformOnSoftphone: StepFunction<{
   platform: string;
 }> = ({ platform }, ctx) => {
-  jest
-    .spyOn(ctx.app.container.got(Softphone)!, 'detectPlatform')
-    .mockResolvedValue(platform);
+  vi.spyOn(
+    ctx.app.container.got(Softphone)!,
+    'detectPlatform',
+  ).mockResolvedValue(platform);
 };

@@ -7,6 +7,7 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import {
   decodeBase64DataUrl,
@@ -76,11 +77,11 @@ class FileToBase64Test extends Step {
             // Mock FileReader to simulate error
             const originalFileReader = global.FileReader;
             const mockReader = {
-              readAsDataURL: jest.fn(),
+              readAsDataURL: vi.fn(),
               onload: null,
               onerror: null,
             };
-            global.FileReader = jest.fn(() => mockReader) as any;
+            global.FileReader = vi.fn(() => mockReader) as any;
 
             const promise = fileToBase64(file);
 

@@ -3,8 +3,8 @@ import React, { useMemo } from 'react';
 
 import type { TabPropTypes } from '../NavigationBar';
 
-import { TabTitle } from './TabTitle';
 import i18n from './i18n';
+import { TabTitle } from './TabTitle';
 
 type UseConversationTabData = {
   currentLocale: string;

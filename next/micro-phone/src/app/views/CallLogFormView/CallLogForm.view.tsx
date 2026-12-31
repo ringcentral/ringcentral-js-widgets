@@ -7,6 +7,7 @@ import {
 } from '@ringcentral-integration/micro-core/src/app/views';
 import type { ExperienceFeedbackView } from '@ringcentral-integration/micro-setting/src/app/views';
 import {
+  autobind,
   computed,
   delegate,
   dynamic,
@@ -19,9 +20,10 @@ import {
 } from '@ringcentral-integration/next-core';
 import { Button } from '@ringcentral/spring-ui';
 import { EventEmitter } from 'events';
-import React, { forwardRef, useRef } from 'react';
+import React, { useMemo, useRef } from 'react';
 
-import { CallAction } from '../../services';
+import { CallAction, CallMonitor } from '../../services';
+import type { SmartNotesLogView } from '../../services/CallAction/SmartNotes.interface';
 import { CallLogTasks } from '../../services/CallLogTasks';
 
 import type {
@@ -38,6 +40,9 @@ import i18n, { I18nKey, t } from './i18n';
 })
 export class CallLogFormView extends RcViewModule {
   public eventEmitter = new EventEmitter();
+
+  @dynamic('SmartNotesLogView')
+  protected readonly _smartNotesLogView?: SmartNotesLogView;
 
   @dynamic('ExperienceFeedbackView')
   private _experienceFeedbackView?: ExperienceFeedbackView;
@@ -69,6 +74,7 @@ export class CallLogFormView extends RcViewModule {
 
   constructor(
     protected _callAction: CallAction,
+    protected _callMonitor: CallMonitor,
     protected _syncTabView: SyncTabView,
     protected _connectivityMonitor: ConnectivityMonitor,
     @optional() protected _callLogTasks: CallLogTasks,
@@ -144,16 +150,31 @@ export class CallLogFormView extends RcViewModule {
     return t(key);
   }
 
-  Save = forwardRef<HTMLDivElement, {}>((_, ref) => {
+  @autobind
+  private AiNoteSave() {
+    const displayFormCall = useConnector(
+      () => this._callAction.displayFormCall!,
+    );
+
+    const Component = this._smartNotesLogView!.component;
+
+    return (
+      <Component
+        telephonySessionId={displayFormCall.telephonySessionId!}
+        sessionId={displayFormCall.sessionId}
+      />
+    );
+  }
+
+  @autobind
+  protected FormSave() {
     const { t } = useLocale(i18n);
 
-    const { isSaved, isSaving, disabled, show } = useConnector(() => {
+    const { isSaved, isSaving, disabled } = useConnector(() => {
       const currentLogState = this.currentLogState;
-
       const isSaving = currentLogState?.isSaving;
       const isSaved = currentLogState?.isSucceed && !currentLogState.isEdited;
 
-      const activeSyncTab = this._syncTabView.getActive(SyncTabId.CALL_LOG);
       return {
         disabled:
           this.networkDisabled ||
@@ -162,34 +183,67 @@ export class CallLogFormView extends RcViewModule {
           isSaving,
         isSaved,
         isSaving,
-        show: !activeSyncTab || activeSyncTab === CallLogSyncTabId.LOG,
       };
     });
 
     const label = t(isSaved ? 'saved' : 'saveToCRM');
 
-    // currently we only show save button in log tab, once we support log AI note, we need to update this logic
-    return show ? (
-      <div
-        ref={ref}
-        className="p-3 border-t border-neutral-b4/50 mt-auto flex-none"
-      >
-        <Button
-          fullWidth
-          data-sign="save-button"
-          disabled={disabled}
-          loading={isSaving}
-          onClick={async () => {
-            const result = await this.onSaveCallLog();
+    return (
+      <Button
+        fullWidth
+        data-sign="save-button"
+        disabled={disabled}
+        loading={isSaving}
+        onClick={async () => {
+          const result = await this.onSaveCallLog();
 
-            if (result) this._experienceFeedbackView?.track();
-          }}
-        >
-          {label}
-        </Button>
+          if (result) this._experienceFeedbackView?.track();
+        }}
+      >
+        {label}
+      </Button>
+    );
+  }
+
+  @autobind
+  Save() {
+    const { activeSyncTab, showAINote } = useConnector(() => {
+      const activeSyncTab = this._syncTabView.getActive(SyncTabId.CALL_LOG);
+
+      const displayFormCall = this._callAction.displayFormCall;
+
+      const showAINote = Boolean(
+        activeSyncTab === CallLogSyncTabId.AI_NOTE &&
+        displayFormCall &&
+        this._smartNotesLogView?.display &&
+        this._callMonitor.isCallEnded(displayFormCall),
+      );
+
+      return { activeSyncTab, showAINote };
+    });
+
+    const footer = useMemo(() => {
+      if (
+        // when not having the active tab means that be default tag log
+        !activeSyncTab ||
+        activeSyncTab === CallLogSyncTabId.LOG
+      ) {
+        return <this.FormSave />;
+      }
+
+      if (showAINote) {
+        return <this.AiNoteSave />;
+      }
+
+      return null;
+    }, [activeSyncTab, showAINote]);
+
+    return footer ? (
+      <div className="p-3 border-t border-neutral-b4/50 mt-auto flex-none">
+        {footer}
       </div>
     ) : null;
-  });
+  }
 
   component(props: CallLogFormViewProps) {
     const { current: uiFunctions } = useRef(this.getUIFunctions(props));

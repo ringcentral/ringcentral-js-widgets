@@ -1,10 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { sleep } from '@ringcentral-integration/utils';
 import { filter } from 'ramda';
-import {
-  fork,
-} from 'reactant-share';
 import { action, getRef, injectable, optional, state } from 'reactant';
+import { fork } from 'reactant-share';
 import { v4 } from 'uuid';
 
 import { delegate, RcModule, globalStorage } from '../../lib';

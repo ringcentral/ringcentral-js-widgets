@@ -60,7 +60,7 @@ import { SetAreaCode } from '../../../steps/Settings';
 export class RCI4362 extends Step {
   Login: StepFunction<any, any> = CommonLogin;
   CreateMock: StepFunction<any, any> | null = CreateMock;
-  Logout: StepFunction<any, any> | null = (<Logout shouldReset />);
+  Logout: StepFunction<any, any> | null = <Logout shouldReset />;
   @examples(`
     | maxExtensionNumberLength | areaCode | phoneNumber | parsedNumber    | e164            |
     | 7                        | '114'    | '3346365'   | '0114 334 6365' | '+441143346365' |

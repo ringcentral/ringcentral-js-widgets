@@ -9,23 +9,23 @@ import {
 } from '@ringcentral-integration/core';
 
 import type { SubscriptionFilter } from '../../enums/subscriptionFilters';
-import type RcModule from '../../lib/RcModule';
 import background from '../../lib/background';
 import { promisedDebounce } from '../../lib/debounce-throttle';
 import { Module } from '../../lib/di';
 import { proxify } from '../../lib/proxy/proxify';
+import type RcModule from '../../lib/RcModule';
 import { webSocketReadyStates } from '../RingCentralExtensions/webSocketReadyStates';
 import type { TabEvent } from '../TabManager';
 
+import {
+  isTheSameEventFilters,
+  isTheSameWebSocket,
+} from './normalizeEventFilter';
 import type {
   Deps,
   SubscriberInfo,
   SubscriptionMetadata,
 } from './WebSocketSubscription.interface';
-import {
-  isTheSameEventFilters,
-  isTheSameWebSocket,
-} from './normalizeEventFilter';
 
 const DEFAULT_REFRESH_DELAY = process.env.NODE_ENV === 'test' ? 0 : 1000;
 export const SyncMessageTabEventName = 'WebSocketSubscription-syncMessage';

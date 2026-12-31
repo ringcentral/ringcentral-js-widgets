@@ -1,12 +1,10 @@
-import type {
-  UserpilotServiceOptions,
-  OAuthOptions,
-  AuthOptions,
-} from '@ringcentral-integration/micro-auth/src/app/services';
 import {
   type AnalyticsOptions,
   Auth,
+  type AuthOptions,
+  type OAuthOptions,
   UserpilotService,
+  type UserpilotServiceOptions,
 } from '@ringcentral-integration/micro-auth/src/app/services';
 import {
   AccountContacts,
@@ -43,10 +41,20 @@ import type { ContactRendererOptions } from '@ringcentral-integration/micro-phon
 import {
   ActiveCallControlOptions,
   CallQueueManagement,
+  Webphone,
+  WebphoneFacade,
+  WebphoneMedia,
+  WebphoneV2,
+  WebphoneAlerting,
+  type WebphoneRuntimeVersion,
 } from '@ringcentral-integration/micro-phone/src/app/services';
+import type { WebphoneLike } from '@ringcentral-integration/micro-phone/src/app/services/Webphone/WebphoneApi.interface';
+import type { WebphoneFacadeOptions } from '@ringcentral-integration/micro-phone/src/app/services/WebphoneFacade';
 import {
   CallLogFormView,
   type CallLogFormViewOptions,
+  WebphoneRecoveryView,
+  type WebphoneRecoveryViewOptions,
 } from '@ringcentral-integration/micro-phone/src/app/views';
 import { IntegrationConfigOptions } from '@ringcentral-integration/micro-setting/src/app/services';
 import {
@@ -57,30 +65,66 @@ import {
 } from '@ringcentral-integration/micro-setting/src/app/views';
 import { getCommonAppConfig } from '@ringcentral-integration/next-common-app/src/app';
 import {
+  ClientInteraction,
   createSharedApp,
+  workerModeDebugger,
+  load,
+  ModuleRef,
   type RootOptions,
 } from '@ringcentral-integration/next-core';
+import React from 'react';
 
 import type { AppConfig } from '../config';
 
 import { CallLogExample } from './app/example';
 
+type ShareOptions = Parameters<typeof createSharedApp>[0]['share'];
+
+const resolveApplicationWorker = (share: ShareOptions): ShareOptions => {
+  if (
+    share.type !== 'SharedWorker' ||
+    share.port !== 'client' ||
+    share.worker ||
+    share.transports?.client ||
+    typeof share.workerURL !== 'string' ||
+    typeof SharedWorker === 'undefined'
+  )
+    return share;
+
+  // Apply next-core's Base override and transport logging before opening the URL.
+  const resolved = { ...share };
+  workerModeDebugger({ share: resolved });
+  if (resolved.type !== 'SharedWorker') return resolved;
+  try {
+    resolved.worker = new SharedWorker(share.workerURL);
+    return resolved;
+  } catch (error) {
+    // eslint-disable-next-line no-console -- The application logger starts after transport selection.
+    console.warn(error);
+    // Use Reactant's SharedTab fallback, including its Safari Base-mode handling.
+    return {
+      ...resolved,
+      type: 'SharedTab',
+      port: undefined,
+      workerURL: undefined,
+      forcedSyncClient: true,
+    };
+  }
+};
+
 export const createApp = async (
-  options?: Parameters<typeof createSharedApp>[0]['share'],
+  options?: ShareOptions,
   modules: Parameters<typeof createSharedApp>[0]['modules'] = [],
+  runtimeVersion?: WebphoneRuntimeVersion,
 ) => {
   const config = process.env.APP_CONFIG as unknown as AppConfig;
-  const {
-    prefix,
-    brandConfig,
-    version,
-    loaderBaseUrl,
-    enableIDB,
-    analyticsKey,
-    userpilotAppToken,
-  } = config;
+  const { prefix, brandConfig, version, analyticsKey, userpilotAppToken } =
+    config;
   const sdkConfig = config.sdkConfig!;
   const { appVersion } = version;
+  const share = options
+    ? resolveApplicationWorker(options)
+    : { name: 'app-demo', type: 'Base' as const };
   const appConfig = getCommonAppConfig({
     appVersion,
     prefix,
@@ -92,6 +136,54 @@ export const createApp = async (
       ConversationLogger,
       ConversationMatcher,
       CallQueueManagement,
+      ClientInteraction,
+      ...(runtimeVersion === 'v2' ? [WebphoneRecoveryView] : []),
+      {
+        provide: 'WebphoneRecoveryViewOptions',
+        useValue: {
+          enabled: false,
+        } satisfies WebphoneRecoveryViewOptions,
+      },
+      {
+        provide: 'Webphone',
+        useClass: WebphoneFacade,
+      },
+      {
+        provide: 'WebphoneV2Options',
+        useValue: { mediaOwnerLossPolicy: 'recover' },
+      },
+      {
+        provide: 'WebphoneFacadeOptions',
+        useFactory: (moduleRef: ModuleRef): WebphoneFacadeOptions => {
+          return {
+            runtimeVersion: runtimeVersion ?? 'v1',
+            persistDefaultRuntimeVersion: runtimeVersion !== undefined,
+            forceRestartOnRuntimeChange: true,
+            // Class tokens are auto-bound before loading; explicit runtime tokens
+            // ensure Reactant registers the lazy module's state and lifecycle.
+            runtimeLoaders: {
+              v1: async () => {
+                const facade = moduleRef.get<WebphoneFacade>('Webphone');
+                await load(facade, [
+                  { provide: 'WebphoneV1', useClass: Webphone },
+                ]);
+                return moduleRef.get<WebphoneLike>('WebphoneV1');
+              },
+              v2: async () => {
+                const facade = moduleRef.get<WebphoneFacade>('Webphone');
+                await load(facade, [
+                  WebphoneMedia,
+                  { provide: 'WebphoneV2', useClass: WebphoneV2 },
+                ]);
+                // The facade normalizes the standalone runtime's legacy API shape.
+                return moduleRef.get<WebphoneLike>('WebphoneV2');
+              },
+            },
+          };
+        },
+        deps: [ModuleRef],
+      },
+      WebphoneAlerting,
       {
         provide: 'RootOptions',
         useValue: {
@@ -322,11 +414,13 @@ export const createApp = async (
           ]),
       ...modules,
     ],
-    share: options ?? {
-      name: 'app-demo',
-      type: 'Base',
-    },
+    share,
   });
+
+  if (global.document) {
+    window.$$appConfig = appConfig;
+  }
+
   const app = await createSharedApp(appConfig);
 
   if (global.document) {

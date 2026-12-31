@@ -7,13 +7,14 @@ import {
   title,
   When,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 import type { CarouselState, Guides } from '../../modules/UserGuide';
 import { SUPPORTED_LOCALES, UserGuide } from '../../modules/UserGuide';
 import { mockModuleGenerator } from '../lib/mockModule';
 
 const brandCode = 'rc';
-const startFn = jest.fn();
+const startFn = vi.fn();
 const guides = Object.keys(SUPPORTED_LOCALES).reduce((obj, key) => {
   obj[key] = ['/images/fake.png'];
   return obj;

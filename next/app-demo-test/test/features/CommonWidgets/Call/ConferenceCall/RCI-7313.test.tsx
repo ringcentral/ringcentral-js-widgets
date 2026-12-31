@@ -1,7 +1,4 @@
-import {
-  ActiveCallControl,
-  Webphone,
-} from '@ringcentral-integration/micro-phone/src/app/services';
+import { ActiveCallControl } from '@ringcentral-integration/micro-phone/src/app/services';
 import {
   autorun,
   common,
@@ -40,13 +37,13 @@ export class RCI7313Base extends Step {
             CustomLogin,
             (async (_, { app }) => {
               const activeCallControl = app.container.got(ActiveCallControl)!;
-              jest
-                .spyOn(activeCallControl, 'checkIfConferenceCall')
-                .mockImplementation(async () => {
-                  return true;
-                });
-              jest
-                .spyOn(activeCallControl, 'enableLeaveConferenceAsHost', 'get')
+              vi.spyOn(
+                activeCallControl,
+                'checkIfConferenceCall',
+              ).mockImplementation(async () => {
+                return true;
+              });
+              vi.spyOn(activeCallControl, 'enableLeaveConferenceAsHost', 'get')
                 .mockImplementationOnce(() => {
                   return true; // First call will return true
                 })
@@ -67,7 +64,7 @@ export class RCI7313Base extends Step {
             />,
 
             ((_, { app }) => {
-              const webphone = app.container.got(Webphone)!;
+              const webphone = app.container.got('Webphone')!;
               const connectedCall = webphone.sessions.find(
                 (item) => item.callId === 'session-id-1',
               )!;

@@ -4,10 +4,10 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 
 import { FileAttachmentRender } from './FileAttachmentRender';
-import { ImageAttachmentRender } from './ImageAttachmentRender';
-import { SubjectRender as DefaultRender } from './SubjectRender';
 import i18n from './i18n';
+import { ImageAttachmentRender } from './ImageAttachmentRender';
 import styles from './styles.scss';
+import { SubjectRender as DefaultRender } from './SubjectRender';
 
 export const Message = ({
   subject,

@@ -18,18 +18,21 @@
     "gulp": "gulp --require @ringcentral-integration/babel-settings/lib/register.js",
     "release": "yarn gulp release",
     "test": "yarn run-test",
-    "update-snapshot": "yarn test --testMatch='**/*.snapshot.*.(ts|tsx|js)' -u",
+    "ut": "yarn test --test-scope=ut",
+    "it": "yarn test --test-scope=it",
+    "update-snapshot": "yarn test .snapshot. -u",
     "tsc-check": "yarn tsc --project tsconfig.lint.json --noEmit"
   },
   "dependencies": {
-    "dompurify": "^3.4.17",
+    "@emoji-mart/data": "^1.0.6",
+    "@emoji-mart/react": "^1.0.1",
     "@ringcentral-integration/next-core": "*",
     "@ringcentral-integration/i18n": "*",
     "@ringcentral-integration/next-integration": "*",
-    "runes": "^0.4.3",
-    "use-file-upload": "^1.0.11",
+    "dompurify": "^3.4.17",
     "emoji-mart": "^5.2.2",
-    "@emoji-mart/react": "^1.0.1"
+    "runes": "^0.4.3",
+    "use-file-upload": "^1.0.11"
   },
   "common": true,
   "devDependencies": {

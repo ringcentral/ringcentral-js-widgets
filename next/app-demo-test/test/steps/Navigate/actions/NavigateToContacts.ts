@@ -5,9 +5,10 @@ import {
   StepFunction,
   waitForRenderReady,
 } from '@ringcentral-integration/test-utils';
+import { vi } from 'vitest';
 
 export const NavigateToContacts: StepFunction = async (_, { app }) => {
-  window.HTMLElement.prototype.getBoundingClientRect = jest.fn(
+  window.HTMLElement.prototype.getBoundingClientRect = vi.fn(
     () =>
       ({
         x: 0,
@@ -18,7 +19,7 @@ export const NavigateToContacts: StepFunction = async (_, { app }) => {
         right: 299,
         bottom: 717,
         left: 0,
-      } as DOMRect),
+      }) as DOMRect,
   );
 
   let element;
@@ -28,12 +29,12 @@ export const NavigateToContacts: StepFunction = async (_, { app }) => {
 
   expect(element).toBeInTheDocument();
   if (element) {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     fireEvent.click(element);
     const router = app.container.got(RouterPlugin)!;
     expect(router.currentPath).toBe(`/contacts`);
-    jest.runOnlyPendingTimers();
-    jest.useRealTimers();
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
   }
   await waitForRenderReady();
 };
